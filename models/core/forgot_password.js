@@ -1,29 +1,56 @@
 const db = require('../../utils/db');
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs'); // Ganti dari 'bcrypt' ke 'bcryptjs'
-const util = require('util');
+const bcrypt = require('bcryptjs');
 const { sendEmail } = require('../../utils/mailer');
 
-// promisify query supaya bisa pakai async/await
-const query = util.promisify(db.query).bind(db);
+// Helper untuk query MSSQL
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  params.forEach((p, i) => request.input(`p${i}`, p));
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Ambil insertId kalau perlu
+  if (/^\s*insert/i.test(sql)) {
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    result.insertId = idResult.recordset[0].insertId;
+  }
+
+  return result;
+}
 
 module.exports = {
+  // === 1️⃣ Kirim Email Reset Password ===
   sendResetEmail: async (email) => {
     try {
-      const users = await query('SELECT id, email FROM users WHERE email = ?', [email]);
-      if (users.length === 0) {
+      // Cek user
+      const users = await queryAsync('SELECT id, email FROM users WHERE email = ?', [email]);
+      const rows = users.recordset;
+      if (rows.length === 0) {
         return { success: false, message: 'Email tidak ditemukan' };
       }
 
-      const user = users[0];
+      const user = rows[0];
       const token = crypto.randomBytes(32).toString('hex');
       const expireAt = new Date(Date.now() + 60 * 60 * 1000); // 1 jam ke depan
 
-      // Simpan token ke DB (pastikan kolom user_id UNIQUE di table password_resets)
-      await query(
-        `INSERT INTO password_resets (user_id, token, expire_at)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE token = VALUES(token), expire_at = VALUES(expire_at)`,
+      // 🔄 Upsert pakai MERGE
+      await queryAsync(
+        `
+        MERGE password_resets AS target
+        USING (SELECT @p0 AS user_id, @p1 AS token, @p2 AS expire_at) AS source
+        ON target.user_id = source.user_id
+        WHEN MATCHED THEN
+          UPDATE SET token = source.token, expire_at = source.expire_at
+        WHEN NOT MATCHED THEN
+          INSERT (user_id, token, expire_at)
+          VALUES (source.user_id, source.token, source.expire_at);
+        `,
         [user.id, token, expireAt]
       );
 
@@ -45,25 +72,29 @@ module.exports = {
     }
   },
 
+  // === 2️⃣ Verifikasi Token ===
   verifyToken: async (token) => {
     try {
-      const rows = await query(
-        'SELECT * FROM password_resets WHERE token = ? AND expire_at > NOW()',
+      const result = await queryAsync(
+        `SELECT * FROM password_resets WHERE token = ? AND expire_at > GETDATE()`,
         [token]
       );
-      return rows.length > 0;
+      return result.recordset.length > 0;
     } catch (err) {
       console.error('verifyToken error:', err);
       return false;
     }
   },
 
+  // === 3️⃣ Reset Password ===
   resetPassword: async (token, newPassword) => {
     try {
-      const rows = await query(
-        'SELECT * FROM password_resets WHERE token = ? AND expire_at > NOW()',
+      const result = await queryAsync(
+        `SELECT * FROM password_resets WHERE token = ? AND expire_at > GETDATE()`,
         [token]
       );
+
+      const rows = result.recordset;
       if (rows.length === 0) {
         return { success: false, message: 'Token tidak valid atau sudah kadaluarsa' };
       }
@@ -71,8 +102,8 @@ module.exports = {
       const reset = rows[0];
       const hashed = await bcrypt.hash(newPassword, 10);
 
-      await query('UPDATE users SET password = ? WHERE id = ?', [hashed, reset.user_id]);
-      await query('DELETE FROM password_resets WHERE token = ?', [token]);
+      await queryAsync(`UPDATE users SET password = ? WHERE id = ?`, [hashed, reset.user_id]);
+      await queryAsync(`DELETE FROM password_resets WHERE token = ?`, [token]);
 
       return { success: true };
     } catch (err) {

@@ -6,19 +6,30 @@ const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
 
-// Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
-  });
+// Helper untuk query MSSQL
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  params.forEach((p, i) => request.input(`p${i}`, p));
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Ambil insertId kalau perlu
+  if (/^\s*insert/i.test(sql)) {
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    result.insertId = idResult.recordset[0].insertId;
+  }
+
+  return result;
 }
 
+// ================= GET DATA =================
 exports.getData = async (data = {}) => {
-  const hakakses = await hakakses_user() || [];  // <-- pakai nama lain
-  // console.log(hakakses);
+  const hakakses = await hakakses_user() || {};
   
   let where = '';
   if (data.is_active) {
@@ -26,86 +37,81 @@ exports.getData = async (data = {}) => {
   }
 
   const rows = await queryAsync(
-    `SELECT 
-      * 
-    FROM hris_pola_shift 
-    WHERE 1 ${where}
-    ORDER BY id ASC`
+    `SELECT * FROM hris_pola_shift WHERE 1=1 ${where} ORDER BY id ASC`
   );
 
-  return { hris_pola_shift_table: rows };
+  return { hris_pola_shift_table: rows.recordset };
 };
 
-// Ambil satu data untuk edit
+// Ambil data by ID
 exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM hris_pola_shift WHERE id = ?', [id]);
-  return rows[0];
+  return rows.recordset[0];
 };
 
-// Insert data baru
+// ================= INSERT =================
 exports.insertData = async (data, userId) => {
-  var { start_at} = data;
-
-  // 1. Insert data dulu
   const insert_data = {
     created_by: userId,
-    start_at: start_at,
+    start_at: data.start_at,
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
   };
 
-  const result = await queryAsync(`INSERT INTO hris_pola_shift SET ?`, [insert_data]);
-  const insertId = result.insertId;
+  // Convert object ke array kolom & value untuk MSSQL
+  const columns = Object.keys(insert_data).join(', ');
+  const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+  const values = Object.values(insert_data);
+
+  const sql = `INSERT INTO hris_pola_shift (${columns}) VALUES (${placeholders})`;
+  const result = await queryAsync(sql, values);
 
   return { id: result.insertId, table: 'hris_pola_shift' };
 };
 
-
-// Update data yang sudah ada
+// ================= UPDATE =================
 exports.updateData = async (id, data) => {
-  var { start_at} = data;
-
-  // 1. update data dulu
   const update_data = {
-    start_at: start_at,
+    start_at: data.start_at,
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
   };
 
-  // Jalankan query update dengan prepared statement SET ?
-  const sql = `UPDATE hris_pola_shift SET ? WHERE id = ?`;
-  await queryAsync(sql, [update_data, id]);
-  
+  // Convert object ke "col=@pX" string
+  const setClause = Object.keys(update_data).map((key, i) => `${key} = ?`).join(', ');
+  const values = [...Object.values(update_data), id];
+
+  const sql = `UPDATE hris_pola_shift SET ${setClause} WHERE id = ?`;
+  await queryAsync(sql, values);
+
   return { id, table: 'hris_pola_shift' };
 };
 
-// Hapus data permanen
+// ================= DELETE =================
 exports.deleteData = async (id) => {
   await queryAsync('DELETE FROM hris_pola_shift WHERE id = ?', [id]);
 };
 
-// Nonaktifkan data (ubah is_active jadi 0)
+// ================= NONAKTIF =================
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE hris_pola_shift SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'hris_pola_shift' };
 };
 
-// Nonaktifkan data (ubah is_active jadi 0)
+// ================= AKTIF =================
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE hris_pola_shift SET is_active = 1 WHERE id = ?', [id]);
 };
 
-// select2_hris_pola_shift
+// ================= SELECT2 =================
 exports.select2_hris_pola_shift = async () => {
   const rows = await queryAsync(`
-    SELECT 
-      a.id,
-      CONCAT(a.nama) nama
+    SELECT a.id, a.nama
     FROM hris_pola_shift a
     WHERE a.is_active = 1
     ORDER BY a.nama ASC
   `);
-  return { select2_hris_pola_shift: rows };
+  return { select2_hris_pola_shift: rows.recordset };
 };

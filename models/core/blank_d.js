@@ -1,14 +1,25 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
-// Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
-  });
+// Helper untuk query MSSQL
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  params.forEach((p, i) => request.input(`p${i}`, p));
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Ambil insertId kalau perlu
+  if (/^\s*insert/i.test(sql)) {
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    result.insertId = idResult.recordset[0].insertId;
+  }
+
+  return result;
 }
 
 exports.getData = async ({ id_header, is_active }) => {

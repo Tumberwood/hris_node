@@ -917,8 +917,8 @@ app.post('/api/upload/:modelName', upload.single('file'), async (req, res) => {
 });
 
 // Jalankan server
-app.listen(5001, () => {
-  console.log('Server berjalan di http://localhost:5001');
+app.listen(5010, () => {
+  console.log('Server berjalan di http://localhost:5010');
 });
 
 // const PORT = process.env.PORT || 500; // Passenger akan set PORT

@@ -6,19 +6,30 @@ const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
 
-// Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
-  });
+// Helper untuk query MSSQL
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  params.forEach((p, i) => request.input(`p${i}`, p));
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Ambil insertId kalau perlu
+  if (/^\s*insert/i.test(sql)) {
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    result.insertId = idResult.recordset[0].insertId;
+  }
+
+  return result;
 }
 
+// ================= GET DATA =================
 exports.getData = async (data = {}) => {
-  const hakakses = await hakakses_user() || [];  // <-- pakai nama lain
-  // console.log(hakakses);
+  const hakakses = await hakakses_user() || {};
 
   const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
   const end_date   = data.end_date   ? moment(data.end_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
@@ -28,116 +39,80 @@ exports.getData = async (data = {}) => {
     where = ` AND is_active IN (${data.is_active})`;
   }
 
-  const rows = await queryAsync(
-    `SELECT 
-      * 
-    FROM blank_h 
-    WHERE 1 ${where}` +
-    (start_date && end_date ? ` AND tanggal BETWEEN ? AND ?` : '') +
-    ` ORDER BY id ASC`,
-    start_date && end_date ? [start_date, end_date] : []
-  );
+  const params = [];
+  let sql = `SELECT * FROM blank_h WHERE 1=1 ${where}`;
+  if (start_date && end_date) {
+    sql += ` AND tanggal BETWEEN ? AND ?`;
+    params.push(start_date, end_date);
+  }
+  sql += ' ORDER BY id ASC';
 
-  return { blank_h_table: rows };
+  const rows = await queryAsync(sql, params);
+  return { blank_h_table: rows.recordset };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM blank_h WHERE id = ?', [id]);
-  return rows[0];
+  return rows.recordset[0];
 };
 
-// Insert data baru
+// ================= INSERT =================
 exports.insertData = async (data, userId) => {
-  var { start_at} = data;
-
-  // 1. Insert data dulu
   const insert_data = {
     created_by: userId,
-    start_at: start_at,
+    start_at: data.start_at,
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
     email: data.email,
     no_whatsapp: data.no_whatsapp,
-    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD')
   };
 
-  const result = await queryAsync(`INSERT INTO blank_h SET ?`, [insert_data]);
-  const insertId = result.insertId;
+  const columns = Object.keys(insert_data).join(', ');
+  const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+  const values = Object.values(insert_data);
 
-  //kirim email
-  // const newId = result.insertId;
-  // var email = "ferryibnu86@gmail.com";
+  const sql = `INSERT INTO blank_h (${columns}) VALUES (${placeholders})`;
+  const result = await queryAsync(sql, values);
 
-  // // Ambil data terakhir yang baru dimasukkan
-  // const [newData] = await queryAsync('SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?', [newId]);
-
-  // if (newData && email) {
-  //   // Buat tabel HTML
-  //   const htmlContent = `
-  //     <p>Halo ${nama}, data baru sudah dibuat:</p>
-  //     <table border="1" cellpadding="5" cellspacing="0">
-  //       <thead>
-  //         <tr>
-  //           <th>Kode</th>
-  //           <th>Nama</th>
-  //           <th>Tanggal</th>
-  //           <th>Keterangan</th>
-  //         </tr>
-  //       </thead>
-  //       <tbody>
-  //         <tr>
-  //           <td>${newData.kode}</td>
-  //           <td>${newData.nama}</td>
-  //           <td>${moment(newData.tanggal).format('DD MMM YYYY')}</td>
-  //           <td>${newData.keterangan}</td>
-  //         </tr>
-  //       </tbody>
-  //     </table>
-  //   `;
-
-  //   // Kirim email
-  //   await sendEmail(email, 'Data Baru Dibuat', htmlContent, true);
-  // }
   return { id: result.insertId, table: 'blank_h' };
 };
 
-
-// Update data yang sudah ada
+// ================= UPDATE =================
 exports.updateData = async (id, data) => {
-  var { start_at} = data;
-
-  // 1. update data dulu
   const update_data = {
-    start_at: start_at,
+    start_at: data.start_at,
     kode: data.kode,
     nama: data.nama,
     keterangan: data.keterangan,
     email: data.email,
     no_whatsapp: data.no_whatsapp,
-    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD')
   };
 
-  // Jalankan query update dengan prepared statement SET ?
-  const sql = `UPDATE blank_h SET ? WHERE id = ?`;
-  await queryAsync(sql, [update_data, id]);
-  
+  const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
+  const values = [...Object.values(update_data), id];
+
+  const sql = `UPDATE blank_h SET ${setClause} WHERE id = ?`;
+  await queryAsync(sql, values);
+
   return { id, table: 'blank_h' };
 };
 
-// Hapus data permanen
+// ================= DELETE =================
 exports.deleteData = async (id) => {
   await queryAsync('DELETE FROM blank_h WHERE id = ?', [id]);
 };
 
-// Nonaktifkan data (ubah is_active jadi 0)
+// ================= NONAKTIF =================
 exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'blank_h' };
 };
 
-// Nonaktifkan data (ubah is_active jadi 0)
+// ================= AKTIF =================
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };
