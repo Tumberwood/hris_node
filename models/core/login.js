@@ -1,12 +1,11 @@
 const db = require('../../utils/db');
-const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
 module.exports = async function handleLogin(req, res) {
   const { username, password, remember } = req.body;
 
   // Ambil settings dulu
-  db.query('SELECT blokir_login, max_failed_login FROM settings ', (errSettings, settingsRes) => {
+  db.query('SELECT blokir_login, max_failed_login FROM settings', (errSettings, settingsRes) => {
     if (errSettings) return console.log(errSettings);
 
     const settings = settingsRes[0] || {};
@@ -17,7 +16,7 @@ module.exports = async function handleLogin(req, res) {
       if (error) return console.log(error);
 
       if (results.length === 0) {
-        return res.render('core/login', { message: 'Username tidak ditemukan' });
+        return res.render('core/login', { message: 'username tidak ditemukan' });
       }
 
       const user = results[0];
@@ -27,12 +26,11 @@ module.exports = async function handleLogin(req, res) {
         return res.render('core/login', { message: 'Akun diblokir karena terlalu banyak percobaan gagal' });
       }
 
-      const passwordMatch = await bcrypt.compare(password, user.password);
-
-      if (passwordMatch) {
+      // 🔹 Bandingkan password langsung tanpa decrypt
+      if (user.password === password) {
         // Reset failed_login jika berhasil login
         await new Promise((resolve, reject) => {
-          db.query('UPDATE users SET failed_login = 0 WHERE id = ?', [user.id], (err) => {
+          db.query('UPDATE users SET failed_login = 0 WHERE id =  ?', [user.id], (err) => {
             if (err) return reject(err);
             resolve();
           });
@@ -40,11 +38,11 @@ module.exports = async function handleLogin(req, res) {
 
         req.session.loggedin = true;
         req.session.userId = user.id;
-        req.session.userName = user.username;
+        req.session.username = user.username;
 
         if (remember) {
           const token = crypto.randomBytes(64).toString('hex');
-          db.query('UPDATE users SET remember_token = ? WHERE id = ?', [token, user.id]);
+          db.query('UPDATE users SET remember_token = ? WHERE id =  ?', [token, user.id]);
           res.cookie('remember_token', token, {
             maxAge: 30 * 24 * 60 * 60 * 1000,
             httpOnly: true,
@@ -59,7 +57,7 @@ module.exports = async function handleLogin(req, res) {
           const isBlokir = failed >= maxFailedLogin ? 1 : 0;
 
           await new Promise((resolve, reject) => {
-            db.query('UPDATE users SET failed_login = ?, is_blokir = ? WHERE id = ?', [failed, isBlokir, user.id], (err) => {
+            db.query('UPDATE users SET failed_login = ?, is_blokir = ? WHERE id =  ?', [failed, isBlokir, user.id], (err) => {
               if (err) return reject(err);
               resolve();
             });

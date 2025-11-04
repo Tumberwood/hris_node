@@ -141,7 +141,7 @@
           let imgPath = user.web_path ? user.web_path : '/public/dist/img/user2-160x160.jpg'; 
           // Update user panel preview
           $('.user-panel .image img').attr('src', imgPath);
-          $('.user-panel .info a').text(user.name || 'User').attr('href', '/profile');
+          $('.user-panel .info a').text(user.username || 'User').attr('href', '/profile');
         },
         error: function(err) {
           console.error(err);

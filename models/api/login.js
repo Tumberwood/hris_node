@@ -1,5 +1,4 @@
 const db = require('../../utils/db');
-const bcrypt = require('bcryptjs');  // tambah require bcryptjs
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
@@ -23,7 +22,7 @@ function queryAsync(sql, params = []) {
         result.insertId = idResult.recordset[0].insertId;
       }
 
-      resolve(result); // ⬅️ ubah ini
+      resolve(result.recordset); // penting: ambil recordset, bukan objek full
     } catch (err) {
       reject(err);
     }
@@ -32,33 +31,29 @@ function queryAsync(sql, params = []) {
 
 exports.sendApi = async ({ username, password }) => {
   try {
-    // Validasi input
     if (!username || !password) {
       return 0;
     }
 
-    // Cari user berdasarkan username
     const users = await queryAsync(
       `SELECT id, username, password, name
        FROM users
-       WHERE username = ? AND is_active = 1
-       `,
+       WHERE username = ? AND is_active = 1`,
       [username]
     );
 
     if (users.length === 0) {
-      return 0; // Username tidak ditemukan
+      return 0; // username tidak ditemukan
     }
 
     const user = users[0];
 
-    // Cek password terenkripsi pakai bcrypt
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) {
-      return 0; // Password salah
+    // 🔹 Langsung bandingkan string password
+    if (user.password !== password) {
+      return 0; // password salah
     }
 
-    // Kalau login sukses
+    // 🔹 Login sukses
     return 1;
 
   } catch (err) {
