@@ -40,40 +40,40 @@ exports.getData = async () => {
   const permissions = await queryAsync(`
     SELECT 
         a.*,
-        m.menus_nama
+        m.hris_menus_nama
     FROM permissions a
     LEFT JOIN (
-        SELECT c.id_permissions, STRING_AGG(d.title, ', ') AS menus_nama
-        FROM menus_permissions c
-        JOIN menus d ON d.id = c.id_menus AND d.is_active = 1
+        SELECT c.id_permissions, STRING_AGG(d.title, ', ') AS hris_menus_nama
+        FROM hris_menus_permissions c
+        JOIN hris_menus d ON d.id = c.id_hris_menus AND d.is_active = 1
         GROUP BY c.id_permissions
     ) m ON m.id_permissions = a.id
     WHERE a.is_active = 1
     ORDER BY a.id ASC;
   `);
 
-  // Ambil semua menus aktif
-  const menus = await queryAsync(`SELECT * FROM menus WHERE is_active = 1 ORDER BY title ASC
+  // Ambil semua hris_menus aktif
+  const hris_menus = await queryAsync(`SELECT * FROM hris_menus WHERE is_active = 1 ORDER BY title ASC
   `);
 
-  // Ambil relasi menus_permissions
-  const menusPermissions = await queryAsync('SELECT id_menus, id_permissions FROM menus_permissions');
+  // Ambil relasi hris_menus_permissions
+  const hris_menusPermissions = await queryAsync('SELECT id_hris_menus, id_permissions FROM hris_menus_permissions');
 
-  // Buat map id_permissions ke array id_menus
-  const mapPermissionMenus = {};
-  menusPermissions.forEach(mp => {
-    if (!mapPermissionMenus[mp.id_permissions]) mapPermissionMenus[mp.id_permissions] = [];
-    mapPermissionMenus[mp.id_permissions].push(mp.id_menus);
+  // Buat map id_permissions ke array id_hris_menus
+  const mapPermissionHris_menus = {};
+  hris_menusPermissions.forEach(mp => {
+    if (!mapPermissionHris_menus[mp.id_permissions]) mapPermissionHris_menus[mp.id_permissions] = [];
+    mapPermissionHris_menus[mp.id_permissions].push(mp.id_hris_menus);
   });
 
-  // Tambahkan property selectedMenus ke tiap permission
+  // Tambahkan property selectedHris_menus ke tiap permission
   permissions.forEach(permission => {
-    permission.selectedMenus = mapPermissionMenus[permission.id] || [];
+    permission.selectedHris_menus = mapPermissionHris_menus[permission.id] || [];
   });
 
   return {
     permissions_table: permissions,
-    menus_table: menus,
+    hris_menus_table: hris_menus,
   };
 };
 
@@ -84,7 +84,7 @@ exports.getDataById = async (id) => {
 };
 // Insert new data
 exports.insertData = async (data, userId) => {
-  const { is_solusi, start_at,nama, menus = [] } = data;
+  const { is_solusi, start_at,nama, hris_menus = [] } = data;
 
   try {
     const result = await queryAsync(
@@ -95,12 +95,12 @@ exports.insertData = async (data, userId) => {
     const permissionsId = result.insertId;
 
     // Insert permission relationships
-    if (menus.length > 0) {
-      const values = Array.isArray(menus)
-        ? menus.map(id => [id, permissionsId])
-        : [[menus, permissionsId]];
+    if (hris_menus.length > 0) {
+      const values = Array.isArray(hris_menus)
+        ? hris_menus.map(id => [id, permissionsId])
+        : [[hris_menus, permissionsId]];
 
-      await queryAsync('INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?', [values]);
+      await queryAsync('INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions) VALUES ?', [values]);
     }
 
     return permissionsId;
@@ -113,7 +113,7 @@ exports.insertData = async (data, userId) => {
 
 // Update existing data
 exports.updateData = async (id, data) => {
-  const { is_solusi, start_at, nama, menus = [] } = data;
+  const { is_solusi, start_at, nama, hris_menus = [] } = data;
 
   try {
     await queryAsync(
@@ -121,27 +121,27 @@ exports.updateData = async (id, data) => {
       [is_solusi, start_at, nama, id]
     );
     
-    // Ambil data existing dari DB (pair id_menus + id_permissions)
+    // Ambil data existing dari DB (pair id_hris_menus + id_permissions)
     const existingRows = await queryAsync(
-      'SELECT id_menus, id_permissions FROM menus_permissions WHERE id_permissions = ?',
+      'SELECT id_hris_menus, id_permissions FROM hris_menus_permissions WHERE id_permissions = ?',
       [id]
     );
 
-    // Buat Set string "id_menus-id_permissions" untuk perbandingan
-    const existingSet = new Set(existingRows.map(r => `${r.id_menus}-${r.id_permissions}`));
+    // Buat Set string "id_hris_menus-id_permissions" untuk perbandingan
+    const existingSet = new Set(existingRows.map(r => `${r.id_hris_menus}-${r.id_permissions}`));
 
-    // Konversi input baru ke array pasangan [id_menus, id_permissions]
-    const newPairs = Array.isArray(menus)
-      ? menus.map(menuId => [menuId, id])
-      : [[menus, id]];
+    // Konversi input baru ke array pasangan [id_hris_menus, id_permissions]
+    const newPairs = Array.isArray(hris_menus)
+      ? hris_menus.map(menuId => [menuId, id])
+      : [[hris_menus, id]];
 
     // Buat Set string baru untuk perbandingan
     const newSet = new Set(newPairs.map(p => `${p[0]}-${p[1]}`));
 
     // Cari yang harus dihapus (ada di DB tapi tidak ada di input baru)
     const toDelete = existingRows
-      .filter(r => !newSet.has(`${r.id_menus}-${r.id_permissions}`))
-      .map(r => r.id_menus);
+      .filter(r => !newSet.has(`${r.id_hris_menus}-${r.id_permissions}`))
+      .map(r => r.id_hris_menus);
 
     // Cari yang harus di-insert (ada di input baru tapi tidak ada di DB)
     const toInsert = newPairs.filter(p => !existingSet.has(`${p[0]}-${p[1]}`));
@@ -149,7 +149,7 @@ exports.updateData = async (id, data) => {
     // Hanya jalankan delete kalau ada
     if (toDelete.length > 0) {
       await queryAsync(
-        'DELETE FROM menus_permissions WHERE id_permissions = ? AND id_menus IN (?)',
+        'DELETE FROM hris_menus_permissions WHERE id_permissions = ? AND id_hris_menus IN (?)',
         [id, toDelete]
       );
     }
@@ -157,7 +157,7 @@ exports.updateData = async (id, data) => {
     // Hanya jalankan insert kalau ada
     if (toInsert.length > 0) {
       await queryAsync(
-        'INSERT INTO menus_permissions (id_menus, id_permissions) VALUES ?',
+        'INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions) VALUES ?',
         [toInsert]
       );
     }
@@ -199,14 +199,14 @@ exports.permissionsCopyFrom = async ({ id_permissions_old, id_permissions_new })
 
   try {
       await queryAsync(
-        `INSERT INTO menus_permissions
-            (id_permissions, id_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, is_active)
-        SELECT ?, id_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, 1
-        FROM menus_permissions
+        `INSERT INTO hris_menus_permissions
+            (id_permissions, id_hris_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, is_active)
+        SELECT ?, id_hris_menus, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_print, 1
+        FROM hris_menus_permissions
         WHERE id_permissions = ?
-          AND id_menus NOT IN (
-            SELECT id_menus 
-            FROM menus_permissions 
+          AND id_hris_menus NOT IN (
+            SELECT id_hris_menus 
+            FROM hris_menus_permissions 
             WHERE id_permissions = ?
           )`,
         [id_permissions_old, id_permissions_new, id_permissions_old]

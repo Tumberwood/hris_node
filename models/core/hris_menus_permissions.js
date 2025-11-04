@@ -45,23 +45,23 @@ exports.getData = async ({ id_header }) => {
       a.hak_reject,
       a.hak_unreject,
       a.hak_print
-    FROM menus_permissions a
-    INNER JOIN menus b ON b.id = a.id_menus
+    FROM hris_menus_permissions a
+    INNER JOIN hris_menus b ON b.id = a.id_hris_menus
     WHERE a.id_permissions = ? AND b.is_active = 1
     ORDER BY b.id
   `;
 
   const rows = await queryAsync(sql, [id_header]);
 
-  return { menus_permissions: rows };
+  return { hris_menus_permissions: rows };
 };
 
 
-exports.getCRUD = async ({ id_users, id_menus_pages }) => {
+exports.getCRUD = async ({ id_users, id_hris_menus_pages }) => {
 
   const sql = `
     SELECT
-      c.id_menus,
+      c.id_hris_menus,
       d.title,
     IF(SUM(hak_create) > 0, 1, 0) hak_create,
     IF(SUM(hak_update) > 0, 1, 0) hak_update,
@@ -74,12 +74,12 @@ exports.getCRUD = async ({ id_users, id_menus_pages }) => {
     FROM users e
     LEFT JOIN users_permissions a ON a.id_users = e.id
     LEFT JOIN permissions b ON b.id = a.id_permissions
-    LEFT JOIN menus_permissions c ON c.id_permissions = b.id
-    LEFT JOIN menus d ON d.id = c.id_menus
+    LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
+    LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
   `;
 
-  const rows = await queryAsync(sql, [id_users, id_menus_pages]);
+  const rows = await queryAsync(sql, [id_users, id_hris_menus_pages]);
 
   return { getCRUD: rows[0] };
 };
@@ -102,7 +102,7 @@ exports.updatePermission = async ({ id, data,start_at }) => {
   const userId = getUserId() || 0;
   try {
     await queryAsync(
-      `UPDATE menus_permissions SET 
+      `UPDATE hris_menus_permissions SET 
           start_at = ?, 
           hak_create = ?, 
           hak_update = ?, 
@@ -126,7 +126,7 @@ exports.updatePermission = async ({ id, data,start_at }) => {
     }
 
     // Buat ActivityLogger dengan username
-    const logger = new ActivityLogger('menus_permissions', { userId, userName: username });// username bisa ditambah jika ada
+    const logger = new ActivityLogger('hris_menus_permissions', { userId, userName: username });// username bisa ditambah jika ada
     await logger.log('EDIT', id, 'Update hak akses permission');
 
     return { success: true };

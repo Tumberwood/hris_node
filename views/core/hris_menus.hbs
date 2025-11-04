@@ -30,7 +30,7 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
-                  <table id="menusTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                  <table id="hris_menusTable" class="table table-striped table-hover table-bordered display" style="width:100%">
                     <thead>
                       <tr>
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
@@ -54,34 +54,34 @@
                   </table>
                 </div>
 
-                <!-- Modal Tunggal untuk View & Edit Menus -->
+                <!-- Modal Tunggal untuk View & Edit Hris_menus -->
                 <div
                   class="modal fade"
-                  id="menusModal"
+                  id="hris_menusModal"
                   tabindex="-1"
                   role="dialog"
                   data-backdrop="static" data-keyboard="false"
-                  aria-labelledby="menusModalLabel"
+                  aria-labelledby="hris_menusModalLabel"
                   aria-hidden="true"
                 >
                   <div class="modal-dialog" role="document">
-                    <form method="POST" action="/menus" class="modal-content" id="menusForm" novalidate>
+                    <form method="POST" action="/hris_menus" class="modal-content" id="hris_menusForm" novalidate>
                       <div class="modal-header">
-                        <h5 class="modal-title" id="menusModalLabel">Menus</h5>
+                        <h5 class="modal-title" id="hris_menusModalLabel">Hris_menus</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                           <span aria-hidden="true">&times;</span>
                         </button>
                       </div>
 
                       <div class="modal-body">
-                        <input type="hidden" name="id" id="menusId" />
+                        <input type="hidden" name="id" id="hris_menusId" />
 
                         <div class="form-group" hidden> {{!hidden !}}
                           <label>start_at</label>
                           <input
                             type="text"
                             name="start_at"
-                            id="menusstart_at"
+                            id="hris_menusstart_at"
                             class="form-control"
                           />
                         </div>
@@ -91,7 +91,7 @@
                           <input
                             type="text"
                             name="title"
-                            id="menusTitle"
+                            id="hris_menusTitle"
                             class="form-control"
                             required
                           />
@@ -102,7 +102,7 @@
                           <input
                             type="text"
                             name="link"
-                            id="menusLink"
+                            id="hris_menusLink"
                             class="form-control"
                             required
                           />
@@ -114,7 +114,7 @@
                           <input
                             type="text"
                             name="icon"
-                            id="menusIcon"
+                            id="hris_menusIcon"
                             class="form-control"
                           />
                           <small class="form-text text-muted">Contoh: fas fa-home</small>
@@ -126,7 +126,7 @@
                           <input
                             type="number"
                             name="urutan"
-                            id="menusUrutan"
+                            id="hris_menusUrutan"
                             class="form-control"
                             min="1" {{!-- artinya lebih dari 0 --}}
                             required
@@ -138,7 +138,7 @@
                           <label>Keterangan</label>
                           <textarea
                             name="keterangan"
-                            id="menusKeterangan"
+                            id="hris_menusKeterangan"
                             class="form-control"
                             rows="3"
                             required
@@ -168,7 +168,7 @@
                             type="number"
                             name="rupiah"
                             min="1"
-                            id="menus_dokumenRupiah"
+                            id="hris_menus_dokumenRupiah"
                             class="form-control"
                           />
                         </div>
@@ -178,7 +178,7 @@
                           <label>Catatan</label>
                           <textarea
                             name="catatan"
-                            id="menusCatatan"
+                            id="hris_menusCatatan"
                             class="form-control"
                             rows="3"
                           ></textarea>
@@ -204,7 +204,7 @@
                         {{!-- select2 Single --}}
                         <div class="form-group">
                           <label>Parent Menu</label>
-                          <select name="parent" id="menusParent" class="form-control select2bs4" style="width: 100%;">
+                          <select name="parent" id="hris_menusParent" class="form-control select2bs4" style="width: 100%;">
                             <option value="0"></option>
                             {{#each select2MenuParent}}
                               <option value="{{this.id}}">{{this.title}}</option>
@@ -226,9 +226,9 @@
                       </div>
 
                       <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelMenus">Cancel</button>
-                        <button type="submit" class="btn btn-primary" id="btnSubmitMenus">Update Menus</button>
-                        <button type="button" class="btn btn-secondary" id="btnCloseMenus" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_menus">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btnSubmitHris_menus">Update Hris_menus</button>
+                        <button type="button" class="btn btn-secondary" id="btnCloseHris_menus" data-dismiss="modal">Close</button>
                       </div>
                     </form>
                   </div>
@@ -237,41 +237,41 @@
                   <!-- Modal Detail FORM -->
                   <div
                     class="modal fade"
-                    id="menus_dokumenModal"
+                    id="hris_menus_dokumenModal"
                     tabindex="-1"
                     role="dialog"
                     data-backdrop="static" data-keyboard="false"
-                    aria-labelledby="menus_dokumenModalLabel"
+                    aria-labelledby="hris_menus_dokumenModalLabel"
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/menus_dokumen/" class="modal-content" id="menus_dokumenForm">
+                      <form method="POST" action="/hris_menus_dokumen/" class="modal-content" id="hris_menus_dokumenForm">
                         <div class="modal-header">
-                          <h5 class="modal-title" id="menus_dokumenModalLabel">Menus_dokumen</h5>
+                          <h5 class="modal-title" id="hris_menus_dokumenModalLabel">Hris_menus_dokumen</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                           </button>
                         </div>
 
                         <div class="modal-body">
-                          <input type="hidden" name="id" id="menus_dokumenId" />
+                          <input type="hidden" name="id" id="hris_menus_dokumenId" />
 
                           <div class="form-group" hidden> {{!hidden !}}
                             <label>start_at</label>
                             <input
                               type="text"
                               name="start_at"
-                              id="menus_dokumenstart_at"
+                              id="hris_menus_dokumenstart_at"
                               class="form-control"
                             />
                           </div>
 
                             <div class="form-group" hidden>
-                              <label>id_menus</label>
+                              <label>id_hris_menus</label>
                               <input
                                 type="text"
-                                name="id_menus"
-                                id="menus_dokumenid_menus"
+                                name="id_hris_menus"
+                                id="hris_menus_dokumenid_hris_menus"
                                 class="form-control"
                               />
                             </div>
@@ -280,7 +280,7 @@
                               <label>Mode </label>
                               <select
                                 name="mode"
-                                id="menus_dokumenMode"
+                                id="hris_menus_dokumenMode"
                                 class="form-control"
                                 required
                               >
@@ -298,7 +298,7 @@
                               <input
                                 type="text"
                                 name="prefix"
-                                id="menus_dokumenPrefix"
+                                id="hris_menus_dokumenPrefix"
                                 class="form-control"
                                 required
                               />
@@ -310,7 +310,7 @@
                                 type="number"
                                 name="digit"
                                 min="1"
-                                id="menus_dokumenDigit"
+                                id="hris_menus_dokumenDigit"
                                 class="form-control"
                                 required
                               />
@@ -321,7 +321,7 @@
                               <input
                                 type="text"
                                 name="separator"
-                                id="menus_dokumenSeparator"
+                                id="hris_menus_dokumenSeparator"
                                 class="form-control"
                                 required
                               />
@@ -334,7 +334,7 @@
                               <label>Reset Kode </label>
                               <select
                                 name="reset_by"
-                                id="menus_dokumenReset_by"
+                                id="hris_menus_dokumenReset_by"
                                 class="form-control"
                                 required
                               >
@@ -351,7 +351,7 @@
                               <label>Keterangan</label>
                               <textarea
                                 name="keterangan"
-                                id="menus_dokumenKeterangan"
+                                id="hris_menus_dokumenKeterangan"
                                 class="form-control"
                                 rows="3"
                               ></textarea>
@@ -360,9 +360,9 @@
                         </div>
 
                         <div class="modal-footer">
-                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelMenus_dokumen">Cancel</button>
-                          <button type="submit" class="btn btn-primary" id="btnSubmitMenus_dokumen">Update Menus_dokumen</button>
-                          <button type="button" class="btn btn-secondary" id="btnCloseMenus_dokumen" data-dismiss="modal">Close</button>
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_menus_dokumen">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_menus_dokumen">Update Hris_menus_dokumen</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_menus_dokumen" data-dismiss="modal">Close</button>
                         </div>
                       </form>
                     </div>
@@ -389,10 +389,10 @@
   //Definisikan title tabel dan field inputan
   const configs = [
     {
-      name: "menus", //table menus
+      name: "hris_menus", //table hris_menus
       fields: ['title', 'keterangan', 'link', 'icon', 'urutan', 'parent', 'dropdown', 'permissions[]', 'rupiah', 'is_ditagihkan', 'catatan'],
-      addUrl: "/menus",
-      nonaktifUrlPrefix: "/menus/nonaktif/",
+      addUrl: "/hris_menus",
+      nonaktifUrlPrefix: "/hris_menus/nonaktif/",
       filter: ['SP'],
       field_filter: [6,7],
       set_focus: 'title', //Set Focus Form
@@ -430,11 +430,11 @@
     // detail
     
     {
-      name: "menus_dokumen",
+      name: "hris_menus_dokumen",
       title: "Detail",
-      fields: ['id_menus','mode','prefix', 'digit', 'separator', 'reset_by', 'keterangan'],
-      addUrl: "/menus_dokumen",
-      nonaktifUrlPrefix: "/menus_dokumen/nonaktif/",
+      fields: ['id_hris_menus','mode','prefix', 'digit', 'separator', 'reset_by', 'keterangan'],
+      addUrl: "/hris_menus_dokumen",
+      nonaktifUrlPrefix: "/hris_menus_dokumen/nonaktif/",
       set_focus: 'mode', //Set Focus Form
       columns_detail: [
         {
@@ -458,7 +458,7 @@
                         </button>
                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton-${row.id}">
                             <button
-                                class="dropdown-item btnViewMenus_dokumen"
+                                class="dropdown-item btnViewHris_menus_dokumen"
                                 type="button"
                                 data-id="${row.id}"
                                 data-all='${JSON.stringify(row)}'
@@ -466,7 +466,7 @@
                                 <i class="fas fa-eye"></i> View
                             </button>
                             <button
-                                class="dropdown-item btnEdit btnEditMenus_dokumen"
+                                class="dropdown-item btnEdit btnEditHris_menus_dokumen"
                                 type="button"
                                 data-id="${row.id}"
                                 data-all='${JSON.stringify(row)}'
@@ -474,7 +474,7 @@
                                 <i class="fas fa-edit"></i> Edit
                             </button>
                             <form
-                                action="/menus_dokumen/nonaktif/${row.id}"
+                                action="/hris_menus_dokumen/nonaktif/${row.id}"
                                 method="POST"
                                 style="display: inline;"
                             >
@@ -501,7 +501,7 @@
     headerDetailExpand(configs);
 
     //Jika ingin custom datatables
-    const menusTable = $('#menusTable').DataTable();
+    const hris_menusTable = $('#hris_menusTable').DataTable();
 
   });
 </script>

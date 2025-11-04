@@ -51,15 +51,15 @@ hbs.registerHelper('json', (context) => JSON.stringify(context, null, 2));
 // Fungsi ubah array flat menu jadi tree berdasarkan parent-child relationship
 
 // Fungsi bikin tree (urutkan berdasarkan urutan juga)
-function buildMenuTree(menus) {
+function buildMenuTree(hris_menus) {
   const map = {};
   const roots = [];
 
-  menus.forEach(menu => {
+  hris_menus.forEach(menu => {
     map[menu.id] = { ...menu, children: [] };
   });
 
-  menus.forEach(menu => {
+  hris_menus.forEach(menu => {
     if (menu.parent === 0) {
       roots.push(map[menu.id]);
     } else if (map[menu.parent]) {
@@ -81,8 +81,8 @@ function buildMenuTree(menus) {
 }
 
 // Tandai menu aktif berdasarkan current path
-function markActiveMenus(menus, currentPath) {
-  return menus.map(menu => {
+function markActiveHris_menus(hris_menus, currentPath) {
+  return hris_menus.map(menu => {
     const isActive = menu.link === currentPath;
 
     const children = (menu.children || []).map(child => ({
@@ -135,7 +135,7 @@ app.use((req, res, next) => {
 
     const user = results[0];
     req.session.loggedin = true;
-    req.session.userId = user.id;
+    req.session.userId = user.kd_user;
     req.session.this_user_fullname = user.username;
     req.session.userName = user.username;
     req.session.this_user_email = user.email;
@@ -211,7 +211,7 @@ async function loadAllModelFunctions() {
 app.use(async (req, res, next) => {
   try {
     if (!req.session.loggedin) {
-      res.locals.menus = [];
+      res.locals.hris_menus = [];
       res.locals.customize = null;
       return next();
     }
@@ -222,21 +222,21 @@ app.use(async (req, res, next) => {
     });
 
     // Ambil menu dinamis (callback)
-    const menusModel = loadModel(path.join(__dirname, 'models/core/menus'));
-    menusModel.getMenus((err, menus) => {
+    const hris_menusModel = loadModel(path.join(__dirname, 'models/core/hris_menus'));
+    hris_menusModel.getHris_menus((err, hris_menus) => {
       if (err) {
-        res.locals.menus = [];
+        res.locals.hris_menus = [];
       } else {
-        const tree = buildMenuTree(menus);
-        res.locals.menus = markActiveMenus(tree, req.path);
+        const tree = buildMenuTree(hris_menus);
+        res.locals.hris_menus = markActiveHris_menus(tree, req.path);
 
-        const currentMenu = menus.find(m => m.link === req.path);
+        const currentMenu = hris_menus.find(m => m.link === req.path);
         if (currentMenu) {
-          res.locals.id_menus_pages = currentMenu.id;
+          res.locals.id_hris_menus_pages = currentMenu.id;
           res.locals.title_pages = currentMenu.title;
           res.locals.info_pages = currentMenu.keterangan || '';
         } else {
-          res.locals.id_menus_pages = '';
+          res.locals.id_hris_menus_pages = '';
           res.locals.title_pages = '';
           res.locals.info_pages = '';
         }
@@ -262,13 +262,13 @@ app.use(async (req, res, next) => {
   }
 });
 
-hbs.registerHelper('renderMenu', function(menus, options) {
+hbs.registerHelper('renderMenu', function(hris_menus, options) {
   const level = options.hash.level || 0;
   const ulClass = level === 0 ? 'nav nav-pills nav-sidebar flex-column' : 'nav nav-treeview';
 
   let out = `<ul class="${ulClass}"${level === 0 ? ' data-widget="treeview" role="menu" data-accordion="false"' : ''}>`;
 
-  menus.forEach(menu => {
+  hris_menus.forEach(menu => {
     const hasChildren = menu.children && menu.children.length > 0;
     const activeClass = menu.active ? 'active menu-open' : '';
     const link = hasChildren ? '#' : (menu.link || '#');
@@ -465,25 +465,25 @@ app.post('/forgot-password/reset', async (req, res) => {
 });
 
 //HAK AKSES USER SESUAI MENU DAN PERMISSION
-function getAccessibleMenusLinks(userId, callback) {
+function getAccessibleHris_menusLinks(userId, callback) {
   const sql = `
     SELECT a.link
-    FROM menus a
+    FROM hris_menus a
     WHERE a.is_active = 1 AND a.link <> "#"
       AND a.id IN (
-        SELECT DISTINCT c.id_menus
+        SELECT DISTINCT c.id_hris_menus
         FROM users e
         LEFT JOIN users_permissions a ON a.id_users = e.id
         LEFT JOIN permissions b ON b.id = a.id_permissions
-        LEFT JOIN menus_permissions c ON c.id_permissions = b.id
-        LEFT JOIN menus d ON d.id = c.id_menus
+        LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
+        LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
         WHERE e.id = ?
 
         UNION ALL
 
         SELECT
-          menus.id
-        FROM menus
+          hris_menus.id
+        FROM hris_menus
         where id = 1
       )
     ORDER BY a.urutan ASC
@@ -519,7 +519,7 @@ app.get('/:page', (req, res, next) => {
 
   const userId = req.session.userId;
 
-  getAccessibleMenusLinks(userId, (err, allowedLinks) => {
+  getAccessibleHris_menusLinks(userId, (err, allowedLinks) => {
     if (err) return next(err);
 
     if (!allowedLinks.includes('/' + page)) {

@@ -68,7 +68,7 @@
 <script>
   function reloadMenuGrid() {
     $.ajax({
-      url: '/api/data/menus',
+      url: '/api/data/hris_menus',
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify({ method: 'menu_navbar' }),

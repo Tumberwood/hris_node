@@ -36,7 +36,7 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Permissions</th>
-                        <th>Menus</th>
+                        <th>Hris_menus</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -89,9 +89,9 @@
                           
                           {{!-- Select2 Multi --}}
                           <div class="form-group">
-                            <label>Menus</label>                  
-                            <select name="menus[]" id="menusSelect" class="form-control select2bs4" multiple="multiple" required>
-                              {{#each menus_table}}
+                            <label>Hris_menus</label>                  
+                            <select name="hris_menus[]" id="hris_menusSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each hris_menus_table}}
                                 <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
                               {{/each}}
                             </select>
@@ -172,7 +172,7 @@
   const configs = [
     {
       name: "permissions", //table permissions
-      fields: ['nama', 'menus[]', 'is_solusi'], //fieldnya
+      fields: ['nama', 'hris_menus[]', 'is_solusi'], //fieldnya
       addUrl: "/permissions",
       nonaktifUrlPrefix: "/permissions/nonaktif/",
       filter: ['SP'],
@@ -194,7 +194,7 @@
       
         { data: 'id', visible: false },
         { data: 'nama' },
-        { data: 'menus_nama' },
+        { data: 'hris_menus_nama' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
@@ -205,12 +205,12 @@
 
   function createChild(config_detail, row, id_permissions) {
     $.ajax({
-      url: '/api/data/menus_permissions',
+      url: '/api/data/hris_menus_permissions',
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify({ method: 'getData', id_header: id_permissions }),
       success: function(res) {
-        const menus_permissions = res.data.menus_permissions || [];
+        const hris_menus_permissions = res.data.hris_menus_permissions || [];
 
         // Generate HTML tabel permission + search box
         let tableHTML = `
@@ -280,12 +280,12 @@
         }
 
         // Render awal
-        renderTable(menus_permissions);
+        renderTable(hris_menus_permissions);
 
         // Search filter
         searchBox.addEventListener("keyup", function() {
             const keyword = this.value.toLowerCase();
-            const filtered = menus_permissions.filter(perm =>
+            const filtered = hris_menus_permissions.filter(perm =>
                 perm.title.toLowerCase().includes(keyword)
             );
             renderTable(filtered);
@@ -310,7 +310,7 @@
                 unreject: rowTarget.querySelector(".check-unreject").checked ? 1 : 0,
             };
 
-            const idPermission = menus_permissions[idx].id;
+            const idPermission = hris_menus_permissions[idx].id;
 
             Swal.fire({
                 title: 'Are you sure?',
@@ -324,7 +324,7 @@
                 if (result.isConfirmed) {
                     // Kirim ke server
                     $.ajax({
-                        url: '/api/data/menus_permissions',
+                        url: '/api/data/hris_menus_permissions',
                         method: 'POST',
                         contentType: 'application/json',
                         data: JSON.stringify({ method: 'updatePermission', id: idPermission, data: updatedData, start_at: start_at }),

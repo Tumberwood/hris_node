@@ -57,12 +57,12 @@
         }
     }
 
-    function getCRUD(userId, id_menus_pages) {
+    function getCRUD(userId, id_hris_menus_pages) {
         $.ajax({
-            url: '/api/data/menus_permissions',
+            url: '/api/data/hris_menus_permissions',
             method: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_menus_pages: id_menus_pages }),
+            data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_hris_menus_pages: id_hris_menus_pages }),
             success: function(res) {
                 //console.log(res.data.getCRUD);
                 var hak_create = res.data.getCRUD.hak_create
@@ -350,7 +350,7 @@
             },
             drawCallback: function(settings) {
                 //hak akses CRUD
-                getCRUD({{userId}}, {{id_menus_pages}});
+                getCRUD({{userId}}, {{id_hris_menus_pages}});
             },
 			rowCallback: function( row, data, index ) {
 				if ( data.is_active == 0 ) {
@@ -553,8 +553,8 @@
         $form.find(`[name="id"]`).val(data.id || '');
         $form.attr('action', mode === 'view' ? '#' : config.addUrl);
 
-        if (mode === 'add' && data.id_menus && data.id_header_field) {
-            $form.find(`input[name="${data.id_header_field}"]`).val(data.id_menus); 
+        if (mode === 'add' && data.id_hris_menus && data.id_header_field) {
+            $form.find(`input[name="${data.id_header_field}"]`).val(data.id_hris_menus); 
         }
 
         if (mode === 'view') {
@@ -907,12 +907,12 @@
         };
     }
 
-    function createChild(config_detail, row, id_menus) {
+    function createChild(config_detail, row, id_hris_menus) {
         const header_tabel = config_detail[0].name;
         var data_header = row.data();
 
         //console.log(row.data());
-        //console.log(id_menus);
+        //console.log(id_hris_menus);
         // Mulai bikin tabs header dan content dinamis
         let tabsHeader = `<ul class="nav nav-tabs" role="tablist">`;
         let tabsContent = `<div class="tab-content">`;
@@ -922,8 +922,8 @@
 
             const activeClass = idx === 1 ? 'active' : ''; // yang pertama aktif
             const showClass = idx === 1 ? 'show active' : '';
-            const tabId = `${config.name}-tab-${id_menus}`;
-            const tabContentId = `${config.name}-content-${id_menus}`;
+            const tabId = `${config.name}-tab-${id_hris_menus}`;
+            const tabContentId = `${config.name}-content-${id_hris_menus}`;
             const tableId = `${config.name}Table`;
 
             // Tab header
@@ -1066,7 +1066,7 @@
                     action: () => openModal(config, { 
                         mode: 'add', 
                         data: { 
-                            id_menus: id_menus, 
+                            id_hris_menus: id_hris_menus, 
                             id_header_field: `id_${header_tabel}` 
                         } 
                     }),
@@ -1084,7 +1084,7 @@
                     return JSON.stringify({
                         method: `getData`,
                         is_active: filter_is_active_d,
-                        id_header: id_menus
+                        id_header: id_hris_menus
                     });
                 },
                 dataSrc: `data.${config.name}`
@@ -1109,7 +1109,7 @@
                 drawCallback: function(settings) {
                     //hak akses CRUD
                     if(data_header.is_active == 1) {
-                        getCRUD({{userId}}, {{id_menus_pages}});
+                        getCRUD({{userId}}, {{id_hris_menus_pages}});
                     } else {
                         $(`.btnCreate${capitalize(config.name)}`).hide(0 != 0);
                         $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
