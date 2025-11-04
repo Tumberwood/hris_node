@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <!-- Modal Filter -->
+                  <div class="modal fade" id="task_list_rFilterModal" tabindex="-1" role="dialog" aria-labelledby="task_list_rFilterModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                      <div class="modal-content">
+
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="task_list_rFilterModalLabel">Filter</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <form id="task_list_rFilterSubmit">
+                            <div class="form-group">
+                              <label for="start_date">Tanggal Mulai:</label>
+                              <input type="text" id="start_date" name="start_date" class="form-control form-control-sm datePicker" />
+                            </div>
+
+                            <div class="form-group">
+                              <label for="end_date">Tanggal Akhir:</label>
+                              <input type="text" id="end_date" name="end_date" class="form-control form-control-sm datePicker" />
+                            </div>
+
+                            <div class="form-group">
+                              <label for="status">Status:</label>
+                              <select id="status" name="status" class="form-control form-control-sm">
+                                <option value="Open" selected>Open</option>
+                                <option value="Done">Done</option>
+                                <option value="All">All</option>
+                              </select>
+                            </div>
+                          </form>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" id="task_list_rFilterReset" class="btn btn-warning btn-sm">Clear</button>
+                          <button type="submit" form="task_list_rFilterSubmit" class="btn btn-success btn-sm">Filter</button>
+                          {{!-- <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Tutup</button> --}}
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+
+                  <table id="task_list_rTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap; display: none">Aksi</th>
+                        <th>Menu</th>
+                        <th>Kepada</th>
+                        <th>tanggal_ymd</th>
+                        <th>Tgl Dibuat (D)</th>
+                        <th>Dibuat Oleh (D)</th>
+                        <th>Catatan / Permasalahan</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  var status = $('#status').val();
+  console.log(status);
+
+  var configs = [
+    {
+      name: "task_list_r", //table task_list_r
+      fields: ['nama', 'kode', 'keterangan', 'tanggal'], //fieldnya
+      addUrl: "/task_list_r",
+      nonaktifUrlPrefix: "/task_list_r/nonaktif/",
+      filter: ['SP','Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
+      field_filter: [1,3], //Untuk menentukan Filter apa saja
+      order: [[3, 'desc']],
+      buttons: [''],
+      param_data: { status: status},
+      columns: 
+      [
+        { data: 'menu' },
+        { data: 'kepada' },
+        { data: 'tanggal_ymd', visible: false },
+        { data: 'tanggal' },
+        { data: 'name' },
+        { data: 'keterangan' },
+        { data: 'status' },
+      ],
+    },
+  ];
+
+  $(function () {
+    $('#start_date').val(firstDayOfMonth);
+    $('#end_date').val(today_dmy);
+    
+    start_date = $('#start_date').val();
+    end_date = $('#end_date').val();
+    masterHeader(configs)
+    
+    //FILTER
+    const task_list_rTable = $('#task_list_rTable').DataTable();
+    task_list_rTable.column(0).visible(false);
+
+    // Tangkap form dan tombol reset
+    const task_list_rFilterSubmit = document.getElementById('task_list_rFilterSubmit');
+    const task_list_rFilterResetBtn = document.getElementById('task_list_rFilterReset');
+
+    // Event submit form filter tanggal
+    task_list_rFilterSubmit.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var start_date = this.start_date.value; 
+      var end_date = this.end_date.value;
+      status = $('#status').val();
+
+      //Update parameter filter
+      configs[0].param_data.status = status;
+      console.log(status);
+
+      $('#task_list_rFilterModal').modal('hide');
+      task_list_rTable.ajax.reload(null, false);
+    });
+
+    // Reset filter tanggal
+    task_list_rFilterResetBtn.addEventListener('click', function() {
+      task_list_rFilterSubmit.start_date.value = '';
+      task_list_rFilterSubmit.end_date.value = '';
+    });
+
+  });
+</script>
+
+</body>
+</html>

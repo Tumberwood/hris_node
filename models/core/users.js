@@ -33,14 +33,18 @@ function queryAsync(sql, params = []) {
 exports.getData = async () => {
   const users = await queryAsync(`
     SELECT 
-      a.*,
-      STRING_AGG(d.nama, ', ') permissions_nama
+        a.*,
+        p.permissions_nama
     FROM users a
-    LEFT JOIN users_permissions c ON c.id_users = a.id
-    LEFT JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
-    WHERE a.is_active = 1 AND a.is_solusi = 0
-    GROUP BY a.id
-    ORDER BY a.id ASC
+    LEFT JOIN (
+        SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
+        FROM users_permissions c
+        JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
+        GROUP BY c.id_users
+    ) p ON p.id_users = a.id
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC;
+
   `);
 
   const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
@@ -179,7 +183,7 @@ exports.select2_users = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      CONCAT(a.username) nama
+      a.username nama
     FROM users a
     WHERE a.is_active = 1
   `);

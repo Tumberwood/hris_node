@@ -9,11 +9,30 @@ const CodeGenerator = require('../../utils/generateCode');
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
+
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
+
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+      const result = await request.query(sqlFixed);
+
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
+
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 
@@ -29,21 +48,24 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(
     `SELECT 
       a.*,
-      DATE_FORMAT(tanggal_awal, "%d %b %Y") tanggal_awal, 
-      DATE_FORMAT(tanggal_akhir, "%d %b %Y") tanggal_akhir, 
-      b.nama pola_shift
-    FROM hris_jadwal_pola a
+      FORMAT(tanggal_awal, "dd MMM yyyy") tanggal_awal, 
+      FORMAT(tanggal_akhir, "dd MMM yyyy") tanggal_akhir, 
+      b.nama pola_shift,
+      c.kode nrp,
+      c.nama pegawai
+    FROM hris_jadwal_pegawai a
     LEFT JOIN hris_pola_shift b on b.id = id_hris_pola_shift
+    LEFT JOIN pegawai_m c on c.id = id_pegawai_m
     WHERE 1 ${where}
     ORDER BY a.id ASC`
   );
 
-  return { hris_jadwal_pola_table: rows };
+  return { hris_jadwal_pegawai_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM hris_jadwal_pola WHERE id = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM hris_jadwal_pegawai WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -56,24 +78,25 @@ exports.insertData = async (data, userId) => {
     created_by: userId,
     start_at: start_at,
     id_hris_pola_shift: data.id_hris_pola_shift,
+    id_pegawai_m: data.id_pegawai_m,
     siklus: data.siklus,
     keterangan: data.keterangan,
     tanggal_awal: moment(data.tanggal_awal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_akhir: moment(data.tanggal_akhir, 'DD MMM YYYY').format('YYYY-MM-DD'),
   };
 
-  const result = await queryAsync(`INSERT INTO hris_jadwal_pola SET ?`, [insert_data]);
+  const result = await queryAsync(`INSERT INTO hris_jadwal_pegawai SET ?`, [insert_data]);
   const insertId = result.insertId;
 
   // 2. Generate kode otomatis setelah insert
   try {
-    const generator = new CodeGenerator('hris_jadwal_pola'); // cukup nama tabel
+    const generator = new CodeGenerator('hris_jadwal_pegawai'); // cukup nama tabel
     await generator.generate(insertId, { state: 1 }); // state 1 itu untuk generate kode | state 0 tidak generate kode atau bisa hapus saja coding generate codenya
   } catch (err) {
     console.error('Generate kode gagal:', err);
   }
 
-  return { id: result.insertId, table: 'hris_jadwal_pola' };
+  return { id: result.insertId, table: 'hris_jadwal_pegawai' };
 };
 
 
@@ -85,6 +108,7 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: start_at,
     id_hris_pola_shift: data.id_hris_pola_shift,
+    id_pegawai_m: data.id_pegawai_m,
     siklus: data.siklus,
     keterangan: data.keterangan,
     tanggal_awal: moment(data.tanggal_awal, 'DD MMM YYYY').format('YYYY-MM-DD'),
@@ -92,51 +116,50 @@ exports.updateData = async (id, data) => {
   };
 
   // Jalankan query update dengan prepared statement SET ?
-  const sql = `UPDATE hris_jadwal_pola SET ? WHERE id = ?`;
+  const sql = `UPDATE hris_jadwal_pegawai SET ? WHERE id = ?`;
   await queryAsync(sql, [update_data, id]);
   
-  return { id, table: 'hris_jadwal_pola' };
+  return { id, table: 'hris_jadwal_pegawai' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM hris_jadwal_pola WHERE id = ?', [id]);
+  await queryAsync('DELETE FROM hris_jadwal_pegawai WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE hris_jadwal_pola SET is_active = 0 WHERE id = ?', [id]);
-  return { id, table: 'hris_jadwal_pola' };
+  await queryAsync('UPDATE hris_jadwal_pegawai SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'hris_jadwal_pegawai' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE hris_jadwal_pola SET is_active = 1 WHERE id = ?', [id]);
+  await queryAsync('UPDATE hris_jadwal_pegawai SET is_active = 1 WHERE id = ?', [id]);
 };
 
-// select2_hris_jadwal_pola
-exports.select2_hris_jadwal_pola = async () => {
+// select2_hris_jadwal_pegawai
+exports.select2_hris_jadwal_pegawai = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      CONCAT(a.nama) nama
-    FROM hris_jadwal_pola a
+      a.nama nama
+    FROM hris_jadwal_pegawai a
     WHERE a.is_active = 1
     ORDER BY a.nama ASC
   `);
-  return { select2_hris_jadwal_pola: rows };
+  return { select2_hris_jadwal_pegawai: rows };
 };
 
 // Update hak akses permission
 exports.generateJadwal = async ({ id}) => {
   var row = await queryAsync(`
     SELECT
-      GROUP_CONCAT(c.id_pegawai_m) id_pegawai_m,
-      DATE_FORMAT(tanggal_awal, "%Y-%m-%d") tanggal_awal,
-      DATE_FORMAT(tanggal_akhir, "%Y-%m-%d") tanggal_akhir
-    FROM hris_jadwal_pola a
-    LEFT JOIN hris_pola_shift_pegawai c ON c.id_hris_pola_shift = a.id_hris_pola_shift
-    WHERE a.id = ${id} AND c.is_active = 1 
+      a.id_pegawai_m,
+      FORMAT(tanggal_awal, "yyyy-MM-dd") tanggal_awal,
+      FORMAT(tanggal_akhir, "yyyy-MM-dd") tanggal_akhir
+    FROM hris_jadwal_pegawai a
+    WHERE a.id = ${id}
   `);
 
   var delete_jadwal = await queryAsync(`
@@ -172,7 +195,7 @@ exports.generateJadwal = async ({ id}) => {
             SELECT 
               a.id,
               a.tanggal_awal AS tanggal
-            FROM hris_jadwal_pola a
+            FROM hris_jadwal_pegawai a
             WHERE a.id = ${id}
 
             UNION ALL
@@ -181,13 +204,13 @@ exports.generateJadwal = async ({ id}) => {
               tr.id,
               DATE_ADD(tr.tanggal, INTERVAL 1 DAY)
             FROM tanggal_range tr
-            LEFT JOIN hris_jadwal_pola a ON a.id = tr.id
+            LEFT JOIN hris_jadwal_pegawai a ON a.id = tr.id
             WHERE DATE_ADD(tr.tanggal, INTERVAL 1 DAY) <= a.tanggal_akhir
           )
 
           SELECT 
             tr.tanggal,
-            c.id_pegawai_m,
+            a.id_pegawai_m,
             e.id AS id_hris_shift_m,
             e.nama,
             e.jam_awal,
@@ -211,7 +234,7 @@ exports.generateJadwal = async ({ id}) => {
             TIMESTAMP(tr.tanggal, e.jam_awal_istirahat) AS tanggaljam_awal_istirahat,
             TIMESTAMP(tr.tanggal, e.jam_akhir_istirahat) AS tanggaljam_akhir_istirahat
           FROM tanggal_range tr
-          LEFT JOIN hris_jadwal_pola a ON a.id = tr.id
+          LEFT JOIN hris_jadwal_pegawai a ON a.id = tr.id
           LEFT JOIN hris_pola_shift b ON b.id = a.id_hris_pola_shift
           LEFT JOIN hris_pola_shift_jam d 
             ON d.id_hris_pola_shift = b.id AND d.is_active = 1
@@ -224,8 +247,6 @@ exports.generateJadwal = async ({ id}) => {
               )) + 1
             )
           LEFT JOIN hris_shift_m e ON e.id = d.id_hris_shift_m
-
-          LEFT JOIN hris_pola_shift_pegawai c ON c.id_hris_pola_shift = b.id AND c.is_active = 1
           ORDER BY tr.tanggal;
           `
       );

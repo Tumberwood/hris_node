@@ -6,49 +6,54 @@ const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
 
-// Helper untuk query MSSQL
-async function queryAsync(sql, params = []) {
-  const pool = await db.getPool();
-  const request = pool.request();
+// Helper Promise wrapper
+function queryAsync(sql, params = []) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
 
-  params.forEach((p, i) => request.input(`p${i}`, p));
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
 
-  let paramIndex = 0;
-  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  const result = await request.query(sqlFixed);
+      const result = await request.query(sqlFixed);
 
-  // Ambil insertId kalau perlu
-  if (/^\s*insert/i.test(sql)) {
-    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-    result.insertId = idResult.recordset[0].insertId;
-  }
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
 
-  return result;
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
+  });
 }
 
-// ================= GET DATA =================
+// Ambil semua data aktif
 exports.getData = async (data = {}) => {
-  const hakakses = await hakakses_user() || {};
-
   const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
   const end_date   = data.end_date   ? moment(data.end_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
 
   let where = '';
   if (data.is_active) {
-    where = ` AND is_active IN (${data.is_active})`;
+    // where = `WHERE a.is_active IN (${data.is_active})`;
+    where = `WHERE a.is_active IN (${data.is_active}) AND tanggal BETWEEN '${start_date}' AND '${end_date}'`;
   }
 
-  const params = [];
-  let sql = `SELECT * FROM blank_h WHERE 1=1 ${where}`;
-  if (start_date && end_date) {
-    sql += ` AND tanggal BETWEEN ? AND ?`;
-    params.push(start_date, end_date);
-  }
-  sql += ' ORDER BY id ASC';
-
-  const rows = await queryAsync(sql, params);
-  return { blank_h_table: rows.recordset };
+  const rows = await queryAsync(`
+  SELECT 
+    a.*
+  FROM blank_h a
+  ${where}
+  ORDER BY a.nama ASC
+  `);
+  return { blank_h_table: rows };
 };
 
 // Ambil satu data untuk edit

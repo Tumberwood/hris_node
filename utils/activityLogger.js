@@ -68,7 +68,7 @@ class ActivityLogger {
     if (!id || id === 0) return null;
 
     // Berhati-hati agar nama tabel valid dan tidak inject sql langsung (disarankan whitelist)
-    const sql = `SELECT * FROM \`${this.tableName}\` WHERE id = ? LIMIT 1`;
+    const sql = `SELECT * FROM \`${this.tableName}\` WHERE id = ? `;
     const rows = await queryAsync(sql, [id]);
     return rows[0] || null;
   }
@@ -76,11 +76,30 @@ class ActivityLogger {
 
 // Helper untuk query async
 function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
+
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
+
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+      const result = await request.query(sqlFixed);
+
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
+
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 

@@ -33,14 +33,38 @@ exports.getMenus = (callback) => {
   });
 };
 
-// Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+// Helper Promise wrapper for SQL Server (mirip MySQL)
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Tentukan jenis query
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Ambil insertId
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    return {
+      insertId: idResult.recordset[0].insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
 
 // Contoh ambil menus plus permissions yg dipilih
@@ -49,14 +73,18 @@ exports.getData = async () => {
     SELECT 
       a.*,
       b.title parent_name,
-      GROUP_CONCAT(d.nama SEPARATOR ', ') permissions_nama
+      p.permissions_nama
     FROM menus a
-    LEFT JOIN menus b on b.id = a.parent
-    LEFT JOIN menus_permissions c ON c.id_menus = a.id
-    LEFT JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
+    LEFT JOIN menus b ON b.id = a.parent
+    LEFT JOIN (
+      SELECT c.id_menus, STRING_AGG(d.nama, ', ') AS permissions_nama
+      FROM menus_permissions c
+      JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
+      GROUP BY c.id_menus
+    ) p ON p.id_menus = a.id
     WHERE a.is_active = 1
-    GROUP BY a.id
-    ORDER BY a.id ASC
+    ORDER BY a.id ASC;
+
   `);
 
   // Ambil semua permissions aktif

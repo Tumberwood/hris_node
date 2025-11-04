@@ -6,7 +6,7 @@ module.exports = async function handleLogin(req, res) {
   const { username, password, remember } = req.body;
 
   // Ambil settings dulu
-  db.query('SELECT blokir_login, max_failed_login FROM settings LIMIT 1', (errSettings, settingsRes) => {
+  db.query('SELECT blokir_login, max_failed_login FROM settings ', (errSettings, settingsRes) => {
     if (errSettings) return console.log(errSettings);
 
     const settings = settingsRes[0] || {};

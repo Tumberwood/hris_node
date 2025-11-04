@@ -1,27 +1,55 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
-// Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+// Helper Promise wrapper for SQL Server (mirip MySQL)
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Tentukan jenis query
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Ambil insertId
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    return {
+      insertId: idResult.recordset[0].insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
+
 exports.getData = async () => {
   // Ambil semua permissions aktif
   const permissions = await queryAsync(`
     SELECT 
-      a.* ,
-    GROUP_CONCAT(d.title SEPARATOR ', ') menus_nama
+        a.*,
+        m.menus_nama
     FROM permissions a
-    LEFT JOIN menus_permissions c ON c.id_permissions = a.id
-    LEFT JOIN menus d on d.id = c.id_menus AND d.is_active = 1
-    WHERE a.is_active = 1 AND a.is_solusi = 0
-    GROUP BY a.id
-    ORDER BY a.id ASC
+    LEFT JOIN (
+        SELECT c.id_permissions, STRING_AGG(d.title, ', ') AS menus_nama
+        FROM menus_permissions c
+        JOIN menus d ON d.id = c.id_menus AND d.is_active = 1
+        GROUP BY c.id_permissions
+    ) m ON m.id_permissions = a.id
+    WHERE a.is_active = 1
+    ORDER BY a.id ASC;
   `);
 
   // Ambil semua menus aktif

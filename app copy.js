@@ -314,7 +314,7 @@ hbs.registerHelper('eq', function (a, b) {
 
 // Middleware untuk appName
 app.use((req, res, next) => {
-  db.query('SELECT nama, web_path, login_foto FROM settings WHERE id = 1 LIMIT 1', (err, results) => {
+  db.query('SELECT nama, web_path, login_foto FROM settings WHERE id = 1 ', (err, results) => {
     res.locals.appName = err ? 'AdminLTE' : results[0]?.nama || 'AdminLTE';
     res.locals.appFavicon = err 
       ? '../public/dist/img/user2-160x160.jpg' 

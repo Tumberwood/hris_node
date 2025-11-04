@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {{> template_css}}
+
+    <!-- OrgChart CSS -->
+    <link rel="stylesheet" href="https://dabeng.github.io/OrgChart/css/jquery.orgchart.css">
+    <style>
+      #chart-container {
+        width: 100%;
+        min-height: 600px;
+        background: #ffffff; /* putih polos */
+        text-align: center;
+        overflow: auto;
+        padding: 20px;
+      }
+
+      /* Override background grid bawaan orgchart */
+      .orgchart {
+        background: #ffffff !important;  /* ganti putih atau transparent */
+      }
+    </style>
+  </head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div id="chart-container"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+    <!-- OrgChart JS -->
+    <script src="https://dabeng.github.io/OrgChart/js/jquery.orgchart.js"></script>
+
+    <script>
+      $(function() {
+
+        $.ajax({
+          url: '/api/data/struktur_org',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ method: 'getData'}),
+          success: function(res) {
+            var struktur_org = res.data.struktur_org;
+            console.log(struktur_org);
+            
+            $('#chart-container').orgchart({
+              'data' : struktur_org,
+              'nodeContent': 'title',
+              'pan': false,
+              'zoom': false
+            });
+          },
+          error: function(err) {
+            console.error(err);
+          }
+        });
+      
+      });
+    </script>
+
+</body>
+</html>

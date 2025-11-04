@@ -5,11 +5,30 @@ const CodeGenerator = require('../../utils/generateCode');   // pastikan path be
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
+
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
+
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+      const result = await request.query(sqlFixed);
+
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
+
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 
@@ -23,21 +42,21 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
   SELECT 
     a.*,
-    DATE_FORMAT(a.tanggal, "%d %b %Y") tanggal,
+    FORMAT(a.tanggal, "dd MMM yyyy") tanggal,
     lama.nama atasan_lama,
     baru.nama atasan_baru
-  FROM hris_ubah_atasan_tl a
+  FROM hris_ubah_atasan a
   LEFT JOIN pegawai_m lama ON lama.id = a.id_pegawai_m_lama
   LEFT JOIN pegawai_m baru ON baru.id = a.id_pegawai_m_baru
   ${where}
   ORDER BY a.id ASC
   `);
-  return { hris_ubah_atasan_tl_table: rows };
+  return { hris_ubah_atasan_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM hris_ubah_atasan_tl WHERE id = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM hris_ubah_atasan WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -55,10 +74,10 @@ exports.insertData = async (data, userId) => {
     keterangan: data.keterangan,
   };
 
-  const result = await queryAsync(`INSERT INTO hris_ubah_atasan_tl SET ?`, [insert_data]);
+  const result = await queryAsync(`INSERT INTO hris_ubah_atasan SET ?`, [insert_data]);
   const insertId = result.insertId;
   
-  return { id: result.insertId, table: 'hris_ubah_atasan_tl' };
+  return { id: result.insertId, table: 'hris_ubah_atasan' };
 };
 
 // Update data yang sudah ada
@@ -75,40 +94,40 @@ exports.updateData = async (id, data) => {
   };
 
   // Jalankan query update dengan prepared statement SET ?
-  const sql = `UPDATE hris_ubah_atasan_tl SET ? WHERE id = ?`;
+  const sql = `UPDATE hris_ubah_atasan SET ? WHERE id = ?`;
   await queryAsync(sql, [update_data, id]);
-  return { id, table: 'hris_ubah_atasan_tl' };
+  return { id, table: 'hris_ubah_atasan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM hris_ubah_atasan_tl WHERE id = ?', [id]);
+  await queryAsync('DELETE FROM hris_ubah_atasan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE hris_ubah_atasan_tl SET is_active = 0 WHERE id = ?', [id]);
-  return { id, table: 'hris_ubah_atasan_tl' };
+  await queryAsync('UPDATE hris_ubah_atasan SET is_active = 0 WHERE id = ?', [id]);
+  return { id, table: 'hris_ubah_atasan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE hris_ubah_atasan_tl SET is_active = 1 WHERE id = ?', [id]);
+  await queryAsync('UPDATE hris_ubah_atasan SET is_active = 1 WHERE id = ?', [id]);
 };
 
 //SELECT2
 
-// select2_hris_ubah_atasan_tl
-exports.select2_hris_ubah_atasan_tl = async () => {
+// select2_hris_ubah_atasan
+exports.select2_hris_ubah_atasan = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      CONCAT(a.nama) nama
-    FROM hris_ubah_atasan_tl a
+      a.nama nama
+    FROM hris_ubah_atasan a
     WHERE a.is_active = 1
     ORDER BY a.nama ASC
   `);
-  return { select2_hris_ubah_atasan_tl: rows };
+  return { select2_hris_ubah_atasan: rows };
 };
 
 exports.updateAtasan = async ({ id}) => {
@@ -116,15 +135,15 @@ exports.updateAtasan = async ({ id}) => {
     SELECT
       id_pegawai_m_lama,
       id_pegawai_m_baru
-    FROM hris_ubah_atasan_tl a
+    FROM hris_ubah_atasan a
     WHERE a.id = ${id} AND a.is_active = 1 
   `);
 
   try {
       await queryAsync(
           `UPDATE pegawai_m
-          SET id_pegawai_m_atasan_tl = ${row[0].id_pegawai_m_baru}
-          WHERE id_pegawai_m_atasan_tl = ${row[0].id_pegawai_m_lama}
+          SET id_pegawai_m_atasan_l = ${row[0].id_pegawai_m_baru}
+          WHERE id_pegawai_m_atasan_l = ${row[0].id_pegawai_m_lama}
           `
       );
 

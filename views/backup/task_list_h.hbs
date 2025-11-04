@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <!-- Modal Filter -->
+                  <div class="modal fade" id="task_list_hFilterModal" tabindex="-1" role="dialog" aria-labelledby="task_list_hFilterModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                      <div class="modal-content">
+
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="task_list_hFilterModalLabel">Filter</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <form id="task_list_hFilterSubmit">
+                            <div class="form-group">
+                              <label for="start_date">Tanggal Mulai:</label>
+                              <input type="text" id="start_date" name="start_date" class="form-control form-control-sm datePicker" />
+                            </div>
+                            <div class="form-group">
+                              <label for="end_date">Tanggal Akhir:</label>
+                              <input type="text" id="end_date" name="end_date" class="form-control form-control-sm datePicker" />
+                            </div>
+                          </form>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" id="task_list_hFilterReset" class="btn btn-warning btn-sm">Clear</button>
+                          <button type="submit" form="task_list_hFilterSubmit" class="btn btn-success btn-sm">Filter</button>
+                          {{!-- <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Tutup</button> --}}
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+
+                  <table id="task_list_hTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>tanggal_ymd</th>
+                        <th>Tanggal</th>
+                        <th>Dibuat Oleh</th>
+                        <th>Kepada</th>
+                        <th>Menu</th>
+                        <th>Keterangan</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+                  
+                  <!-- Modal dengan Tabs -->
+                  <div class="modal fade" id="task_list_hModal" tabindex="-1" role="dialog" 
+                      data-backdrop="static" data-keyboard="false"
+                      aria-labelledby="task_list_hModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-md" role="document">
+                      <form method="POST" action="/task_list_h" class="modal-content" id="task_list_hForm" novalidate>
+                        
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="task_list_hModalLabel">Task_list_h</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="task_list_hId" />
+
+                            <div class="form-group" hidden> {{!hidden !}}
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="task_list_hstart_at"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Tanggal</label>
+                              <input type="text" name="tanggal" id="task_list_hTanggal" 
+                                    class="form-control datePicker" required autocomplete="off" />
+                            </div>
+
+                            {{!-- unique validation contoh = unique="task_list_h,kode,nama" ada nama table, dan field kombinasi unique --}}
+                            <div class="form-group">
+                              <label>Kepada</label>
+                              <input type="text" name="kepada" id="task_list_hKepada" class="form-control" required/>
+                            </div>
+
+                            <div class="form-group">
+                              <label>Menu</label>
+                              <input type="text" name="menu" id="task_list_hMenu" class="form-control" required/>
+                            </div>
+
+                            <div class="form-group">
+                              <label>Keterangan</label>
+                              <textarea name="keterangan" id="task_list_hKeterangan" class="form-control" rows="5" required></textarea>
+                            </div>
+                            
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelTask_list_h">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitTask_list_h">Update Task_list_h</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseTask_list_h" data-dismiss="modal">Close</button>
+                        </div>
+
+                      </form>
+                    </div>
+                  </div>
+
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="task_list_dModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="task_list_dModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/task_list_d/" class="modal-content" id="task_list_dForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="task_list_dModalLabel">Task_list_d</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="task_list_dId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="task_list_dstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_task_list_h</label>
+                              <input
+                                type="text"
+                                name="id_task_list_h"
+                                id="task_list_did_task_list_h"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group">
+                              <label>Tanggal</label>
+                              <input type="text" name="tanggal" id="task_list_dTanggal" 
+                                    class="form-control datePicker" required autocomplete="off" />
+                            </div>
+                            
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Catatan / Permasalahan</label>
+                              <textarea
+                                name="keterangan"
+                                id="task_list_dKeterangan"
+                                class="form-control"
+                                rows="3"
+                                required
+                              ></textarea>
+                            </div>
+
+                            <div class="form-group">
+                              <label>Status</label>
+                              <select name="status" id="task_list_dstatus" class="form-control" style="width: 100%;" required>
+                                <option value="Open" selected>Open</option>
+                                <option value="Done">Done</option>
+                              </select>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelTask_list_d">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitTask_list_d">Update Task_list_d</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseTask_list_d" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "task_list_h", //table task_list_h
+      fields: ['kepada', 'menu', 'keterangan', 'tanggal'], //fieldnya
+      addUrl: "/task_list_h",
+      nonaktifUrlPrefix: "/task_list_h/nonaktif/",
+      //filter: ['SP'],
+      filter: ['SP', 'Filter'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
+      field_filter: [3,4], //Untuk menentukan Filter apa saja
+      order: [[3, 'desc']],
+      set_focus: 'tanggal', //Set Focus Form
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: 'tanggal_ymd', visible: false },
+        { data: 'tanggal' },
+        { data: 'dibuat_oleh' },
+        { data: 'kepada' },
+        { data: 'menu' },
+        { data: 'keterangan' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    },
+
+    // detail
+    
+    {
+      name: "task_list_d",
+      title: "Detail",
+      fields: ['id_task_list_h', 'tanggal', 'status', 'keterangan'],
+      addUrl: "/task_list_d",
+      nonaktifUrlPrefix: "/task_list_d/nonaktif/",
+      set_focus: 'tanggal', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('task_list_d'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Tanggal Dibuat', data: 'tanggal' },
+        { title: 'Dibuat Oleh', data: 'dibuat_oleh' },
+        { title: 'Catatan / Permasalahan', data: 'keterangan' },
+        { title: 'Status', data: 'status' },
+      ],
+    },
+  ];
+
+  $(function () {
+    $('#start_date').val(firstDayOfMonth);
+    $('#end_date').val(today_dmy);
+
+    //Set Value harus saat modal show
+    $('#task_list_hModal').on('shown.bs.modal', function () {
+      let val = $('#task_list_hTanggal').val();
+      if (!val || val.trim() === "") {
+        $('#task_list_hTanggal').val(today_dmy);
+      }
+    });
+    
+    start_date = $('#start_date').val();
+    end_date = $('#end_date').val();
+
+    headerDetailExpand(configs)
+    
+
+    //FILTER
+    const task_list_hTable = $('#task_list_hTable').DataTable();
+    // Tangkap form dan tombol reset
+    const task_list_hFilterSubmit = document.getElementById('task_list_hFilterSubmit');
+    const task_list_hFilterResetBtn = document.getElementById('task_list_hFilterReset');
+
+    // Event submit form filter tanggal
+    task_list_hFilterSubmit.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var start_date = this.start_date.value; 
+      var end_date = this.end_date.value;
+
+      $('#task_list_hFilterModal').modal('hide');
+      task_list_hTable.ajax.reload(null, false);
+    });
+
+    // Reset filter tanggal
+    task_list_hFilterResetBtn.addEventListener('click', function() {
+      task_list_hFilterSubmit.start_date.value = '';
+      task_list_hFilterSubmit.end_date.value = '';
+    });
+
+  });
+</script>
+
+</body>
+</html>

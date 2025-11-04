@@ -3,11 +3,30 @@ const bcrypt = require('bcryptjs');  // tambah require bcryptjs
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
+
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
+
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+      const result = await request.query(sqlFixed);
+
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
+
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 
@@ -23,7 +42,7 @@ exports.sendApi = async ({ username, password }) => {
       `SELECT id, username, password, name
        FROM users
        WHERE username = ? AND is_active = 1
-       LIMIT 1`,
+       `,
       [username]
     );
 

@@ -9,11 +9,30 @@ const CodeGenerator = require('../../utils/generateCode');
 
 // Helper Promise wrapper
 function queryAsync(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-      if (err) return reject(err);
-      resolve(results);
-    });
+  return new Promise(async (resolve, reject) => {
+    try {
+      const pool = await db.getPool();
+      const request = pool.request();
+
+      params.forEach((p, i) => {
+        request.input(`p${i}`, p);
+      });
+
+      let paramIndex = 0;
+      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+      const result = await request.query(sqlFixed);
+
+      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
+      if (/^\s*insert/i.test(sql)) {
+        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+        result.insertId = idResult.recordset[0].insertId;
+      }
+
+      resolve(result); // ⬅️ ubah ini
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 
@@ -39,16 +58,16 @@ exports.getData = async (data = {}) => {
       b.nama pegawai,
       c.nama departemen,
       d.nama jabatan,
-      DATE_FORMAT(tanggal, "%d %b %Y") tanggal,
+      FORMAT(tanggal, "dd MMM yyyy") tanggal,
       DAYNAME(tanggal) hari,
-      DATE_FORMAT(tanggaljam_awal_t1, "%d %b %Y %H:%i:%s") tanggaljam_awal_t1,
-      DATE_FORMAT(tanggaljam_awal, "%d %b %Y %H:%i:%s") tanggaljam_awal,
-      DATE_FORMAT(tanggaljam_awal_t2, "%d %b %Y %H:%i:%s") tanggaljam_awal_t2,
-      DATE_FORMAT(tanggaljam_akhir_t1, "%d %b %Y %H:%i:%s") tanggaljam_akhir_t1,
-      DATE_FORMAT(tanggaljam_akhir, "%d %b %Y %H:%i:%s") tanggaljam_akhir,
-      DATE_FORMAT(tanggaljam_akhir_t2, "%d %b %Y %H:%i:%s") tanggaljam_akhir_t2,
-      DATE_FORMAT(tanggaljam_awal_istirahat, "%d %b %Y %H:%i:%s") tanggaljam_awal_istirahat,
-      DATE_FORMAT(tanggaljam_akhir_istirahat, "%d %b %Y %H:%i:%s") tanggaljam_akhir_istirahat
+      FORMAT(tanggaljam_awal_t1, " MMM yyyy HH:mm:ss") tanggaljam_awal_t1,
+      FORMAT(tanggaljam_awal, " MMM yyyy HH:mm:ss") tanggaljam_awal,
+      FORMAT(tanggaljam_awal_t2, " MMM yyyy HH:mm:ss") tanggaljam_awal_t2,
+      FORMAT(tanggaljam_akhir_t1, " MMM yyyy HH:mm:ss") tanggaljam_akhir_t1,
+      FORMAT(tanggaljam_akhir, " MMM yyyy HH:mm:ss") tanggaljam_akhir,
+      FORMAT(tanggaljam_akhir_t2, " MMM yyyy HH:mm:ss") tanggaljam_akhir_t2,
+      FORMAT(tanggaljam_awal_istirahat, " MMM yyyy HH:mm:ss") tanggaljam_awal_istirahat,
+      FORMAT(tanggaljam_akhir_istirahat, " MMM yyyy HH:mm:ss") tanggaljam_akhir_istirahat
     FROM hris_jadwal_hasil a
     LEFT JOIN pegawai_m b on b.id = a.id_pegawai_m
     LEFT JOIN departemen_m c on c.id = b.id_departemen_m
@@ -132,7 +151,7 @@ exports.select2_hris_jadwal_hasil = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id,
-      CONCAT(a.nama) nama
+      a.nama nama
     FROM hris_jadwal_hasil a
     WHERE a.is_active = 1
     ORDER BY a.nama ASC
@@ -144,9 +163,9 @@ exports.select2_hris_jadwal_hasil = async () => {
 exports.generateJadwal = async ({ id}) => {
   var row = await queryAsync(`
     SELECT
-      GROUP_CONCAT(c.id_pegawai_m) id_pegawai_m,
-      DATE_FORMAT(tanggal_awal, "%Y-%m-%d") tanggal_awal,
-      DATE_FORMAT(tanggal_akhir, "%Y-%m-%d") tanggal_akhir
+      STRING_AGG(c.id_pegawai_m) id_pegawai_m,
+      FORMAT(tanggal_awal, "yyyy-MM-dd") tanggal_awal,
+      FORMAT(tanggal_akhir, "yyyy-MM-dd") tanggal_akhir
     FROM hris_jadwal_hasil a
     LEFT JOIN hris_pola_shift_pegawai c ON c.id_hris_pola_shift = a.id_hris_pola_shift
     WHERE a.id = ${id} AND c.is_active = 1 
