@@ -239,7 +239,7 @@
 
     function reloadFooterMarquee() {
         $.ajax({
-            url: '/api/data/notif_footer',
+            url: '/api/data/hris_notif_footer',
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getAktifFooter' }),

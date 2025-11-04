@@ -30,13 +30,12 @@
               <div class="card-body">
                 <div class="table-responsive">
 
-                  <table id="departemen_mTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                  <table id="hris_notif_footerTable" class="table table-striped table-hover table-bordered display" style="width:100%">
                     <thead>
                       <tr>
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
-                        <th>Kode Departemen</th>
-                        <th>Nama Departemen</th>
+                        <th>Keterangan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -45,59 +44,35 @@
                   </table>
 
 
-                  <!-- Modal Tunggal untuk View & Edit Departemen_m -->
+                  <!-- Modal Tunggal untuk View & Edit Hris_notif_footer -->
                   <div
                     class="modal fade"
-                    id="departemen_mModal"
+                    id="hris_notif_footerModal"
                     tabindex="-1"
                     role="dialog"
                     data-backdrop="static" data-keyboard="false"
-                    aria-labelledby="departemen_mModalLabel"
+                    aria-labelledby="hris_notif_footerModalLabel"
                     aria-hidden="true"
                   >
                     <div class="modal-dialog" role="document">
-                      <form method="POST" action="/departemen_m" class="modal-content" id="departemen_mForm" novalidate>
+                      <form method="POST" action="/hris_notif_footer" class="modal-content" id="hris_notif_footerForm">
                         <div class="modal-header">
-                          <h5 class="modal-title" id="departemen_mModalLabel">Departemen_m</h5>
+                          <h5 class="modal-title" id="hris_notif_footerModalLabel">Hris_notif_footer</h5>
                           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                           </button>
                         </div>
 
                         <div class="modal-body">
-                          <input type="hidden" name="id" id="departemen_mId" />
+                          <input type="hidden" name="id" id="hris_notif_footerId" />
 
                           <div class="form-group" hidden> {{!hidden !}}
                             <label>start_at</label>
                             <input
                               type="text"
                               name="start_at"
-                              id="departemen_mstart_at"
+                              id="hris_notif_footerstart_at"
                               class="form-control"
-                            />
-                          </div>
-                          
-                          <div class="form-group"> {{!hidden !}}
-                            <label>Kode</label>
-                            <input
-                              type="text"
-                              name="kode"
-                              id="departemen_mKode"
-                              class="form-control"
-                              required
-                              unique="departemen_m,kode"
-                            />
-                          </div>
-                          
-                          <div class="form-group">
-                            <label>Nama</label>
-                            <input
-                              type="text"
-                              name="nama"
-                              id="departemen_mNama"
-                              class="form-control"
-                              required
-                              unique="departemen_m,nama"
                             />
                           </div>
 
@@ -106,18 +81,38 @@
                             <label>Keterangan</label>
                             <textarea
                               name="keterangan"
-                              id="departemen_mKeterangan"
+                              id="hris_notif_footerKeterangan"
                               class="form-control"
                               rows="3"
+                              required
                             ></textarea>
                           </div>
+
+                          <!-- Color Picker -->
+                          <div class="form-group">
+                            <label>Color</label>
+
+                            <div class="input-group my-colorpicker2">
+                              <input type="text" class="form-control"
+                                name="color"
+                                id="hris_notif_footerColor"
+                                required
+                              >
+
+                              <div class="input-group-append">
+                                <span class="input-group-text"><i class="fas fa-square"></i></span>
+                              </div>
+                            </div>
+                            <!-- /.input group -->
+                          </div>
+                          <!-- /.form group -->
 
                         </div>
 
                         <div class="modal-footer">
-                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelDepartemen_m">Cancel</button>
-                          <button type="submit" class="btn btn-primary" id="btnSubmitDepartemen_m">Update Departemen_m</button>
-                          <button type="button" class="btn btn-secondary" id="btnCloseDepartemen_m" data-dismiss="modal">Close</button>
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_notif_footer">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_notif_footer">Update Hris_notif_footer</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_notif_footer" data-dismiss="modal">Close</button>
                         </div>
                       </form>
                     </div>
@@ -142,19 +137,17 @@
   {{> general_script}}
 
 <script>
-  //Definisikan nama tabel dan field inputan
+  //Definisikan keterangan tabel dan field inputan
   const configs = [
     {
-      name: "departemen_m", //table departemen_m
-      fields: ['nama', 'kode', 'keterangan'], //fieldnya
-      addUrl: "/departemen_m",
-      nonaktifUrlPrefix: "/departemen_m/nonaktif/",
-      set_focus: 'kode', //Set Focus Form
+      name: "hris_notif_footer", //table hris_notif_footer
+      fields: ['keterangan', 'color'], //fieldnya
+      addUrl: "/hris_notif_footer",
+      nonaktifUrlPrefix: "/hris_notif_footer/nonaktif/",
       columns: 
       [
         { data: 'id', visible: false },
-        { data: 'kode' },
-        { data: 'nama' },
+        { data: 'keterangan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

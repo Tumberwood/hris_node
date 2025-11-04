@@ -4,34 +4,38 @@ const path = require('path');
 const fs = require('fs');
 const { getUserId } = require('../../utils/asyncContext');  // ambil helper AsyncLocalStorage
 
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
-
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
+  if (Array.isArray(params)) {
+    params.forEach((p, i) => request.input(`p${i}`, p));
+    let paramIndex = 0;
+    sql = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+  } else if (typeof params === 'object' && params !== null) {
+    for (const key in params) {
+      request.input(key, params[key]);
     }
-  });
-}
+  }
 
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'insert') {
+    // Tambahkan OUTPUT INSERTED.id secara otomatis kalau belum ada
+    if (!/output\s+inserted\.id/i.test(sql)) {
+      sql = sql.replace(/values/i, 'OUTPUT INSERTED.id VALUES');
+    }
+    const result = await request.query(sql);
+    return {
+      insertId: result.recordset[0].id,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else {
+    const result = await request.query(sql);
+    if (queryType === 'select') return result.recordset;
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  }
+}
 
 // Ambil semua data aktif
 
@@ -46,7 +50,7 @@ exports.getData = async (params = {}) => {
       WHERE e.id = ?
   `, [userId]);
 
-  return { user_profile: rows };
+  return { user_profile: rows[0] };
 };
 
 

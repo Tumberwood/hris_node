@@ -61,22 +61,23 @@ exports.getCRUD = async ({ id_users, id_hris_menus_pages }) => {
 
   const sql = `
     SELECT
-      c.id_hris_menus,
-      d.title,
-    IF(SUM(hak_create) > 0, 1, 0) hak_create,
-    IF(SUM(hak_update) > 0, 1, 0) hak_update,
-    IF(SUM(hak_delete) > 0, 1, 0) hak_delete,
-    IF(SUM(hak_approve) > 0, 1, 0) hak_approve,
-    IF(SUM(hak_disapprove) > 0, 1, 0) hak_disapprove,
-    IF(SUM(hak_reject) > 0, 1, 0) hak_reject,
-    IF(SUM(hak_unreject) > 0, 1, 0) hak_unreject,
-    IF(SUM(hak_print) > 0, 1, 0) hak_print
+        c.id_hris_menus,
+        d.title,
+        CASE WHEN SUM(hak_create) > 0 THEN 1 ELSE 0 END AS hak_create,
+        CASE WHEN SUM(hak_update) > 0 THEN 1 ELSE 0 END AS hak_update,
+        CASE WHEN SUM(hak_delete) > 0 THEN 1 ELSE 0 END AS hak_delete,
+        CASE WHEN SUM(hak_approve) > 0 THEN 1 ELSE 0 END AS hak_approve,
+        CASE WHEN SUM(hak_disapprove) > 0 THEN 1 ELSE 0 END AS hak_disapprove,
+        CASE WHEN SUM(hak_reject) > 0 THEN 1 ELSE 0 END AS hak_reject,
+        CASE WHEN SUM(hak_unreject) > 0 THEN 1 ELSE 0 END AS hak_unreject,
+        CASE WHEN SUM(hak_print) > 0 THEN 1 ELSE 0 END AS hak_print
     FROM users e
     LEFT JOIN users_permissions a ON a.id_users = e.id
     LEFT JOIN permissions b ON b.id = a.id_permissions
     LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
     LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
+    GROUP BY c.id_hris_menus, d.title
   `;
 
   const rows = await queryAsync(sql, [id_users, id_hris_menus_pages]);

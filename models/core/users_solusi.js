@@ -30,38 +30,56 @@ function queryAsync(sql, params = []) {
   });
 }
 
-// Ambil data user lengkap dengan permissions yang dipilih
+// Ambil data user lengkap dengan permissions yang dipilih (solusi)
 exports.getData = async () => {
-  const users = await queryAsync(`
-    SELECT 
-        a.*,
-        p.permissions_nama
-    FROM users a
-    LEFT JOIN (
-        SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
-        FROM users_permissions c
-        JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
-        GROUP BY c.id_users
-    ) p ON p.id_users = a.id
-    WHERE a.is_active = 1
-    ORDER BY a.id ASC;
+  try {
+    // Ambil data users dengan nama permissions
+    const usersResult = await queryAsync(`
+      SELECT 
+          a.*,
+          p.permissions_nama
+      FROM users a
+      LEFT JOIN (
+          SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
+          FROM users_permissions c
+          JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
+          GROUP BY c.id_users
+      ) p ON p.id_users = a.id
+      WHERE a.is_active = 1
+      ORDER BY a.id ASC
+    `);
+    const users = usersResult.recordset;
 
-  `);
+    // Ambil semua permissions aktif
+    const allPermissionsResult = await queryAsync(`
+      SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC
+    `);
+    const allPermissions = allPermissionsResult.recordset;
 
-  const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
-  const usersPermissions = await queryAsync('SELECT id_users, id_permissions FROM users_permissions');
+    // Ambil semua relasi user-permissions
+    const usersPermissionsResult = await queryAsync(`
+      SELECT id_users, id_permissions FROM users_permissions
+    `);
+    const usersPermissions = usersPermissionsResult.recordset;
 
-  const mapuserPermissions = {};
-  usersPermissions.forEach(mp => {
-    if (!mapuserPermissions[mp.id_users]) mapuserPermissions[mp.id_users] = [];
-    mapuserPermissions[mp.id_users].push(mp.id_permissions);
-  });
+    // Mapping user -> array id_permissions
+    const mapuserPermissions = {};
+    usersPermissions.forEach(mp => {
+      if (!mapuserPermissions[mp.id_users]) mapuserPermissions[mp.id_users] = [];
+      mapuserPermissions[mp.id_users].push(mp.id_permissions);
+    });
 
-  users.forEach(user => {
-    user.selectedPermissions = mapuserPermissions[user.id] || [];
-  });
+    // Tambahkan selectedPermissions ke tiap user
+    users.forEach(user => {
+      user.selectedPermissions = mapuserPermissions[user.id] || [];
+    });
 
-  return { users_solusi_table: users, permissions_table: allPermissions };
+    return { users_solusi_table: users, permissions_table: allPermissions };
+
+  } catch (err) {
+    console.error('Error in getData users_solusi:', err);
+    throw err;
+  }
 };
 
 // Ambil data user berdasarkan id

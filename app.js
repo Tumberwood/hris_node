@@ -135,7 +135,7 @@ app.use((req, res, next) => {
 
     const user = results[0];
     req.session.loggedin = true;
-    req.session.userId = user.kd_user;
+    req.session.userId = user.id;
     req.session.this_user_fullname = user.username;
     req.session.userName = user.username;
     req.session.this_user_email = user.email;
@@ -469,7 +469,7 @@ function getAccessibleHris_menusLinks(userId, callback) {
   const sql = `
     SELECT a.link
     FROM hris_menus a
-    WHERE a.is_active = 1 AND a.link <> "#"
+    WHERE a.is_active = 1 AND a.link <> '#'
       AND a.id IN (
         SELECT DISTINCT c.id_hris_menus
         FROM users e
