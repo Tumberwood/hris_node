@@ -12,36 +12,30 @@ class ActivityLogger {
     try {
       // Ambil data baris sesuai id_transaksi
       const dataRows = await this.getRowData(id_transaksi);
-      let jsonData = dataRows ? JSON.stringify(dataRows) : '{}';
+      const jsonData = dataRows ? JSON.stringify(dataRows) : '{}';
 
       let startOn;
-      
-      // Ambil start_on dari field start_at
-      if (kode == "NONAKTIF" || kode == "ACTIVATE") {
-        // start_on = now() juga kalau Nonaktif
+      if (kode === 'NONAKTIF' || kode === 'ACTIVATE') {
         startOn = moment().utcOffset(7);
       } else {
-        // Ambil start_on dari field start_at
-        // startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at) : null;
-
-        startOn = dataRows && dataRows.start_at ? moment(dataRows.start_at).utcOffset(7) : null;
+        startOn = dataRows && dataRows.start_at
+          ? moment(dataRows.start_at).utcOffset(7)
+          : null;
       }
 
-      const finishOn = moment().utcOffset(7); // sekarang
-
-      // Hitung durasi_detik
-      var durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : null;
+      const finishOn = moment().utcOffset(7);
+      let durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : 0;
       durasiDetik = Math.max(durasiDetik, 0);
 
-      // Gabungkan keterangan manual dan data json
       const fullKeterangan = keterangan
-        ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik || 0} detik`
-        : `Data: ${jsonData} | Durasi: ${durasiDetik || 0} detik`;
+        ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik} detik`
+        : `Data: ${jsonData} | Durasi: ${durasiDetik} detik`;
 
+      // ✅ SQL Server pakai tanda [ ] bukan ` `
       const sql = `
-        INSERT INTO activity_log 
-        (id_transaksi, kode, nama, keterangan, created_by, username, start_on, finish_on, created_on, durasi_detik)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+        INSERT INTO [activity_log] 
+        ([id_transaksi], [kode], [nama], [keterangan], [created_by], [username], [start_on], [finish_on], [created_on], [durasi_detik])
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)
       `;
 
       const params = [
@@ -63,44 +57,36 @@ class ActivityLogger {
     }
   }
 
-  // Helper: ambil satu baris data berdasar primary key id
+  // Ambil satu baris data dari tabel
   async getRowData(id) {
     if (!id || id === 0) return null;
 
-    // Berhati-hati agar nama tabel valid dan tidak inject sql langsung (disarankan whitelist)
-    const sql = `SELECT * FROM \`${this.tableName}\` WHERE id = ? `;
+    // Gunakan bracket style agar kompatibel dengan SQL Server
+    const sql = `SELECT * FROM [${this.tableName}] WHERE id = @p0`;
     const rows = await queryAsync(sql, [id]);
-    return rows[0] || null;
+    return rows.recordset && rows.recordset[0] ? rows.recordset[0] : null;
   }
 }
 
-// Helper untuk query async
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+// Helper async query untuk SQL Server
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
-
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
-    }
+  // Binding parameter dengan @p0, @p1, dst.
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  const result = await request.query(sql);
+
+  // Kalau INSERT, ambil ID terakhir
+  if (/^\s*insert/i.test(sql)) {
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    result.insertId = idResult.recordset[0].insertId;
+  }
+
+  return result;
 }
 
 module.exports = ActivityLogger;

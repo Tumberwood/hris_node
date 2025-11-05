@@ -64,14 +64,16 @@
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_hris_menus_pages: id_hris_menus_pages }),
             success: function(res) {
-                //console.log(res.data.getCRUD);
-                var hak_create = res.data.getCRUD.hak_create
-                var hak_update = res.data.getCRUD.hak_update
-                var hak_delete = res.data.getCRUD.hak_delete
-                var hak_print = res.data.getCRUD.hak_print
-                var hak_approve = res.data.getCRUD.hak_approve
-                var hak_disapprove = res.data.getCRUD.hak_disapprove
-                var hak_reject = res.data.getCRUD.hak_reject
+                //console.log(res);
+                //console.log(hakakses_user);
+                var hakakses_user = res.data.getCRUD.recordset[0];
+                var hak_create = hakakses_user.hak_create
+                var hak_update = hakakses_user.hak_update
+                var hak_delete = hakakses_user.hak_delete
+                var hak_print = hakakses_user.hak_print
+                var hak_approve = hakakses_user.hak_approve
+                var hak_disapprove = hakakses_user.hak_disapprove
+                var hak_reject = hakakses_user.hak_reject
 
                 // Hide tombol Create jika hak_create = 0, show jika >0
                 $('.btnCreate').toggle(hak_create != 0);

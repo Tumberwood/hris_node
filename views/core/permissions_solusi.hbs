@@ -216,7 +216,8 @@
       contentType: 'application/json',
       data: JSON.stringify({ method: 'getData', id_header: id_permissions_solusi }),
       success: function(res) {
-        const hris_menus_permissions = res.data.hris_menus_permissions || [];
+        console.log(res);
+        const hris_menus_permissions = res.data.hris_menus_permissions.recordset || [];
 
         // Generate HTML tabel permission + search box
         let tableHTML = `

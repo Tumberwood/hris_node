@@ -3,32 +3,37 @@ const moment = require('moment');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
 // Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
-
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
-    }
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Tentukan jenis query
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Ambil insertId
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    return {
+      insertId: idResult.recordset[0].insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
 
 exports.getData = async ({ id_header }) => {
@@ -56,7 +61,7 @@ exports.getDataById = async (id) => {
 exports.insertData = async (data, userId) => {
   const { start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
   const result = await queryAsync(
-    'INSERT INTO hris_menus_dokumen (start_at, id_hris_menus, mode, keterangan, digit, `separator`, reset_by, prefix) VALUES (?,?,?,?,?,?,?,?)',
+    'INSERT INTO hris_menus_dokumen (start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix) VALUES (?,?,?,?,?,?,?,?)',
     [start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix]
   );
   return result.insertId; // insertId ini akan ada dari mysql
@@ -67,7 +72,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   const { start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
   await queryAsync(
-    'UPDATE hris_menus_dokumen SET start_at = ?, id_hris_menus = ?, mode = ?, keterangan = ?, digit = ?, `separator` = ?, reset_by = ?, prefix = ? WHERE id = ?',
+    'UPDATE hris_menus_dokumen SET start_at = ?, id_hris_menus = ?, mode = ?, keterangan = ?, digit = ?, separator = ?, reset_by = ?, prefix = ? WHERE id = ?',
     [start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix, id]
   );
 };

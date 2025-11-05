@@ -164,7 +164,7 @@ exports.insertData = async (data, userId) => {
 
   if (permissions.length > 0) {
     const values = permissions.map(id => {
-      if (parseInt(id) === 7) return [menuId, id, 1,1,1,1,1,1,1,1];
+      if (parseInt(id) === 1) return [menuId, id, 1,1,1,1,1,1,1,1];
       return [menuId, id, 1,1,1,0,0,0,0,0];
     });
 

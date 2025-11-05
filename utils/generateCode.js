@@ -1,18 +1,14 @@
-const db = require('./db'); // instance mysql
+const db = require('./db'); // instance SQL Server (mssql)
 const moment = require('moment'); // untuk manipulasi tanggal
 
 class CodeGenerator {
   constructor(tableName, locals = {}) {
-    this.tableName = tableName;           // nama table
-    this.userCabang = locals.kodemhcabang || ''; // kode cabang opsional
+    this.tableName = tableName;
+    this.userCabang = locals.kodemhcabang || '';
   }
 
   async generate(id_transaksi, options = {}) {
     const state = options.state || 0;
-    let formattedKode = '';
-    let newNumber = 0;
-    let trKode = '';
-
     if (state !== 1) return { message: 'State bukan 1', type_message: 'danger' };
 
     // Ambil konfigurasi kode
@@ -37,37 +33,36 @@ class CodeGenerator {
     let bulan = fieldTanggal.substr(5, 2);
 
     // Hitung nomor urut baru
-    newNumber = await this.getNewNumber(
+    const newNumber = await this.getNewNumber(
       this.tableName,
       cfg,
       fieldTanggal,
       options.kategori_dokumen,
       options.kategori_dokumen_value
     );
-    trKode = String(newNumber).padStart(cfg.digit, '0');
-    // console.log('cfg.mode:' + cfg.mode);
+
+    const trKode = String(newNumber).padStart(cfg.digit, '0');
+    let formattedKode = '';
+
     // Generate kode sesuai mode
     switch (cfg.mode) {
-      case 1: // Mode Tahun/Bulan
-        if (cfg.reset_by === 'Tahun') {
-          formattedKode = `${cfg.prefix}${cfg.separator}${tahun}${trKode}`;
-        } else if (cfg.reset_by === 'Bulan') {
-          formattedKode = `${cfg.prefix}${cfg.separator}${tahun}${bulan}${cfg.separator}${trKode}`;
-        }
+      case 1:
+        formattedKode =
+          cfg.reset_by === 'Tahun'
+            ? `${cfg.prefix}${cfg.separator}${tahun}${trKode}`
+            : `${cfg.prefix}${cfg.separator}${tahun}${bulan}${cfg.separator}${trKode}`;
         break;
-      case 2: // Mode Prefix + Nomor
+      case 2:
         formattedKode = `${cfg.prefix}${trKode}`;
         break;
-      case 3: // Mode kompleks
+      case 3:
         formattedKode = `${trKode}${cfg.separator}${cfg.prefix}${cfg.separator}${cfg.suffix}${cfg.separator}${bulan}${cfg.separator}${tahun}`;
         break;
-      case 4: // Mode cabang
+      case 4:
         formattedKode = `${this.userCabang}${cfg.separator}${cfg.prefix}${cfg.separator}${tahun}${cfg.separator}${bulan}${cfg.separator}${trKode}`;
         break;
     }
 
-    // console.log('trKode:' + trKode);
-    // console.log('formattedKode:' + formattedKode);
     // Update kode di transaksi
     const result = await this.updateKode(this.tableName, id_transaksi, formattedKode);
 
@@ -81,94 +76,77 @@ class CodeGenerator {
   }
 
   async getGdnxxshConfig(tableName, kategori = '', kategoriValue = '') {
-    let where = ' WHERE a.is_active = 1 AND b.link = ?';
+    let where = 'WHERE a.is_active = 1 AND b.link = @p0';
     const params = ['/' + tableName];
+
     if (kategori) {
-      where += ` AND kategori_dokumen = ? AND kategori_dokumen_value = ?`;
+      where += ' AND kategori_dokumen = @p1 AND kategori_dokumen_value = @p2';
       params.push(kategori, kategoriValue);
     }
+
     const sql = `
-      SELECT * 
-      FROM menus_dokumen a 
-      LEFT JOIN menus b ON b.id = a.id_menus 
-      ${where} 
-      
+      SELECT TOP 1 a.*, b.link
+      FROM hris_menus_dokumen a
+      LEFT JOIN hris_menus b ON b.id = a.id_hris_menus
+      ${where}
     `;
+
     const rows = await queryAsync(sql, params);
     return rows[0] || null;
   }
 
   async getRowData(table, id) {
     if (!id) return null;
-    const sql = `SELECT * FROM \`${table}\` WHERE id = ? `;
+    const sql = `SELECT TOP 1 * FROM [${table}] WHERE id = @p0`;
     const rows = await queryAsync(sql, [id]);
     return rows[0] || null;
   }
 
   async getNewNumber(table, cfg, tanggal, kategori, kategoriValue) {
-    let where = 'WHERE a.is_active = 1';
+    let where = 'WHERE 1=1';
     const params = [];
-  
-    // Reset nomor berdasarkan Tahun / Bulan
+
+    // Reset berdasarkan Tahun / Bulan
     if (cfg.reset_by === 'Tahun') {
-      where += ` AND YEAR(${cfg.field_tanggal}) = YEAR(?)`;
+      where += ` AND YEAR(${cfg.field_tanggal}) = YEAR(@p${params.length})`;
       params.push(tanggal);
     } else if (cfg.reset_by === 'Bulan') {
-      where += ` AND YEAR(${cfg.field_tanggal}) = YEAR(?) AND MONTH(${cfg.field_tanggal}) = MONTH(?)`;
-      params.push(tanggal, tanggal);
+      where += ` AND YEAR(${cfg.field_tanggal}) = YEAR(@p${params.length}) AND MONTH(${cfg.field_tanggal}) = MONTH(@p${params.length})`;
+      params.push(tanggal);
     }
-  
+
     // Filter kategori jika ada
     if (kategori) {
-      where += ` AND ${kategori} = ?`;
+      where += ` AND ${kategori} = @p${params.length}`;
       params.push(kategoriValue);
     }
-  
+
     const sql = `
-      SELECT COUNT(a.id) AS c_id_new
-      FROM \`${table}\` as a
-      ${where}
+      SELECT COUNT(id) + 1 AS c_id_new
+      FROM [${table}] ${where}
     `;
-    
+
     const rows = await queryAsync(sql, params);
-    return rows[0]?.c_id_new || 0;
-  }  
+    return rows[0]?.c_id_new || 1;
+  }
 
   async updateKode(table, id, kode) {
-    // console.log(kode);
-    const sql = `UPDATE \`${table}\` SET kode = ? WHERE id = ?`;
+    const sql = `UPDATE [${table}] SET kode = @p0 WHERE id = @p1`;
     const res = await queryAsync(sql, [kode, id]);
-    return res.affectedRows > 0;
+    return res.rowsAffected && res.rowsAffected[0] > 0;
   }
 }
 
-// Helper async query
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+// Helper async query untuk SQL Server
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
+  params.forEach((p, i) => request.input(`p${i}`, p));
 
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
-    }
-  });
+  const result = await request.query(sql);
+  const rows = result.recordset || [];
+  return rows;
 }
 
 module.exports = CodeGenerator;

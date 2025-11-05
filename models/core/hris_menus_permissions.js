@@ -3,32 +3,37 @@ const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const ActivityLogger = require('../../utils/activityLogger'); // sesuaikan path
 
 // Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
-
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
-    }
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Tentukan jenis query
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Ambil insertId
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    return {
+      insertId: idResult.recordset[0].insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
 
 exports.getData = async ({ id_header }) => {
@@ -57,9 +62,12 @@ exports.getData = async ({ id_header }) => {
 };
 
 
-exports.getCRUD = async ({ id_users, id_hris_menus_pages }) => {
+exports.getCRUD = async (params = {}) => {
+  // pakai id_users dan id_hris_menus_pages dari params, fallback ke 0
+  const id_users = params.id_users || 0;
+  const id_hris_menus_pages = params.id_hris_menus_pages || 0;
 
-  const sql = `
+  const rows = await queryAsync(`
     SELECT
         c.id_hris_menus,
         d.title,
@@ -78,11 +86,9 @@ exports.getCRUD = async ({ id_users, id_hris_menus_pages }) => {
     LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
     GROUP BY c.id_hris_menus, d.title
-  `;
+  `, [id_users, id_hris_menus_pages]);
 
-  const rows = await queryAsync(sql, [id_users, id_hris_menus_pages]);
-
-  return { getCRUD: rows[0] };
+  return { getCRUD: rows };
 };
 
 // Insert data baru

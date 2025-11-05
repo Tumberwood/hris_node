@@ -137,7 +137,8 @@
         contentType: 'application/json',
         data: JSON.stringify({ method: 'getData', userId: userId }),
         success: function(res) {
-          const user = res.data.user_profile[0];
+          const user = res.data.user_profile;
+          //console.log(res);
           let imgPath = user.web_path ? user.web_path : '/public/dist/img/user2-160x160.jpg'; 
           // Update user panel preview
           $('.user-panel .image img').attr('src', imgPath);

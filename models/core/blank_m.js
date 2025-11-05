@@ -3,32 +3,37 @@ const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
 
 // Helper Promise wrapper
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
-
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
-    }
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
   });
+
+  let paramIndex = 0;
+  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  const result = await request.query(sqlFixed);
+
+  // Tentukan jenis query
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Ambil insertId
+    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
+    return {
+      insertId: idResult.recordset[0].insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
 
 // Ambil semua data aktif
@@ -58,10 +63,21 @@ exports.getDataById = async (id) => {
 exports.insertData = async (data, userId) => {
   var { start_at, kode, nama, keterangan } = data;
 
+  const row = await queryAsync(`
+    SELECT
+      COUNT(a.id) + 1 c_id
+    FROM blank_m a
+    WHERE a.is_active = 1`
+  );
+  
+  console.log(row);
+  console.log(row.recordset[0].c_id);
+  var id_increment = row.recordset[0].c_id;
+  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO blank_m (created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?)',
-    [userId, start_at, kode || '', nama, keterangan]
+    'INSERT INTO blank_m (id, created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?,?)',
+    [id_increment, userId, start_at, kode || '', nama, keterangan]
   );
   const insertId = result.insertId;
   
