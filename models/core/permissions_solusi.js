@@ -82,17 +82,29 @@ exports.getDataById = async (id) => {
   const rows = await queryAsync('SELECT * FROM permissions WHERE id = ?', [id]);
   return rows[0];
 };
+
 // Insert new data
 exports.insertData = async (data, userId) => {
   const { is_solusi, start_at,nama, hris_menus = [] } = data;
 
   try {
+    const row = await queryAsync(`
+      SELECT
+        COUNT(a.id) + 1 c_id
+      FROM permissions a
+      WHERE a.is_active = 1`
+    );
+    
+    console.log(hris_menus);
+    console.log(row.recordset[0].c_id);
+    var id_increment = row.recordset[0].c_id;
+
     const result = await queryAsync(
-      'INSERT INTO permissions (is_solusi, start_at,nama) VALUES (?,?,?)',
-      [is_solusi, start_at,nama]
+      'INSERT INTO permissions (id, is_solusi, start_at,nama) VALUES (?,?,?,?)',
+      [id_increment, is_solusi, start_at,nama]
     );
 
-    const permissionsId = result.insertId;
+    const permissionsId = id_increment;
 
     // Insert permission relationships
     if (hris_menus.length > 0) {
@@ -100,7 +112,17 @@ exports.insertData = async (data, userId) => {
         ? hris_menus.map(id => [id, permissionsId])
         : [[hris_menus, permissionsId]];
 
-      await queryAsync('INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions) VALUES ?', [values]);
+      // Susun query batch multi-value untuk MSSQL
+      const insertValues = values
+        .map(([menuId, permId]) => `(${menuId}, ${permId})`)
+        .join(', ');
+
+      const sql = `
+        INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions)
+        VALUES ${insertValues};
+      `;
+
+      await queryAsync(sql);
     }
 
     return { id: result.insertId, table: 'permissions' };
@@ -156,10 +178,14 @@ exports.updateData = async (id, data) => {
 
     // Hanya jalankan insert kalau ada
     if (toInsert.length > 0) {
-      await queryAsync(
-        'INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions) VALUES ?',
-        [toInsert]
-      );
+      const insertValues = toInsert
+        .map(([menuId, permId]) => `(${menuId}, ${permId})`)
+        .join(', ');
+
+      await queryAsync(`
+        INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions)
+        VALUES ${insertValues};
+      `);
     }
     
     return { id, table: 'permissions' };

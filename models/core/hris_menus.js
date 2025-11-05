@@ -145,9 +145,10 @@ exports.insertData = async (data, userId) => {
   keterangan = keterangan || '';
   link = link || '';
   icon = icon || '';
-  urutan = typeof urutan === 'number' ? urutan : 0;
-  dropdown = typeof dropdown === 'number' ? dropdown : 0;
-  is_ditagihkan = typeof is_ditagihkan === 'number' ? is_ditagihkan : 0;
+  urutan = urutan || 0;
+  parent = parent || 0;
+  dropdown = dropdown || 0;
+  is_ditagihkan = is_ditagihkan || 0;
   rupiah = typeof rupiah === 'number' ? rupiah : 0;
   catatan = catatan || '';
 

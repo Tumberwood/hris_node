@@ -37,7 +37,7 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Permissions</th>
-                        <th>Hris_menus</th>
+                        <th>Menu</th>
                         <th>Solusi</th>
                         <th>Aktif</th>
                       </tr>
@@ -91,7 +91,7 @@
                           
                           {{!-- Select2 Multi --}}
                           <div class="form-group">
-                            <label>Hris_menus</label>                  
+                            <label>Menu</label>                  
                             <select name="hris_menus[]" id="hris_menusSelect" class="form-control select2bs4" multiple="multiple" required>
                               {{#each hris_menus_table}}
                                 <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.title}}</option>
