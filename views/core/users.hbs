@@ -948,22 +948,6 @@
 
       let valid = isValid && isUnique;
 
-      // 🔹 Validasi email format
-      const email = $('#usersEmail').val().trim();
-      if (email !== '') {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          valid = false;
-          $('#usersEmail')
-            .addClass('is-invalid')
-            .after('<div class="invalid-feedback">Format email tidak valid</div>');
-        }
-      } else {
-        valid = false;
-        $('#usersEmail')
-          .addClass('is-invalid')
-          .after('<div class="invalid-feedback">Email wajib diisi</div>');
-      }
 
       // 🔹 Validasi password (khusus create)
       if (isCreate) {

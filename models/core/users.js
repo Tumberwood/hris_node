@@ -86,6 +86,7 @@ exports.getDataById = async (id) => {
   return rows[0];
 };
 
+
 // Insert user baru: simpan username + hashed password + permissions
 exports.insertData = async (data) => {
   const { start_at, is_solusi, username, name, email, password, permissions = [] } = data;
@@ -93,8 +94,9 @@ exports.insertData = async (data) => {
   // Hash password sebelum simpan
   const hashedPassword = await bcrypt.hash(password, 8);
 
+  // Insert user
   const result = await queryAsync(
-    'INSERT INTO users (start_at, is_solusi, username, name, email, password) VALUES (?,?,?, ?,?, ?)',
+    'INSERT INTO users (start_at, is_solusi, username, name, email, password) VALUES (?, ?, ?, ?, ?, ?)',
     [start_at, is_solusi, username, name, email, hashedPassword]
   );
 
@@ -102,13 +104,14 @@ exports.insertData = async (data) => {
 
   // Insert relasi permission jika ada
   if (permissions.length > 0) {
-    const values = Array.isArray(permissions)
-      ? permissions.map(id => [userId, id])
-      : [[userId, permissions]];
-
-    await queryAsync('INSERT INTO users_permissions (id_users, id_permissions) VALUES ?', [values]);
+    for (const pid of permissions) {
+      await queryAsync(
+        'INSERT INTO users_permissions (id_users, id_permissions) VALUES (?, ?)',
+        [userId, pid]
+      );
+    }
   }
-  
+
   // Insert ke tabel user_customize
   await queryAsync('INSERT INTO user_customize (id_users) VALUES (?)', [userId]);
 
@@ -129,11 +132,12 @@ exports.updateData = async (id, data) => {
 
   // Insert permission baru jika ada
   if (permissions.length > 0) {
-    const values = Array.isArray(permissions)
-      ? permissions.map(pid => [id, pid])
-      : [[id, permissions]];
-
-    await queryAsync('INSERT INTO users_permissions (id_users, id_permissions) VALUES ?', [values]);
+    for (const pid of permissions) {
+      await queryAsync(
+        'INSERT INTO users_permissions (id_users, id_permissions) VALUES (?, ?)',
+        [id, pid]
+      );
+    }
   }
 };
 

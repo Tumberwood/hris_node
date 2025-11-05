@@ -148,36 +148,36 @@ exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE settings SET is_active = 0 WHERE id = ?', [id]);
 };
 
-// Fungsi untuk cek unique kombinasi field dengan debug info
-exports.getUnique = async ({ table, data, id_transaksi}) => {
+exports.getUnique = async ({ table, data, id_transaksi }) => {
+  if (!table) throw new Error('Table name is required');
+
   const fields = Object.keys(data).filter(k => k !== 'id_transaksi');
-  var id_transaksi = data.id_transaksi || 0;
+  const idTrans = data.id_transaksi || id_transaksi || 0;
   const values = fields.map(f => data[f]);
 
-  let sql = `SELECT COUNT(*) AS c_id FROM ?? WHERE `;
-  const where = fields.map(f => `${f} = ?`).join(' AND ');
-  sql += where;
+  // Build WHERE clause
+  const where = fields.map(f => `[${f}] = ?`).join(' AND ');
 
-  // selalu pakai id_transaksi untuk edit, 0 berarti create
-  sql += ' AND id <> ?';
-  const params = [table, ...values, id_transaksi];
+  // Query select count
+  const sql = `SELECT COUNT(*) AS c_id FROM [${table}] WHERE ${where} AND id <> ?`;
+  const params = [...values, idTrans];
 
   try {
-      var rows = await queryAsync(sql, params);
-      var count_id = rows[0].c_id;
+    const rows = await queryAsync(sql, params);
+    const count_id = rows[0].c_id;
 
-      return {
-          count_id,
-          sql,      
-          params    
-      };
+    return {
+      count_id,
+      sql,
+      params
+    };
   } catch (err) {
-      console.error('Error getUnique:', err);
-      return {
-          count_id: false,
-          sql,
-          params,
-          error: err.message
-      };
+    console.error('Error getUnique:', err);
+    return {
+      count_id: false,
+      sql,
+      params,
+      error: err.message
+    };
   }
 };
