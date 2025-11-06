@@ -1,33 +1,35 @@
 const db = require('../../utils/db');
 const bcrypt = require('bcryptjs');  // tambah require bcryptjs
 
-function queryAsync(sql, params = []) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const pool = await db.getPool();
-      const request = pool.request();
+async function queryAsync(sql, params = []) {
+  try {
+    const pool = await db.getPool();
+    const request = pool.request();
 
-      params.forEach((p, i) => {
-        request.input(`p${i}`, p);
-      });
+    params.forEach((p, i) => request.input(`p${i}`, p));
 
-      let paramIndex = 0;
-      const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+    let paramIndex = 0;
+    let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-      const result = await request.query(sqlFixed);
-
-      // 🧠 Tambahan: kalau query INSERT, ambil ID terakhir
-      if (/^\s*insert/i.test(sql)) {
-        const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-        result.insertId = idResult.recordset[0].insertId;
-      }
-
-      resolve(result); // ⬅️ ubah ini
-    } catch (err) {
-      reject(err);
+    // Jika query INSERT dan belum ada OUTPUT, tambahkan OUTPUT INSERTED.id
+    if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
+      // Temukan posisi "VALUES" dan sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
+      sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
     }
-  });
+
+    const result = await request.query(sqlFixed);
+
+    // assign insertId agar lebih mudah
+    if (/insert/i.test(sqlFixed) && /OUTPUT\s+INSERTED\.id/i.test(sqlFixed)) {
+      result.insertId = result.recordset?.[0]?.insertId ?? null;
+    }
+
+    return result;
+  } catch (err) {
+    throw err;
+  }
 }
+
 // Ambil data user lengkap dengan permissions yang dipilih
 exports.getData = async () => {
   try {
@@ -92,7 +94,7 @@ exports.insertData = async (data) => {
   const { start_at, is_solusi, username, name, email, password, permissions = [] } = data;
 
   // Hash password sebelum simpan
-  const hashedPassword = await bcrypt.hash(password, 8);
+  const hashedPassword = password;
 
   // Insert user
   const result = await queryAsync(
@@ -100,6 +102,8 @@ exports.insertData = async (data) => {
     [start_at, is_solusi, username, name, email, hashedPassword]
   );
 
+  console.log(result);
+  
   const userId = result.insertId;
 
   // Insert relasi permission jika ada
@@ -115,7 +119,7 @@ exports.insertData = async (data) => {
   // Insert ke tabel user_customize
   await queryAsync('INSERT INTO user_customize (id_users) VALUES (?)', [userId]);
 
-  return userId;
+  return { id: userId };
 };
 
 // Update user: hanya username dan permissions (password tidak diubah)
