@@ -6,20 +6,38 @@ async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();
 
-  params.forEach((p, i) => request.input(`p${i}`, p));
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
+  });
 
   let paramIndex = 0;
-  const sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+  let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
+  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
+    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
+    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+  }
 
   const result = await request.query(sqlFixed);
 
-  // Ambil insertId kalau perlu
-  if (/^\s*insert/i.test(sql)) {
-    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-    result.insertId = idResult.recordset[0].insertId;
-  }
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
 
-  return result;
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    const insertId = result.recordset?.[0]?.insertId ?? null;
+    return {
+      insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
 }
 
 exports.getData = async ({ id_header, is_active }) => {
