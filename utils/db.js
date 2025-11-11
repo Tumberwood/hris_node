@@ -11,7 +11,7 @@ const config = {
   port: parseInt(process.env.DATABASE_PORT, 10) || 1433,
   options: {
     encrypt: false, // true kalau server pakai SSL
-    trustServerCertificate: false // penting untuk SQL Server lokal
+    trustServerCertificate: false // false SSL revisi DB SQL Server Pak Haryo - 6 Nov 2025
   },
   pool: {
     max: 10,

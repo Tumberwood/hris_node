@@ -35,7 +35,7 @@
                       <tr>
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
-                        <th>Nama</th>
+                        <th>Nama Jabatan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -76,38 +76,16 @@
                             />
                           </div>
                           
-                          <div class="form-group" hidden> {{!hidden !}}
-                            <label>Kode</label>
+                          <div class="form-group">
+                            <label>Nama Jabatan</label>
                             <input
                               type="text"
-                              name="kode"
-                              id="m_jabatanKode"
-                              class="form-control"
-                            />
-                          </div>
-                          
-                          <div class="form-group">
-                            <label>Nama</label>
-                            <input
-                              type="text"
-                              name="nama"
-                              id="m_jabatanNama"
+                              name="nama_jabatan"
+                              id="m_jabatanNama_jabatan"
                               class="form-control"
                               required
-                              unique="m_jabatan,nama"
+                              unique="m_jabatan,nama_jabatan"
                             />
-                          </div>
-
-                          {{!-- <Textarea> --}}
-                          <div class="form-group">
-                            <label>Keterangan</label>
-                            <textarea
-                              name="keterangan"
-                              id="m_jabatanKeterangan"
-                              class="form-control"
-                              rows="3"
-                              required
-                            ></textarea>
                           </div>
 
                         </div>
@@ -140,14 +118,15 @@
   {{> general_script}}
 
 <script>
-  //Definisikan nama tabel dan field inputan
+  //Definisikan nama_jabatan tabel dan field inputan
   const configs = [
     {
       name: "m_jabatan", //table m_jabatan
-      fields: ['nama', 'kode', 'keterangan'], //fieldnya
+      fields: ['nama_jabatan'], //fieldnya
       addUrl: "/m_jabatan",
+      buttons: ['view'],
       nonaktifUrlPrefix: "/m_jabatan/nonaktif/",
-      set_focus: 'nama', //Set Focus Form
+      set_focus: 'nama_jabatan', //Set Focus Form
       columns: 
       [
         { data: 'kd_jabatan', visible: false },
