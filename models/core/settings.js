@@ -153,6 +153,7 @@ exports.nonaktifData = async (id) => {
   await queryAsync('UPDATE settings SET is_active = 0 WHERE id = ?', [id]);
 };
 
+// Fungsi getUnique yang otomatis adaptasi kolom primary key
 exports.getUnique = async ({ table, data, id_transaksi }) => {
   if (!table) throw new Error('Table name is required');
 
@@ -163,8 +164,27 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
   // Build WHERE clause
   const where = fields.map(f => `[${f}] = ?`).join(' AND ');
 
-  // Query select count
-  const sql = `SELECT COUNT(*) AS c_id FROM [${table}] WHERE ${where} AND id <> ?`;
+  // Langkah 1: Cek dulu apakah kolom 'id' ada di tabel
+  let primaryKey = 'id';
+  try {
+    const checkColumn = await queryAsync(
+      `SELECT COLUMN_NAME 
+       FROM INFORMATION_SCHEMA.COLUMNS 
+       WHERE TABLE_NAME = ? AND COLUMN_NAME = 'id'`,
+      [table]
+    );
+
+    if (checkColumn.length === 0) {
+      // Tidak ada kolom id → gunakan kd_{table}
+      primaryKey = `kd_${table.replace(/^m_/, '')}`; // contoh: m_jabatan -> kd_jabatan
+    }
+  } catch (err) {
+    console.warn('⚠️ Gagal cek kolom ID, fallback ke kd_tabel:', err.message);
+    primaryKey = `kd_${table.replace(/^m_/, '')}`;
+  }
+
+  // Langkah 2: Bangun query unik
+  const sql = `SELECT COUNT(*) AS c_id FROM [${table}] WHERE ${where} AND [${primaryKey}] <> ?`;
   const params = [...values, idTrans];
 
   try {
@@ -174,10 +194,11 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
     return {
       count_id,
       sql,
-      params
+      params,
+      primaryKey
     };
   } catch (err) {
-    console.error('Error getUnique:', err);
+    console.error('❌ Error getUnique:', err);
     return {
       count_id: false,
       sql,

@@ -1,6 +1,7 @@
 const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
+const moment = require('moment');
 
 // Helper Promise wrapper
 async function queryAsync(sql, params = []) {
@@ -18,7 +19,7 @@ async function queryAsync(sql, params = []) {
   // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
     // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.kd_jabatan AS insertId VALUES');
   }
 
   const result = await request.query(sqlFixed);
@@ -44,13 +45,14 @@ async function queryAsync(sql, params = []) {
 // Ambil semua data aktif
 exports.getData = async (data = {}) => {
   let where = '';
-  // if (data.is_active) {
-  //   where = `WHERE a.is_active IN (${data.is_active})`;
-  // }
+  if (data.is_active) {
+    where = `WHERE a.is_active IN (${data.is_active})`;
+  }
 
   const rows = await queryAsync(`
     SELECT 
-      a.* 
+      a.* ,
+      kd_jabatan as id
     FROM m_jabatan as a
     ${where}
     ORDER BY a.kd_jabatan ASC
@@ -60,65 +62,58 @@ exports.getData = async (data = {}) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_jabatan WHERE id = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_jabatan WHERE kd_jabatan = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, kode, nama, keterangan } = data;
-
+  var { start_at, nama_jabatan } = data;
+  console.log('start_at: '+start_at);
+  
   const row = await queryAsync(`
-    SELECT
-      COUNT(a.kd_jabatan) + 1 c_id
+    SELECT 
+      CAST(MAX(CAST(a.kd_jabatan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
     FROM m_jabatan a
-    WHERE a.is_active = 1`
+    `
   );
   
   console.log(row);
-  console.log(row.recordset[0].c_id);
-  var id_increment = row.recordset[0].c_id;
+  console.log(row[0].c_id);
+  const id_increment = row[0].c_id;
   
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_jabatan (id, created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?,?)',
-    [id_increment, userId, start_at, kode || '', nama, keterangan]
+    'INSERT INTO m_jabatan (kd_jabatan, created_by, start_at, nama_jabatan) VALUES (?,?,?,?)',
+    [id_increment, userId, start_at, nama_jabatan]
   );
   const insertId = result.insertId;
-  
-  // 2. Generate kode otomatis setelah insert
-  try {
-    const generator = new CodeGenerator('m_jabatan'); // cukup nama tabel
-    await generator.generate(insertId, { state: 1 }); // state 1 itu untuk generate kode | state 0 tidak generate kode atau bisa hapus saja coding generate codenya
-  } catch (err) {
-    console.error('Generate kode gagal:', err);
-  }
 
   return { id: result.insertId, table: 'm_jabatan' };
 };
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, kode, nama, keterangan } = data;
+  var { start_at, nama_jabatan } = data;
   await queryAsync(
-    'UPDATE m_jabatan SET start_at = ?, kode = ?, nama = ?, keterangan = ? WHERE id = ?',
-    [start_at, kode, nama, keterangan, id]
+    'UPDATE m_jabatan SET start_at = ?, nama_jabatan = ? WHERE kd_jabatan = ?',
+    [start_at, nama_jabatan, id]
   );
   return { id, table: 'm_jabatan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_jabatan WHERE id = ?', [id]);
+  await queryAsync('DELETE FROM m_jabatan WHERE kd_jabatan = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_jabatan SET is_active = 0 WHERE id = ?', [id]);
+  await queryAsync('UPDATE m_jabatan SET is_active = 0 WHERE kd_jabatan = ?', [id]);
   return { id, table: 'm_jabatan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE id = ?', [id]);
+  await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE kd_jabatan = ?', [id]);
 };

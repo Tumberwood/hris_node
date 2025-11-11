@@ -61,11 +61,41 @@ class ActivityLogger {
   async getRowData(id) {
     if (!id || id === 0) return null;
 
-    // Gunakan bracket style agar kompatibel dengan SQL Server
-    const sql = `SELECT * FROM [${this.tableName}] WHERE id = @p0`;
-    const rows = await queryAsync(sql, [id]);
-    return rows.recordset && rows.recordset[0] ? rows.recordset[0] : null;
+    // Default column id
+    let keyColumn = "id";
+
+    try {
+      // Cek apakah kolom "id" ada di tabel
+      const checkColSql = `
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_NAME = @p0 AND COLUMN_NAME = 'id'
+      `;
+      const check = await queryAsync(checkColSql, [this.tableName]);
+
+      // Jika kolom id tidak ditemukan, cari kolom kunci lain
+      if (!check.recordset.length) {
+        // cari kolom yang diawali 'kd_'
+        const altSql = `
+          SELECT TOP 1 COLUMN_NAME
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_NAME = @p0 AND COLUMN_NAME LIKE 'kd_%'
+        `;
+        const alt = await queryAsync(altSql, [this.tableName]);
+        if (alt.recordset.length) keyColumn = alt.recordset[0].COLUMN_NAME;
+      }
+
+      // Query utama ambil baris
+      const sql = `SELECT * FROM [${this.tableName}] WHERE [${keyColumn}] = @p1`;
+      const rows = await queryAsync(sql, [this.tableName, id]);
+      return rows.recordset && rows.recordset[0] ? rows.recordset[0] : null;
+
+    } catch (err) {
+      console.error("Error getRowData:", err);
+      return null;
+    }
   }
+
 }
 
 // Helper async query untuk SQL Server
