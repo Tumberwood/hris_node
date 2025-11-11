@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="m_departementTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Nama Departement</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit M_departement -->
+                  <div
+                    class="modal fade"
+                    id="m_departementModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="m_departementModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/m_departement" class="modal-content" id="m_departementForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="m_departementModalLabel">M_departement</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="m_departementId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="m_departementstart_at"
+                              class="form-control"
+                            />
+                          </div>
+                          
+                          <div class="form-group">
+                            <label>Nama Departement</label>
+                            <input
+                              type="text"
+                              name="nama_departement"
+                              id="m_departementNama_departement"
+                              class="form-control"
+                              required
+                              unique="m_departement,nama_departement"
+                            />
+                          </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelM_departement">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitM_departement">Update M_departement</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseM_departement" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama_departement tabel dan field inputan
+  const configs = [
+    {
+      name: "m_departement", //table m_departement
+      fields: ['nama_departement'], //fieldnya
+      addUrl: "/m_departement",
+      nonaktifUrlPrefix: "/m_departement/nonaktif/",
+      set_focus: 'nama_departement', //Set Focus Form
+      columns: 
+      [
+        { data: 'kd_departement', visible: false },
+        { data: 'nama_departement' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    }
+  ];
+
+  $(function () {
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>
