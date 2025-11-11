@@ -52,8 +52,10 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_jabatan as id
+      a.kd_jabatan as id,
+      b.nama_jabatan atasan
     FROM m_jabatan as a
+    LEFT JOIN m_jabatan as b on b.kd_jabatan = a.kd_jabatan_atasan
     ${where}
     ORDER BY a.kd_jabatan ASC
   `);
@@ -68,8 +70,6 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, nama_jabatan } = data;
-  console.log('start_at: '+start_at);
   
   const row = await queryAsync(`
     SELECT 
@@ -78,27 +78,49 @@ exports.insertData = async (data, userId) => {
     `
   );
   
-  console.log(row);
-  console.log(row[0].c_id);
   const id_increment = row[0].c_id;
   
-  // 1. Insert data dulu
-  const result = await queryAsync(
-    'INSERT INTO m_jabatan (kd_jabatan, created_by, start_at, nama_jabatan) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_jabatan]
-  );
-  const insertId = result.insertId;
+  // // 1. Insert data dulu
+  // const result = await queryAsync(
+  //   'INSERT INTO m_jabatan (kd_jabatan, created_by, start_at, nama_jabatan) VALUES (?,?,?,?)',
+  //   [id_increment, userId, start_at, nama_jabatan]
+  // );
+  // const insertId = result.insertId;
+  
+  const insert_data = {
+    kd_jabatan: id_increment,
+    created_by: userId,
+    start_at: data.start_at,
+    nama_jabatan: data.nama_jabatan,
+    kd_jabatan_atasan: data.kd_jabatan_atasan,
+    urutan: data.urutan,
+  };
+
+  const columns = Object.keys(insert_data).join(', ');
+  const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+  const values = Object.values(insert_data);
+
+  const sql = `INSERT INTO m_jabatan (${columns}) VALUES (${placeholders})`;
+  const result = await queryAsync(sql, values);
+
 
   return { id: result.insertId, table: 'm_jabatan' };
 };
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, nama_jabatan } = data;
-  await queryAsync(
-    'UPDATE m_jabatan SET start_at = ?, nama_jabatan = ? WHERE kd_jabatan = ?',
-    [start_at, nama_jabatan, id]
-  );
+  const update_data = {
+    start_at: data.start_at,
+    nama_jabatan: data.nama_jabatan,
+    kd_jabatan_atasan: data.kd_jabatan_atasan,
+    urutan: data.urutan,
+  };
+
+  const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
+  const values = [...Object.values(update_data), id];
+
+  const sql = `UPDATE m_jabatan SET ${setClause} WHERE kd_jabatan = ?`;
+  await queryAsync(sql, values);
   return { id, table: 'm_jabatan' };
 };
 
@@ -116,4 +138,17 @@ exports.nonaktifData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE kd_jabatan = ?', [id]);
+};
+
+// select2_m_jabatan
+exports.select2_m_jabatan = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_jabatan as id,
+      a.nama_jabatan nama
+    FROM m_jabatan a
+    WHERE a.is_active = 1
+    ORDER BY a.nama_jabatan ASC
+  `);
+  return { select2_m_jabatan: rows };
 };

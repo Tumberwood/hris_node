@@ -1571,7 +1571,7 @@ function validateForm($form) {
 function validateUnique($form) {
     let isValid = true;
 
-    var id_transaksi = Number($form.find('input[name="id"]').val() || 0);
+    var id_transaksi = $form.find('input[name="id"]').val() || '0';
     console.log(id_transaksi);
     $form.find(':input[unique]').each(function() {
         const $input = $(this);
