@@ -1,0 +1,162 @@
+const db = require('../../utils/db');
+const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
+const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
+const moment = require('moment');
+
+// Helper Promise wrapper
+async function queryAsync(sql, params = []) {
+  const pool = await db.getPool();
+  const request = pool.request();
+
+  // Bind params seperti MySQL
+  params.forEach((p, i) => {
+    request.input(`p${i}`, p);
+  });
+
+  let paramIndex = 0;
+  let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
+
+  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
+  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
+    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
+    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.kd_karyawan AS insertId VALUES');
+  }
+
+  const result = await request.query(sqlFixed);
+
+  const queryType = sql.trim().split(' ')[0].toLowerCase();
+
+  if (queryType === 'select') {
+    return result.recordset; // Array langsung
+  } else if (queryType === 'insert') {
+    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    const insertId = result.recordset?.[0]?.insertId ?? null;
+    return {
+      insertId,
+      affectedRows: result.rowsAffected[0] || 0
+    };
+  } else if (queryType === 'update' || queryType === 'delete') {
+    return { affectedRows: result.rowsAffected[0] || 0 };
+  } else {
+    return result;
+  }
+}
+
+// Ambil semua data aktif
+exports.getData = async (data = {}) => {
+  let where = '';
+  if (data.is_active) {
+    where = `WHERE a.is_active IN (${data.is_active})`;
+  }
+
+  const rows = await queryAsync(`
+    SELECT 
+      a.* ,
+      a.kd_karyawan as id,
+      c.nama_company company,
+      d.nama_cabang cabang,
+      e.nama_departement departemen,
+      f.nama_divisi divisi,
+      b.nama_jabatan jabatan,
+      g.nama_level_karyawan level
+    FROM m_karyawan as a
+    LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+    LEFT JOIN m_company c ON c.kd_company = a.kd_company
+    LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+    LEFT JOIN m_departement e ON e.kd_departement = a.kd_departement
+    LEFT JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
+    LEFT JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
+    ${where}
+    ORDER BY a.kd_karyawan ASC
+  `);
+  return { m_karyawan_table: rows };
+};
+
+// Ambil satu data untuk edit
+exports.getDataById = async (id) => {
+  const rows = await queryAsync('SELECT * FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+  return rows[0];
+};
+
+// Insert data baru dan generate kode otomatis
+exports.insertData = async (data, userId) => {
+  
+  const row = await queryAsync(`
+    SELECT 
+      CAST(MAX(CAST(a.kd_karyawan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+    FROM m_karyawan a
+    `
+  );
+  
+  const id_increment = row[0].c_id;
+  
+  // // 1. Insert data dulu
+  // const result = await queryAsync(
+  //   'INSERT INTO m_karyawan (kd_karyawan, created_by, start_at, nama_karyawan) VALUES (?,?,?,?)',
+  //   [id_increment, userId, start_at, nama_karyawan]
+  // );
+  // const insertId = result.insertId;
+  
+  const insert_data = {
+    kd_karyawan: id_increment,
+    created_by: userId,
+    start_at: data.start_at,
+    nama_karyawan: data.nama_karyawan,
+    no_karyawan: data.no_karyawan,
+  };
+
+  const columns = Object.keys(insert_data).join(', ');
+  const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+  const values = Object.values(insert_data);
+
+  const sql = `INSERT INTO m_karyawan (${columns}) VALUES (${placeholders})`;
+  const result = await queryAsync(sql, values);
+
+
+  return { id: result.insertId, table: 'm_karyawan' };
+};
+
+// Update data yang sudah ada
+exports.updateData = async (id, data) => {
+  const update_data = {
+    start_at: data.start_at,
+    nama_karyawan: data.nama_karyawan,
+    no_karyawan: data.no_karyawan,
+  };
+
+  const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
+  const values = [...Object.values(update_data), id];
+
+  const sql = `UPDATE m_karyawan SET ${setClause} WHERE kd_karyawan = ?`;
+  await queryAsync(sql, values);
+  return { id, table: 'm_karyawan' };
+};
+
+// Hapus data permanen
+exports.deleteData = async (id) => {
+  await queryAsync('DELETE FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.nonaktifData = async (id) => {
+  await queryAsync('UPDATE m_karyawan SET is_active = 0 WHERE kd_karyawan = ?', [id]);
+  return { id, table: 'm_karyawan' };
+};
+
+// Nonaktifkan data (ubah is_active jadi 0)
+exports.aktifkanData = async (id) => {
+  await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
+};
+
+// select2_m_karyawan
+exports.select2_m_karyawan = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_karyawan as id,
+      a.nama_karyawan nama
+    FROM m_karyawan a
+    WHERE a.is_active = 1
+    ORDER BY a.nama_karyawan ASC
+  `);
+  return { select2_m_karyawan: rows };
+};
