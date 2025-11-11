@@ -493,6 +493,123 @@
                     </div>
                   </div>
                   
+                  
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="m_karyawan_susunan_keluargaModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="m_karyawan_susunan_keluargaModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/m_karyawan_susunan_keluarga/" class="modal-content" id="m_karyawan_susunan_keluargaForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="m_karyawan_susunan_keluargaModalLabel">M_karyawan_susunan_keluarga</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="m_karyawan_susunan_keluargaId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="m_karyawan_susunan_keluargastart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_m_karyawan</label>
+                              <input
+                                type="text"
+                                name="id_m_karyawan"
+                                id="m_karyawan_susunan_keluargaid_m_karyawan"
+                                class="form-control"
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Hubungan</label>
+                              <input
+                                type="text"
+                                name="hubungan"
+                                id="m_karyawan_susunan_keluargaHubungan"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+                            
+                            <div class="form-group">
+                              <label>Nama</label>
+                              <input
+                                type="text"
+                                name="nama"
+                                id="m_karyawan_susunan_keluargaNama"
+                                class="form-control"
+                                required
+                              />
+                            </div>
+
+                            <div class="form-group">
+                              <label for="tgl_lahir">Tanggal Lahir</label>
+                              <input type="text" name="tgl_lahir" id="m_karyawan_susunan_keluargaTgl_lahir"
+                                class="form-control datePicker" required autocomplete="off" />
+                            </div>
+
+                            <div class="form-group">
+                              <label for="gender">Jenis Kelamin</label>
+                              <select name="gender" id="m_karyawan_susunan_keluargaGender" class="form-control" style="width: 100%;" required>
+                                <option value="Laki-laki" selected>Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                              </select>
+                            </div>
+                      
+                            <div class="form-group">
+                              <label for="pendidikan">Pendidikan</label>
+                              <select name="pendidikan" id="m_karyawan_susunan_keluargaPendidikan" class="form-control" style="width: 100%;" required>
+                                <option value="SD" selected>SD</option>
+                                <option value="SMP">SMP</option>
+                                <option value="SMA">SMA</option>
+                                <option value="SMK">SMK</option>
+                                <option value="D1">D1</option>
+                                <option value="D2">D2</option>
+                                <option value="D3">D3</option>
+                                <option value="D4">D4</option>
+                                <option value="S1">S1</option>
+                                <option value="S2">S2</option>
+                                <option value="S3">S3</option>
+                              </select>
+                            </div>
+                            
+                            {{!-- <Textarea> --}}
+                            <div class="form-group">
+                              <label>Pekerjaan</label>
+                              <textarea
+                                name="pekerjaan"
+                                id="m_karyawan_susunan_keluargaPekerjaan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelM_karyawan_susunan_keluarga">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitM_karyawan_susunan_keluarga">Update M_karyawan_susunan_keluarga</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseM_karyawan_susunan_keluarga" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
                 </div>
               </div>
             </div>
@@ -580,7 +697,39 @@
             render: d => d ? 'Ya' : 'Tidak'
         }
       ],
-    }
+    },
+    
+    {
+      name: "m_karyawan_susunan_keluarga",
+      title: "DATA KELUARGA",
+      fields: [
+        'id_m_karyawan',
+        'pendidikan',
+        'nama',
+        'hubungan',
+        'gender',
+        'pekerjaan',
+        'tgl_lahir',
+      ],
+      addUrl: "/m_karyawan_susunan_keluarga",
+      nonaktifUrlPrefix: "/m_karyawan_susunan_keluarga/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('m_karyawan_susunan_keluarga'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Hubungan', data: 'hubungan' },
+        { title: 'Nama', data: 'nama' },
+        { title: 'Tanggal Lahir', data: 'tanggal_lahir' },
+        { title: 'Jenis Kelamin', data: 'gender' },
+        { title: 'Pendidikan', data: 'pendidikan' },
+        { title: 'Pekerjaan', data: 'pekerjaan' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
   ];
 
   $(function () {
