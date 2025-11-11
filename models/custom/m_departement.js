@@ -117,3 +117,16 @@ exports.nonaktifData = async (id) => {
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_departement SET is_active = 1 WHERE kd_departement = ?', [id]);
 };
+
+// select2_m_departement
+exports.select2_m_departement = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_departement as id,
+      a.nama_departement nama
+    FROM m_departement a
+    WHERE a.is_active = 1
+    ORDER BY a.nama_departement ASC
+  `);
+  return { select2_m_departement: rows };
+};

@@ -267,7 +267,7 @@
         if (filter.includes('SP')) {
             buttons.push({
                 extend: 'searchPanes',
-                className: 'btn btn-warning btn-sm',
+                className: 'btn btn-warning btn-sm text-white',
                 text: `<i class="fas fa-filter"></i>`,
                 action: function (e, dt, node, configBtn) {
                     $(`#SPModal${nama_table}`).modal('show');
@@ -873,7 +873,7 @@
             searchable: false,
             render: function(data, type, row) {
                 let html = `<div class="dropdown">
-                                <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
+                                <button class="btn btn-warning btn-sm text-white dropdown-toggle" type="button"
                                     id="dropdownMenuButton-${row.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="fas fa-bars"></i>
                                 </button>
@@ -1064,7 +1064,7 @@
                 dtButtons.push({
                     text: `<i class="fas fa-plus"></i> Add Data`,
                     name: `btnCreate${capitalize(config.name)}`,
-                    className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                    className: `btn btn-warning btn-sm text-white btnCreate btnCreate${capitalize(config.name)}`,
                     action: () => openModal(config, { 
                         mode: 'add', 
                         data: { 

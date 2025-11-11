@@ -140,6 +140,18 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE kd_jabatan = ?', [id]);
 };
 
+// select2_m_kota
+exports.select2_m_kota = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_kota as id,
+      a.nama_kota nama
+    FROM m_kota a
+    ORDER BY a.nama_kota ASC
+  `);
+  return { select2_m_kota: rows };
+};
+
 // select2_m_jabatan
 exports.select2_m_jabatan = async () => {
   const rows = await queryAsync(`
@@ -151,4 +163,16 @@ exports.select2_m_jabatan = async () => {
     ORDER BY a.nama_jabatan ASC
   `);
   return { select2_m_jabatan: rows };
+};
+
+// select2_m_agama
+exports.select2_m_agama = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_agama as id,
+      a.nama_agama nama
+    FROM m_agama a
+    ORDER BY a.nama_agama ASC
+  `);
+  return { select2_m_agama: rows };
 };

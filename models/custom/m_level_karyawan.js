@@ -117,3 +117,16 @@ exports.nonaktifData = async (id) => {
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_level_karyawan SET is_active = 1 WHERE kd_level_karyawan = ?', [id]);
 };
+
+// select2_m_level_karyawan
+exports.select2_m_level_karyawan = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_level_karyawan as id,
+      a.nama_level_karyawan nama
+    FROM m_level_karyawan a
+    WHERE a.is_active = 1
+    ORDER BY a.nama_level_karyawan ASC
+  `);
+  return { select2_m_level_karyawan: rows };
+};

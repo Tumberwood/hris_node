@@ -61,7 +61,7 @@
                     aria-labelledby="m_karyawanModalLabel"
                     aria-hidden="true"
                   >
-                    <div class="modal-dialog" role="document">
+                    <div class="modal-dialog modal-xl" role="document">
                       <form method="POST" action="/m_karyawan" class="modal-content" id="m_karyawanForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="m_karyawanModalLabel">M_karyawan</h5>
@@ -73,43 +73,415 @@
                         <div class="modal-body">
                           <input type="hidden" name="id" id="m_karyawanId" />
 
-                          <div class="form-group" hidden> {{!hidden !}}
-                            <label>start_at</label>
-                            <input
-                              type="text"
-                              name="start_at"
-                              id="m_karyawanstart_at"
-                              class="form-control"
-                            />
-                          </div>
                           
-                          <div class="form-group">
-                            <label>NIK </label>
-                            <input
-                              type="text"
-                              name="no_karyawan"
-                              id="m_karyawanNo_karyawan"
-                              class="form-control"
-                              required
-                              unique="m_karyawan,no_karyawan"
-                            />
-                            <span class="form-text text-info">
-                              <i class="fas fa-info-circle"></i> No Induk Karyawan
-                            </span>
-                          </div>
+                          <!-- Nav Tabs -->
+                          <ul class="nav nav-tabs" id="tabFormNav" role="tablist">
+                            <li class="nav-item">
+                              <a class="nav-link active" id="tab-data-tab" data-toggle="tab" href="#tab-data" role="tab" aria-controls="tab-data" aria-selected="true">
+                                DATA
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-kontak-tab" data-toggle="tab" href="#tab-kontak" role="tab" aria-controls="tab-kontak" aria-selected="false">
+                                KONTAK & SOSMED
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-dokumen-tab" data-toggle="tab" href="#tab-dokumen" role="tab" aria-controls="tab-dokumen" aria-selected="false">
+                                DOKUMEN
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-job-tab" data-toggle="tab" href="#tab-job" role="tab" aria-controls="tab-job" aria-selected="false">
+                                JOB
+                              </a>
+                            </li>
+                          </ul>
 
-                          <div class="form-group">
-                            <label>Nama </label>
-                            <input
-                              type="text"
-                              name="nama_karyawan"
-                              id="m_karyawanNama_karyawan"
-                              class="form-control"
-                              required
-                              unique="m_karyawan,nama_karyawan"
-                            />
-                          </div>
+                          <!-- Tab Content -->
+                          <div class="tab-content pt-3" id="tabFormContent">
+                            <!-- TAB 1 -->
+                            <div class="tab-pane fade show active" id="tab-data" role="tabpanel" aria-labelledby="tab-data-tab">
+
+                              <div class="form-group" hidden> {{!hidden !}}
+                                <label>start_at</label>
+                                <input
+                                  type="text"
+                                  name="start_at"
+                                  id="m_karyawanstart_at"
+                                  class="form-control"
+                                />
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>NIK </label>
+                                  <input
+                                    type="text"
+                                    name="no_karyawan"
+                                    id="m_karyawanNo_karyawan"
+                                    class="form-control"
+                                    required
+                                    unique="m_karyawan,no_karyawan"
+                                  />
+                                  <span class="form-text text-info">
+                                    <i class="fas fa-info-circle"></i> No Induk Karyawan
+                                  </span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>Nama </label>
+                                  <input
+                                    type="text"
+                                    name="nama_karyawan"
+                                    id="m_karyawanNama_karyawan"
+                                    class="form-control"
+                                    required
+                                    unique="m_karyawan,nama_karyawan"
+                                  />
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>Tempat Lahir </label>
+                                  <input
+                                    type="text"
+                                    name="tempat_lahir"
+                                    id="m_karyawanTempat_lahir"
+                                    class="form-control"
+                                    required
+                                  />
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label for="tgl_lahir">Tanggal Lahir</label>
+                                  <input type="text" name="tgl_lahir" id="m_karyawantgl_lahir"
+                                    class="form-control datePicker" required autocomplete="off" />
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="m_kota">Kota Tinggal</label>
+                                  <select name="kd_kota" id="m_karyawanKd_kota"
+                                    class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_kota}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label for="alamat">Alamat</label>
+                                  <textarea
+                                    name="alamat"
+                                    id="m_karyawanAlamat"
+                                    class="form-control"
+                                    rows="3"
+                                    required
+                                  ></textarea>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="gender">Jenis Kelamin</label>
+                                  <select name="gender" id="m_karyawanGender" class="form-control" style="width: 100%;" required>
+                                    <option value="Laki-laki" selected>Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                  </select>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label for="golongan_darah">Golongan Darah</label>
+                                  <select name="golongan_darah" id="m_karyawanGolongan_darah" class="form-control" style="width: 100%;" required>
+                                    <option value="A" selected>A</option>
+                                    <option value="AB">AB</option>
+                                    <option value="B">B</option>
+                                    <option value="O">O</option>
+                                  </select>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="agama">Agama</label>
+                                  <select name="kd_agama" id="m_karyawanKd_agama"
+                                    class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_agama}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label for="pernikahan">Status Pernikahan</label>
+                                  <select name="pernikahan" id="m_karyawanPernikahan" class="form-control" style="width: 100%;" required>
+                                    <option value="Belum Menikah" selected>Belum Menikah</option>
+                                    <option value="Menikah">Menikah</option>
+                                    <option value="Duda/Janda">Duda/Janda</option>
+                                  </select>
+                                </div>
+                              </div>
                           
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="pendidikan">Pendidikan</label>
+                                  <select name="pendidikan" id="m_karyawanPendidikan" class="form-control" style="width: 100%;" required>
+                                    <option value="SD" selected>SD</option>
+                                    <option value="SMP">SMP</option>
+                                    <option value="SMA">SMA</option>
+                                    <option value="SMK">SMK</option>
+                                    <option value="D1">D1</option>
+                                    <option value="D2">D2</option>
+                                    <option value="D3">D3</option>
+                                    <option value="D4">D4</option>
+                                    <option value="S1">S1</option>
+                                    <option value="S2">S2</option>
+                                    <option value="S3">S3</option>
+                                  </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="no_baju">Ukuran Seragam</label>
+                                  <select name="no_baju" id="m_karyawanNo_baju" class="form-control" style="width: 100%;" required>
+                                    <option value="M" selected>M</option>
+                                    <option value="L">L</option>
+                                    <option value="XL">XL</option>
+                                    <option value="XXL">XXL</option>
+                                    <option value="XXXL">XXXL</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="no_celana">Ukuran Celana</label>
+                                  <input
+                                    type="number"
+                                    name="no_celana"
+                                    id="m_karyawanNo_celana"
+                                    class="form-control"
+                                    min="1"
+                                  />
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="no_sepatu">Ukuran Sepatu</label>
+                                  <input
+                                    type="number"
+                                    name="no_sepatu"
+                                    id="m_karyawanNo_sepatu"
+                                    class="form-control"
+                                    min="1"
+                                  />
+                                </div>
+                              </div>
+
+                            </div>
+                            
+                            <div class="tab-pane fade" id="tab-kontak" role="tabpanel" aria-labelledby="tab-kontak-tab">
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="facebook">Facebook</label>
+                                  <input type="text" name="facebook" id="m_karyawanFacebook"
+                                    class="form-control"/>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="instagram">Instagram</label>
+                                  <input type="text" name="instagram" id="m_karyawanInstagram"
+                                    class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="no_hp1">No HP 1</label>
+                                  <input type="text" name="no_hp1" id="m_karyawanNo_hp1"
+                                    class="form-control"/>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="no_hp2">No HP 2</label>
+                                  <input type="text" name="no_hp2" id="m_karyawanNo_hp2"
+                                    class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="email1">Email 1</label>
+                                  <input type="text" name="email1" id="m_karyawanEmail1"
+                                    class="form-control"/>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="email2">Email 2</label>
+                                  <input type="text" name="email2" id="m_karyawanEmail2"
+                                    class="form-control"/>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="tab-dokumen" role="tabpanel" aria-labelledby="tab-dokumen-tab">
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>No KK</label>
+                                  <input
+                                    type="text"
+                                    name="no_kk"
+                                    id="m_karyawanNo_kk"
+                                    class="form-control"
+                                    required
+                                  />
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>No KTP</label>
+                                  <input
+                                    type="text"
+                                    name="no_ktp"
+                                    id="m_karyawanNo_ktp"
+                                    class="form-control"
+                                    required
+                                  />
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label for="no_npwp">No NPWP</label>
+                                  <input type="text" name="no_npwp" id="m_karyawanNo_npwp"
+                                    class="form-control" />
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label for="alamat_npwp">Alamat NPWP</label>
+                                  <textarea
+                                    name="alamat_npwp"
+                                    id="m_karyawanAlamat_npwp"
+                                    class="form-control"
+                                    rows="3"
+                                  ></textarea>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>No Rekening Bank</label>
+                                  <input
+                                    type="text"
+                                    name="no_rekening_bank"
+                                    id="m_karyawanNo_rekening_bank"
+                                    class="form-control"
+                                  />
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>No Jamsostek</label>
+                                  <input
+                                    type="text"
+                                    name="no_jamsostek"
+                                    id="m_karyawanNo_jamsostek"
+                                    class="form-control"
+                                  />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>No SIM</label>
+                                  <input
+                                    type="text"
+                                    name="no_sim"
+                                    id="m_karyawanNo_sim"
+                                    class="form-control"
+                                  />
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>No Passport</label>
+                                  <input
+                                    type="text"
+                                    name="no_passport"
+                                    id="m_karyawanNo_passport"
+                                    class="form-control"
+                                  />
+                                </div>
+                              </div>
+
+                            </div>
+                            
+                            <div class="tab-pane fade" id="tab-job" role="tabpanel" aria-labelledby="tab-job-tab">
+                              <div class="form-row">
+                                <!-- Company -->
+                                <div class="form-group col-md-6">
+                                  <label>Company</label>
+                                  <select name="kd_company" id="m_karyawanKd_company" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_company}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Cabang -->
+                                <div class="form-group col-md-6">
+                                  <label>Cabang</label>
+                                  <select name="kd_cabang" id="m_karyawanKd_cabang" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_cabang}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="form-row">
+                                <!-- Jabatan -->
+                                <div class="form-group col-md-6">
+                                  <label>Jabatan</label>
+                                  <select name="kd_jabatan" id="m_karyawanKd_jabatan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_jabatan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Departemen -->
+                                <div class="form-group col-md-6">
+                                  <label>Departemen</label>
+                                  <select name="kd_departement" id="m_karyawanKd_departement" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_departement}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="form-row">
+                                <!-- Divisi -->
+                                <div class="form-group col-md-6">
+                                  <label>Divisi</label>
+                                  <select name="kd_divisi" id="m_karyawanKd_divisi" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_divisi}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <!-- Level -->
+                                <div class="form-group col-md-6">
+                                  <label>Level</label>
+                                  <select name="kd_level_karyawan" id="m_karyawanKd_level_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_level_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+
+                          </div>
                         </div>
 
                         <div class="modal-footer">
@@ -147,10 +519,51 @@
       fields: [
         'nama_karyawan',
         'no_karyawan',
-      ], //fieldnya
+        'tempat_lahir',
+        'tgl_lahir',
+        'kd_kota',
+        'alamat',
+        'gender',
+        'golongan_darah',
+        'kd_agama',
+        'pernikahan',
+        'pendidikan',
+        'no_baju',
+        'no_celana',
+        'no_sepatu',
+
+        //Kontak
+        'facebook',
+        'instagram',
+        'no_hp1',
+        'no_hp2',
+        'email1',
+        'email2',
+
+        //Dokumen
+        'no_kk',
+        'no_ktp',
+        'no_npwp',
+        'alamat_npwp',
+        'no_rekening_bank',
+        'no_jamsostek',
+        'no_sim',
+        'no_passport',
+
+        //JOB
+        'kd_company',
+        'kd_cabang',
+        'kd_jabatan',
+        'kd_departement',
+        'kd_divisi',
+        'kd_level_karyawan',
+      ], 
       addUrl: "/m_karyawan",
       nonaktifUrlPrefix: "/m_karyawan/nonaktif/",
       set_focus: 'no_karyawan', //Set Focus Form
+      filter: ['SP','SB'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
+      field_filter: [3,4], //Untuk menentukan Filter apa saja
+      order: [[2, 'asc']],
       columns: 
       [
         { data: 'kd_karyawan', visible: false },
@@ -171,7 +584,7 @@
   ];
 
   $(function () {
-    masterHeader(configs)
+    headerDetailExpand(configs)
     
   });
 </script>

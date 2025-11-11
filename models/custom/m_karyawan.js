@@ -90,19 +90,44 @@ exports.insertData = async (data, userId) => {
   
   const id_increment = row[0].c_id;
   
-  // // 1. Insert data dulu
-  // const result = await queryAsync(
-  //   'INSERT INTO m_karyawan (kd_karyawan, created_by, start_at, nama_karyawan) VALUES (?,?,?,?)',
-  //   [id_increment, userId, start_at, nama_karyawan]
-  // );
-  // const insertId = result.insertId;
-  
   const insert_data = {
     kd_karyawan: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_karyawan: data.nama_karyawan,
     no_karyawan: data.no_karyawan,
+    tempat_lahir: data.tempat_lahir,
+    tgl_lahir: moment(data.tgl_lahir, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    kd_kota: data.kd_kota,
+    alamat: data.alamat,
+    gender: data.gender,
+    golongan_darah: data.golongan_darah,
+    kd_agama: data.kd_agama,
+    pernikahan: data.pernikahan,
+    pendidikan: data.pendidikan,
+    no_baju: data.no_baju,
+    no_celana: data.no_celana,
+    no_sepatu: data.no_sepatu,
+    facebook: data.facebook,
+    instagram: data.instagram,
+    no_hp1: data.no_hp1,
+    no_hp2: data.no_hp2,
+    email1: data.email1,
+    email2: data.email2,
+    no_kk: data.no_kk,
+    no_ktp: data.no_ktp,
+    no_npwp: data.no_npwp,
+    alamat_npwp: data.alamat_npwp,
+    no_rekening_bank: data.no_rekening_bank,
+    no_jamsostek: data.no_jamsostek,
+    no_sim: data.no_sim,
+    no_passport: data.no_passport,
+    kd_company: data.kd_company,
+    kd_cabang: data.kd_cabang,
+    kd_jabatan: data.kd_jabatan,
+    kd_departement: data.kd_departement,
+    kd_divisi: data.kd_divisi,
+    kd_level_karyawan: data.kd_level_karyawan,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -122,6 +147,38 @@ exports.updateData = async (id, data) => {
     start_at: data.start_at,
     nama_karyawan: data.nama_karyawan,
     no_karyawan: data.no_karyawan,
+    tempat_lahir: data.tempat_lahir,
+    tgl_lahir: moment(data.tgl_lahir, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    kd_kota: data.kd_kota,
+    alamat: data.alamat,
+    gender: data.gender,
+    golongan_darah: data.golongan_darah,
+    kd_agama: data.kd_agama,
+    pernikahan: data.pernikahan,
+    pendidikan: data.pendidikan,
+    no_baju: data.no_baju,
+    no_celana: data.no_celana,
+    no_sepatu: data.no_sepatu,
+    facebook: data.facebook,
+    instagram: data.instagram,
+    no_hp1: data.no_hp1,
+    no_hp2: data.no_hp2,
+    email1: data.email1,
+    email2: data.email2,
+    no_kk: data.no_kk,
+    no_ktp: data.no_ktp,
+    no_npwp: data.no_npwp,
+    alamat_npwp: data.alamat_npwp,
+    no_rekening_bank: data.no_rekening_bank,
+    no_jamsostek: data.no_jamsostek,
+    no_sim: data.no_sim,
+    no_passport: data.no_passport,
+    kd_company: data.kd_company,
+    kd_cabang: data.kd_cabang,
+    kd_jabatan: data.kd_jabatan,
+    kd_departement: data.kd_departement,
+    kd_divisi: data.kd_divisi,
+    kd_level_karyawan: data.kd_level_karyawan,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
