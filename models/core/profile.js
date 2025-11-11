@@ -121,3 +121,74 @@ exports.updateData = async (id, data) => {
 
   return true;
 };
+
+exports.getCustom = async (params = {}) => {
+  // pakai userId dari params jika ada, kalau tidak fallback ke AsyncLocalStorage
+  const userId = params.userId|| 0;
+
+  const rows = await queryAsync(`
+    SELECT 
+      id,
+      id_users,
+      dark_mode + 0 AS dark_mode,
+      layout_navbar_fixed + 0 AS layout_navbar_fixed,
+      dropdown_legacy + 0 AS dropdown_legacy,
+      no_border + 0 AS no_border,
+      sidebar_collapse + 0 AS sidebar_collapse,
+      layout_fixed + 0 AS layout_fixed,
+      sidebar_mini + 0 AS sidebar_mini,
+      sidebar_mini_md + 0 AS sidebar_mini_md,
+      sidebar_mini_xs + 0 AS sidebar_mini_xs,
+      nav_flat + 0 AS nav_flat,
+      nav_legacy + 0 AS nav_legacy,
+      nav_compact + 0 AS nav_compact,
+      nav_child_indent + 0 AS nav_child_indent,
+      nav_collapse_hide_child + 0 AS nav_collapse_hide_child,
+      sidebar_no_expand + 0 AS sidebar_no_expand,
+      layout_footer_fixed + 0 AS layout_footer_fixed,
+      text_sm_body,
+      text_sm_navbar,
+      text_sm_sidebar,
+      text_sm_footer,
+      navbar_variant,
+      accent_variant,
+      sidebar_dark_variant,
+      sidebar_light_variant,
+      created_at,
+      updated_at
+    FROM user_customize  
+    WHERE id_users = ?
+  `, [userId]);
+
+  return { user_custom: rows[0] };
+};
+
+
+exports.updateCustom = async (params = {}) => {
+  const { userId, key, value } = params;
+
+  // Validasi key supaya tidak sembarangan update
+  const allowedKeys = [
+    'dark_mode', 'layout_navbar_fixed', 'dropdown_legacy', 'no_border', 'sidebar_collapse',
+    'layout_fixed', 'sidebar_mini', 'sidebar_mini_md', 'sidebar_mini_xs',
+    'nav_flat', 'nav_legacy', 'nav_compact', 'nav_child_indent', 'nav_collapse_hide_child',
+    'sidebar_no_expand', 'layout_footer_fixed'
+  ];
+
+  if (!allowedKeys.includes(key)) {
+    throw new Error('Invalid key for user customize');
+  }
+
+  // Pastikan value 0/1
+  const numericValue = value ? 1 : 0;
+
+  const sql = `UPDATE user_customize SET ${key} = ? WHERE id_users = ?`;
+  
+  try {
+    const result = await queryAsync(sql, [numericValue, userId]);
+    return result; // hasil query jika perlu
+  } catch (err) {
+    console.error('updateCustom error:', err);
+    throw err;
+  }
+};

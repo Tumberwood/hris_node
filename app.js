@@ -242,21 +242,29 @@ app.use(async (req, res, next) => {
         }
 
       }
-
-      const userId = req.session.userId;
-      db.query('SELECT * FROM user_customize WHERE id_users = ?', [userId], (err, results) => {
-        if (err) {
-          console.error(err);
-          res.locals.customize = null;
-        } else {
-          res.locals.customize = results.length > 0 ? results[0] : null;
-        }
-
-        // Beri info current path dan page (page di sini diambil dari path)
-        next();
-      });
       res.locals.currentPath = req.path;
     });
+    
+    const profileModel = require(path.join(__dirname, 'models/core/profile'));
+    // Ambil user customize dari model async
+    (async () => {
+      try {
+        const userId = req.session.userId || 0;
+        // console.log('userId Custom: ' + userId);
+
+        const { user_custom } = await profileModel.getCustom({ userId });
+        res.locals.customize = user_custom || null;
+
+        // console.log('res.locals.customize:', res.locals.customize);
+
+        // Setelah semua selesai, panggil next
+        next();
+      } catch (err) {
+        console.error('Error getCustom:', err);
+        res.locals.customize = null;
+        next();
+      }
+    })();
   } catch (err) {
     next(err);
   }
