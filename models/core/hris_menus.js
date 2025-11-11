@@ -161,34 +161,27 @@ exports.insertData = async (data, userId) => {
   const menuId = result.insertId;
   console.log(menuId);
   
-
   if (permissions.length > 0) {
+    // Bentuk array data untuk setiap permission
     const values = permissions.map(id => {
-      if (parseInt(id) === 1) return [menuId, id, 1,1,1,1,1,1,1,1];
-      return [menuId, id, 1,1,1,0,0,0,0,0];
+      if (parseInt(id) === 1) {
+        // Full akses
+        return [menuId, id, 1, 1, 1, 1, 1, 1, 1, 1];
+      }
+      // Default: hanya create/update/delete
+      return [menuId, id, 1, 1, 1, 0, 0, 0, 0, 0];
     });
 
-    // batch insert
+    // Batch insert ke tabel hris_menus_permissions
     for (const v of values) {
       await queryAsync(`
         INSERT INTO hris_menus_permissions
         (id_hris_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_unreject, hak_print)
-        VALUES (@id,@pid,@c,@u,@d,@a,@dis,@r,@ur,@p)
-      `, {
-        id: v[0],
-        pid: v[1],
-        c: v[2],
-        u: v[3],
-        d: v[4],
-        a: v[5],
-        dis: v[6],
-        r: v[7],
-        ur: v[8],
-        p: v[9]
-      });
+        VALUES (?,?,?,?,?,?,?,?,?,?)
+      `, v);
     }
   }
-
+  
   return menuId;
 };
 
