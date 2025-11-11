@@ -227,7 +227,23 @@ exports.updateData = async (id, data) => {
     // insert yang baru
     const toInsert = [...newSet].filter(x => !existingSet.has(x));
     for (const pid of toInsert) {
-      await queryAsync('INSERT INTO hris_menus_permissions (id_hris_menus, id_permissions) VALUES (@id,@pid)', { id, pid });
+      const hak = parseInt(pid) === 1 ? [1,1,1,1,1,1,1,1] : [1,1,1,0,0,0,0,0];
+      await queryAsync(`
+        INSERT INTO hris_menus_permissions
+          (id_hris_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_unreject, hak_print)
+        VALUES (@id,@pid,@c,@u,@d,@a,@dis,@r,@ur,@p)
+      `, { 
+        id,
+        pid,
+        c: hak[0],
+        u: hak[1],
+        d: hak[2],
+        a: hak[3],
+        dis: hak[4],
+        r: hak[5],
+        ur: hak[6],
+        p: hak[7]
+      });
     }
 
   } catch (error) {
