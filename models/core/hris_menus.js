@@ -149,7 +149,7 @@ exports.insertData = async (data, userId) => {
   parent = parent || 0;
   dropdown = dropdown || 0;
   is_ditagihkan = is_ditagihkan || 0;
-  rupiah = typeof rupiah === 'number' ? rupiah : 0;
+  rupiah = rupiah || 0;
   catatan = catatan || '';
 
   const result = await queryAsync(`
@@ -197,7 +197,7 @@ exports.updateData = async (id, data) => {
   parent = parent || 0;
   dropdown = dropdown || 0;
   is_ditagihkan = is_ditagihkan || 0;
-  rupiah = typeof rupiah === 'number' ? rupiah : 0;
+  rupiah = rupiah || 0;
   catatan = catatan || '';
 
   try {
