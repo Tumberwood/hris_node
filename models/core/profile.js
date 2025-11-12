@@ -162,33 +162,3 @@ exports.getCustom = async (params = {}) => {
 
   return { user_custom: rows[0] };
 };
-
-
-exports.updateCustom = async (params = {}) => {
-  const { userId, key, value } = params;
-
-  // Validasi key supaya tidak sembarangan update
-  const allowedKeys = [
-    'dark_mode', 'layout_navbar_fixed', 'dropdown_legacy', 'no_border', 'sidebar_collapse',
-    'layout_fixed', 'sidebar_mini', 'sidebar_mini_md', 'sidebar_mini_xs',
-    'nav_flat', 'nav_legacy', 'nav_compact', 'nav_child_indent', 'nav_collapse_hide_child',
-    'sidebar_no_expand', 'layout_footer_fixed'
-  ];
-
-  if (!allowedKeys.includes(key)) {
-    throw new Error('Invalid key for user customize');
-  }
-
-  // Pastikan value 0/1
-  const numericValue = value ? 1 : 0;
-
-  const sql = `UPDATE user_customize SET ${key} = ? WHERE id_users = ?`;
-  
-  try {
-    const result = await queryAsync(sql, [numericValue, userId]);
-    return result; // hasil query jika perlu
-  } catch (err) {
-    console.error('updateCustom error:', err);
-    throw err;
-  }
-};
