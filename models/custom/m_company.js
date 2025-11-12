@@ -78,8 +78,7 @@ exports.insertData = async (data, userId) => {
     `
   );
   
-  console.log(row);
-  console.log(row[0].c_id);
+  
   const id_increment = row[0].c_id;
   
   // 1. Insert data dulu
