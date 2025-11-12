@@ -135,18 +135,6 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_sub_departement SET is_active = 1 WHERE kd_sub_departement = ?', [id]);
 };
 
-// select2_m_kota
-exports.select2_m_kota = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_kota as id,
-      a.nama_kota nama
-    FROM m_kota a
-    ORDER BY a.nama_kota ASC
-  `);
-  return { select2_m_kota: rows };
-};
-
 // select2_m_sub_departement
 exports.select2_m_sub_departement = async () => {
   const rows = await queryAsync(`
@@ -158,16 +146,4 @@ exports.select2_m_sub_departement = async () => {
     ORDER BY a.nama_sub_departement ASC
   `);
   return { select2_m_sub_departement: rows };
-};
-
-// select2_m_agama
-exports.select2_m_agama = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_agama as id,
-      a.nama_agama nama
-    FROM m_agama a
-    ORDER BY a.nama_agama ASC
-  `);
-  return { select2_m_agama: rows };
 };
