@@ -924,8 +924,8 @@
 
             const activeClass = idx === 1 ? 'active' : ''; // yang pertama aktif
             const showClass = idx === 1 ? 'show active' : '';
-            const tabId = `${config.name}-tab-${id_hris_menus}`;
-            const tabContentId = `${config.name}-content-${id_hris_menus}`;
+            const tabId = `${config.name}-tab-${id_hris_menus}`.trim();
+            const tabContentId = `${config.name}-content-${id_hris_menus}`.trim();
             const tableId = `${config.name}Table`;
 
             // Tab header
