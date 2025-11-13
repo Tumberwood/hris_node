@@ -128,6 +128,9 @@ exports.insertData = async (data, userId) => {
     kd_departement: data.kd_departement,
     kd_divisi: data.kd_divisi,
     kd_level_karyawan: data.kd_level_karyawan,
+    
+    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -179,6 +182,9 @@ exports.updateData = async (id, data) => {
     kd_departement: data.kd_departement,
     kd_divisi: data.kd_divisi,
     kd_level_karyawan: data.kd_level_karyawan,
+    
+    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');

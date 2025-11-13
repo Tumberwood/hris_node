@@ -479,6 +479,32 @@
                                   </select>
                                 </div>
                               </div>
+                              
+                              {{!-- SELECT 2 SPESIAL --}}
+                              <div class="form-row">
+                                <!-- Atasan Langsung -->
+                                <div class="form-group col-md-6">
+                                  <label>Atasan Langsung</label>
+                                  <select name="kd_karyawan_atasan_l" id="m_karyawankd_karyawan_atasan_l" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+
+                                </div>
+
+                                <!-- Atasan Tidak Langsung -->
+                                <div class="form-group col-md-6">
+                                  <label>Atasan Tidak Langsung</label>
+                                  <select name="kd_karyawan_atasan_tl" id="m_karyawankd_karyawan_atasan_tl" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
                             </div>
 
                           </div>
@@ -674,6 +700,8 @@
         'kd_departement',
         'kd_divisi',
         'kd_level_karyawan',
+        'kd_karyawan_atasan_l',
+        'kd_karyawan_atasan_tl',
       ], 
       addUrl: "/m_karyawan",
       nonaktifUrlPrefix: "/m_karyawan/nonaktif/",
