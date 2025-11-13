@@ -131,6 +131,13 @@ exports.insertData = async (data, userId) => {
     
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
+
+    kd_sub_departement: data.kd_sub_departement,
+    kd_section: data.kd_section,
+    kd_status_karyawan: data.kd_status_karyawan,
+    kd_jenis_karyawan: data.kd_jenis_karyawan,
+    kd_golongan_karyawan: data.kd_golongan_karyawan,
+    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -185,6 +192,12 @@ exports.updateData = async (id, data) => {
     
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
+    kd_sub_departement: data.kd_sub_departement,
+    kd_section: data.kd_section,
+    kd_status_karyawan: data.kd_status_karyawan,
+    kd_jenis_karyawan: data.kd_jenis_karyawan,
+    kd_golongan_karyawan: data.kd_golongan_karyawan,
+    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');

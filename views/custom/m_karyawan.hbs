@@ -40,7 +40,7 @@
                         <th>Company </th>
                         <th>Cabang </th>
                         <th>Divisi</th>
-                        <th>Departemen</th>
+                        <th>Departement</th>
                         <th>Jabatan</th>
                         <th>Level</th>
                         <th>Aktif</th>
@@ -444,12 +444,34 @@
                                   </select>
                                 </div>
 
-                                <!-- Departemen -->
+                                <!-- Departement -->
                                 <div class="form-group col-md-6">
-                                  <label>Departemen</label>
+                                  <label>Departement</label>
                                   <select name="kd_departement" id="m_karyawanKd_departement" class="form-control select2bs4" style="width: 100%;" required>
                                     <option value="0"></option>
                                     {{#each select2_m_departement}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+                              
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Sub Departement</label>
+                                  <select name="kd_sub_departement" id="m_karyawanKd_sub_departement" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_sub_departement}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>Section</label>
+                                  <select name="kd_section" id="m_karyawanKd_section" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_section}}
                                       <option value="{{this.id}}">{{this.nama}}</option>
                                     {{/each}}
                                   </select>
@@ -474,6 +496,49 @@
                                   <select name="kd_level_karyawan" id="m_karyawanKd_level_karyawan" class="form-control select2bs4" style="width: 100%;" required>
                                     <option value="0"></option>
                                     {{#each select2_m_level_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+                              
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Status Karyawan</label>
+                                  <select name="kd_status_karyawan" id="m_karyawanKd_status_karyawan" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_status_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>Jenis Karyawan</label>
+                                  <select name="kd_jenis_karyawan" id="m_karyawanKd_jenis_karyawan" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_jenis_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+                              
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Golongan</label>
+                                  <select name="kd_golongan_karyawan" id="m_karyawanKd_golongan_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_golongan_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>Sub Golongan</label>
+                                  <select name="kd_sub_golongan_karyawan" id="m_karyawanKd_sub_golongan_karyawan" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_sub_golongan_karyawan}}
                                       <option value="{{this.id}}">{{this.nama}}</option>
                                     {{/each}}
                                   </select>
@@ -702,6 +767,12 @@
         'kd_level_karyawan',
         'kd_karyawan_atasan_l',
         'kd_karyawan_atasan_tl',
+        'kd_sub_departement',
+        'kd_section',
+        'kd_status_karyawan',
+        'kd_jenis_karyawan',
+        'kd_golongan_karyawan',
+        'kd_sub_golongan_karyawan',
       ], 
       addUrl: "/m_karyawan",
       nonaktifUrlPrefix: "/m_karyawan/nonaktif/",
