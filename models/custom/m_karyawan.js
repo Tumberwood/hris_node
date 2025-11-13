@@ -58,7 +58,9 @@ exports.getData = async (data = {}) => {
       e.nama_departement departemen,
       f.nama_divisi divisi,
       b.nama_jabatan jabatan,
-      g.nama_level_karyawan level
+      g.nama_level_karyawan level,
+      atasan_l.nama_karyawan atasan_l,
+      atasan_tl.nama_karyawan atasan_tl
     FROM m_karyawan as a
     LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
     LEFT JOIN m_company c ON c.kd_company = a.kd_company
@@ -66,6 +68,9 @@ exports.getData = async (data = {}) => {
     LEFT JOIN m_departement e ON e.kd_departement = a.kd_departement
     LEFT JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
     LEFT JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
+
+    LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
+    LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
     ${where}
     ORDER BY a.kd_karyawan ASC
   `);

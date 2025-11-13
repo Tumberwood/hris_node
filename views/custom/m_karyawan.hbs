@@ -43,6 +43,8 @@
                         <th>Departement</th>
                         <th>Jabatan</th>
                         <th>Level</th>
+                        <th>Atasan Langsung</th>
+                        <th>Atasan Tidak Langsung</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -928,6 +930,8 @@
         { data: 'departemen' },
         { data: 'jabatan' },
         { data: 'level' },
+        { data: 'atasan_l' },
+        { data: 'atasan_tl' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
