@@ -110,7 +110,7 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE hris_ubah_atasan SET ${setClause} WHERE kd_jabatan = ?`;
+  const sql = `UPDATE hris_ubah_atasan SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'hris_ubah_atasan' };
 };

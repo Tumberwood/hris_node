@@ -312,6 +312,7 @@
 
                     return JSON.stringify({
                         method: 'getData',
+                        userId: {{userId}},
                         is_active: filter_is_active,
                         start_date: start_date,
                         end_date: end_date,
@@ -523,6 +524,20 @@
 
                     if ($input.hasClass('datePicker') || $input.hasClass('dateTimePicker') || $input.hasClass('timePicker')) {
                         // Kalau flatpickr aktif, set via API biar tampilan ikut berubah
+                        if ($input.hasClass('timePicker')) {
+                            console.log("🎯 RAW time value dari DB:", value);
+
+                            if (value) {
+                                // Extract jam-menit tanpa timezone
+                                const match = value.match(/T(\d{2}):(\d{2})/);
+                                if (match) {
+                                    value = `${match[1]}:${match[2]}`;
+                                }
+
+                                console.log("⏱️ Final clean time:", value);
+                            }
+                        }
+
                         if ($input[0]._flatpickr) {
                             if (value) {
                                 $input[0]._flatpickr.setDate(value, true);
@@ -543,7 +558,8 @@
                         } else {
                             $input.removeClass('disabled').prop('disabled', false);
                         }
-                    } else {
+                    } 
+                    else {
                         // input biasa
                         $input.val(value);
                     }
@@ -1651,5 +1667,32 @@ $(document).on('hidden.bs.modal', '.modal', function() {
     });
 });
 
+var autofillData = {}; // global atau di scope yang sesuai
 
+function autofillField(tbl_name, id_transaksi, fields_name){
+    $.ajax({
+        url: '/api/data/settings',
+        method: 'POST',
+        contentType: 'application/json',
+        async: false, // <--- synchronous
+        data: JSON.stringify({
+            method: 'autoFillData',
+            userId: {{userId}},
+            tbl_name: tbl_name,
+            id_transaksi: id_transaksi,
+            fields_name: fields_name
+        }),
+        success: function(res) {
+            if(res.data.status_code == 200){
+                autofillData = res.data.rs_autofill;
+            } else {
+                autofillData = {};
+            }
+        },
+        error: function(err) {
+            console.error('Error AJAX:', err);
+            autofillData = {};
+        }
+    });
+}
 </script>

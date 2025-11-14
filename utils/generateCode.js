@@ -122,7 +122,7 @@ class CodeGenerator {
     }
 
     const sql = `
-      SELECT COUNT(id) + 1 AS c_id_new
+      SELECT COUNT(id) AS c_id_new
       FROM [${table}] ${where}
     `;
 

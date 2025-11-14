@@ -140,6 +140,7 @@ app.use((req, res, next) => {
     req.session.userName = user.username;
     req.session.this_user_email = user.email;
     req.session.this_user_photo = user.web_path;
+    req.session.kd_karyawan = user.kd_karyawan ?? "0";
 
     console.log('Session after set:', req.session); // Debug
     next();
@@ -163,6 +164,7 @@ app.use((req, res, next) => {
     res.locals.this_user_fullname = req.session.this_user_fullname;
     res.locals.this_user_email = req.session.this_user_email;
     res.locals.this_user_photo = req.session.this_user_photo;
+    res.locals.kd_karyawan = req.session.kd_karyawan;
   } else {
     res.locals.userName = null;
     res.locals.userId = null;

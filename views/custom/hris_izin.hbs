@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="hris_izinTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Kode</th>
+                        <th>Tanggal</th>
+                        <th>NRP</th>
+                        <th>Nama</th>
+                        <th>Jenis</th>
+                        <th>Jam Awal</th>
+                        <th>Jam Akhir</th>
+                        <th>Keterangan</th>
+                        <th>Status Approval</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit Hris_izin -->
+                  <div
+                    class="modal fade"
+                    id="hris_izinModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="hris_izinModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-lg" role="document">
+                      <form method="POST" action="/hris_izin" class="modal-content" id="hris_izinForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="hris_izinModalLabel">Hris_izin</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="hris_izinId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="hris_izinstart_at"
+                              class="form-control"
+                            />
+                          </div>
+                          
+                          <div class="row">
+                              <div class="form-group col-md-6">
+                                <label for="tanggal">Tanggal</label>
+                                <input type="text" name="tanggal" id="hris_izinTanggal"
+                                  class="form-control datePicker" required autocomplete="off" />
+                              </div>
+                          </div>
+
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="m_karyawan">Karyawan</label>
+                              <select name="kd_karyawan" id="hris_izinKd_karyawan"
+                                class="form-control select2bs4 readonly" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label for="m_jenis_izin">Jenis Izin</label>
+                              <select name="kd_jenis_izin" id="hris_izinkd_jenis_izin"
+                                class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_jenis_izin}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+                          
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="jam_awal">Jam Awal</label>
+                              <input type="text" name="jam_awal" id="hris_izin_mJam_awal"
+                                class="form-control timePicker" autocomplete="off" />
+                            </div>
+
+                            <div class="form-group col-md-6">
+                              <label for="jam_akhir">Jam Akhir</label>
+                              <input type="text" name="jam_akhir" id="hris_izin_mJam_akhir"
+                                class="form-control timePicker" autocomplete="off" />
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            {{!-- <Textarea> --}}
+                            <div class="form-group col-md-12">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="hris_izinKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_izin">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_izin">Update Hris_izin</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_izin" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  function updateAtasan(id){
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "Apakah anda yakin ingin Update Atasan?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, submit it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+
+        // Tampilkan loading dulu
+        Swal.fire({
+          title: 'Mohon tunggu',
+          text: 'Sedang memproses Update Atasan...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Kirim ke server
+        $.ajax({
+          url: '/api/data/hris_izin',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ method: 'updateAtasan', id: id }),
+          success: function(res) {
+            Swal.close(); // tutup loading
+            if (res.data.success) {
+              Swal.fire('Success!', 'Update Atasan Berhasil.', 'success');
+            } else {
+              console.error("Failed to update permission:", res.error);
+            }
+          },
+          error: function(err) {
+            Swal.close(); // tutup loading
+            console.error("AJAX error:", err);
+          }
+        });
+      }
+    });
+  }
+
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "hris_izin", //table hris_izin
+      fields: [
+        'kd_karyawan',
+        'kd_jenis_izin',
+        'tanggal',
+        'jam_awal',
+        'jam_akhir',
+        'keterangan',
+      ],
+      addUrl: "/hris_izin",
+      nonaktifUrlPrefix: "/hris_izin/nonaktif/",
+      set_focus: 'tanggal', //Set Focus Form
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: "kode" },
+        { data: "tgl" },
+        { data: "no_karyawan" },
+        { data: "nama_karyawan" },
+        { data: "nama_jenis_izin" },
+        { data: "jam_awal_f" },
+        { data: "jam_akhir_f" },
+        { data: "keterangan" },
+        {
+            data: 'is_approve',
+            render: d => d ? 'Not Approve' : 'Approved'
+        },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    }
+  ];
+
+  $(function () {
+    //Set Value harus saat modal show
+    $('#hris_izinModal').on('shown.bs.modal', function () {
+      let val = $('#hris_izinTanggal').val();
+      if (!val || val.trim() === "") {
+        $('#hris_izinTanggal').val(today_dmy);
+      }
+
+      //Karyawan Auto untuk self, '{{kd_karyawan}}' harus dikasih petik karena string
+      $('#hris_izinKd_karyawan').val('{{kd_karyawan}}').trigger('change');
+    });
+    
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>
