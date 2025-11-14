@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="hris_cutiTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Kode</th>
+                        <th>NRP</th>
+                        <th>Nama</th>
+                        <th>Pengganti</th>
+                        <th>Jenis</th>
+                        <th>Tgl Awal</th>
+                        <th>Tgl Akhir</th>
+                        <th>Keterangan</th>
+                        <th>Status Approval</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit Hris_cuti -->
+                  <div
+                    class="modal fade"
+                    id="hris_cutiModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="hris_cutiModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-lg" role="document">
+                      <form method="POST" action="/hris_cuti" class="modal-content" id="hris_cutiForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="hris_cutiModalLabel">Hris_cuti</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="hris_cutiId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="hris_cutistart_at"
+                              class="form-control"
+                            />
+                          </div>
+
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="m_karyawan">Karyawan</label>
+                              <select name="kd_karyawan" id="hris_cutiKd_karyawan"
+                                class="form-control select2bs4 readonly" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label for="m_jenis_cuti">Jenis Cuti</label>
+                              <select name="kd_jenis_cuti" id="hris_cutikd_jenis_cuti"
+                                class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_jenis_cuti}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+                          
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="tanggal_awal">Tanggal Awal</label>
+                              <input type="text" name="tanggal_awal" id="hris_cutiTanggal_awal"
+                                class="form-control datePicker" required autocomplete="off" />
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label for="tanggal_akhir">Tanggal Akhir</label>
+                              <input type="text" name="tanggal_akhir" id="hris_cutiTanggal_akhir"
+                                class="form-control datePicker" required autocomplete="off" />
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="hari">Hari</label>
+                              <input type="text" name="hari" id="hris_cutiHari"
+                                class="form-control readonly" />
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label for="m_karyawan">Pengganti</label>
+                              <select name="kd_karyawan_pengganti" id="hris_cutiKd_karyawan_pengganti"
+                                class="form-control select2bs4" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            {{!-- <Textarea> --}}
+                            <div class="form-group col-md-6">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="hris_cutiKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label>Pending Job</label>
+                              <textarea
+                                name="pending_job"
+                                id="hris_cutiPending_job"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_cuti">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_cuti">Update Hris_cuti</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_cuti" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "hris_cuti", //table hris_cuti
+      fields: [
+        'kd_karyawan',
+        'kd_karyawan_pengganti',
+        'kd_jenis_cuti',
+        'tanggal_awal',
+        'tanggal_akhir',
+        'keterangan',
+        'pending_job',
+        'hari',
+      ],
+      addUrl: "/hris_cuti",
+      nonaktifUrlPrefix: "/hris_cuti/nonaktif/",
+      set_focus: 'tanggal', //Set Focus Form
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: "kode" },
+        { data: "no_karyawan" },
+        { data: "nama_karyawan" },
+        { data: "pengganti" },
+        { data: "nama_jenis_cuti" },
+        { data: "tgl_awal" },
+        { data: "tgl_akhir" },
+        { data: "keterangan" },
+        {
+            data: 'is_approve',
+            render: d => d ? 'Approved' : 'Not Approve'
+        },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    }
+  ];
+
+  $(function () {
+    //Set Value harus saat modal show
+    $('#hris_cutiModal').on('shown.bs.modal', function () {
+      //Karyawan Auto untuk self, '{{kd_karyawan}}' harus dikasih petik karena string
+      $('#hris_cutiKd_karyawan').val('{{kd_karyawan}}').trigger('change');
+
+      $('#hris_cutiTanggal_awal, #hris_cutiTanggal_akhir').on('change', function () {
+        let start = moment($('#hris_cutiTanggal_awal').val(), "DD MMM YYYY");
+        let end   = moment($('#hris_cutiTanggal_akhir').val(), "DD MMM YYYY");
+
+        if (start.isValid() && end.isValid()) {
+            let diffDays = end.diff(start, 'days') + 1; // +1 untuk include hari awal
+            if (diffDays < 0) diffDays = 0;
+            $('#hris_cutiHari').val(diffDays);
+        }
+      });
+
+
+    });
+    
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>

@@ -171,51 +171,6 @@
   {{> general_script}}
 
 <script>
-  function updateAtasan(id){
-    Swal.fire({
-      title: 'Are you sure?',
-      text: "Apakah anda yakin ingin Update Atasan?",
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, submit it!',
-      cancelButtonText: 'Cancel',
-      reverseButtons: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-
-        // Tampilkan loading dulu
-        Swal.fire({
-          title: 'Mohon tunggu',
-          text: 'Sedang memproses Update Atasan...',
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-          }
-        });
-
-        // Kirim ke server
-        $.ajax({
-          url: '/api/data/hris_izin',
-          method: 'POST',
-          contentType: 'application/json',
-          data: JSON.stringify({ method: 'updateAtasan', id: id }),
-          success: function(res) {
-            Swal.close(); // tutup loading
-            if (res.data.success) {
-              Swal.fire('Success!', 'Update Atasan Berhasil.', 'success');
-            } else {
-              console.error("Failed to update permission:", res.error);
-            }
-          },
-          error: function(err) {
-            Swal.close(); // tutup loading
-            console.error("AJAX error:", err);
-          }
-        });
-      }
-    });
-  }
-
   //Definisikan nama tabel dan field inputan
   const configs = [
     {
@@ -244,7 +199,7 @@
         { data: "keterangan" },
         {
             data: 'is_approve',
-            render: d => d ? 'Not Approve' : 'Approved'
+            render: d => d ? 'Approved' : 'Not Approve'
         },
         {
             data: 'is_active',
