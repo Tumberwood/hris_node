@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="m_simbol_presensiTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Kode Simbol Presensi</th>
+                        <th>Simbol Presensi</th>
+                        <th>Keterangan</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit M_simbol_presensi -->
+                  <div
+                    class="modal fade"
+                    id="m_simbol_presensiModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="m_simbol_presensiModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog" role="document">
+                      <form method="POST" action="/m_simbol_presensi" class="modal-content" id="m_simbol_presensiForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="m_simbol_presensiModalLabel">M_simbol_presensi</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="m_simbol_presensiId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="m_simbol_presensistart_at"
+                              class="form-control"
+                            />
+                          </div>
+                          
+                          <div class="form-group">
+                            <label>Kode Simbol Presensi</label>
+                            <input
+                              type="text"
+                              name="kode"
+                              id="m_simbol_presensiKode"
+                              class="form-control"
+                              required
+                              unique="m_simbol_presensi,kode"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label>Simbol Presensi</label>
+                            <input
+                              type="text"
+                              name="nama_simbol_presensi"
+                              id="m_simbol_presensiNama_simbol_presensi"
+                              class="form-control"
+                              required
+                              unique="m_simbol_presensi,nama_simbol_presensi"
+                            />
+                          </div>
+
+                          <div class="form-group">
+                            <label for="keterangan">Keterangan</label>
+                            <textarea
+                              name="keterangan"
+                              id="m_simbol_presensiKeterangan"
+                              class="form-control"
+                              rows="3"
+                            ></textarea>
+                          </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelM_simbol_presensi">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitM_simbol_presensi">Update M_simbol_presensi</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseM_simbol_presensi" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama_simbol_presensi tabel dan field inputan
+  const configs = [
+    {
+      name: "m_simbol_presensi", //table m_simbol_presensi
+      fields: [
+        'nama_simbol_presensi',
+        'kode',
+        'keterangan',
+      ], //fieldnya
+      addUrl: "/m_simbol_presensi",
+      nonaktifUrlPrefix: "/m_simbol_presensi/nonaktif/",
+      set_focus: 'kode', //Set Focus Form
+      columns: 
+      [
+        { data: 'kd_simbol_presensi', visible: false },
+        { data: 'kode' },
+        { data: 'nama_simbol_presensi' },
+        { data: 'keterangan' },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    }
+  ];
+
+  $(function () {
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>
