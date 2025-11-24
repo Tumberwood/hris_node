@@ -138,7 +138,7 @@ exports.select2_m_kota = async () => {
       a.kd_kota as id,
       a.nama_kota nama
     FROM m_kota a
-    ORDER BY a.nama_kota ASC
+    ORDER BY TRIM(a.nama_kota) ASC
   `);
   return { select2_m_kota: rows };
 };

@@ -129,3 +129,15 @@ exports.select2_m_company = async () => {
   `);
   return { select2_m_company: rows };
 };
+
+// select2_m_bank_group
+exports.select2_m_bank_group = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_bank_group as id,
+      a.nama_bank_group nama
+    FROM m_bank_group a
+    ORDER BY a.nama_bank_group ASC
+  `);
+  return { select2_m_bank_group: rows };
+};
