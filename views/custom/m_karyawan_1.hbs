@@ -170,12 +170,12 @@
                                 <div class="form-group col-md-6">
                                   <label for="tgl_group">Tanggal Group</label>
                                   <input type="text" name="tgl_group" id="m_karyawantgl_group"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                                 <div class="form-group col-md-6">
                                   <label for="tgl_masuk">Tanggal Masuk</label>
                                   <input type="text" name="tgl_masuk" id="m_karyawantgl_masuk"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                               </div>
 
@@ -183,12 +183,12 @@
                                 <div class="form-group col-md-6">
                                   <label for="tgl_awal_kontrak">Tanggal Awal Kontrak</label>
                                   <input type="text" name="tgl_awal_kontrak" id="m_karyawantgl_awal_kontrak"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                                 <div class="form-group col-md-6">
                                   <label for="tgl_akhir_kontrak">Tanggal Akhir Kontrak</label>
                                   <input type="text" name="tgl_akhir_kontrak" id="m_karyawantgl_akhir_kontrak"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                               </div>
 
@@ -196,12 +196,12 @@
                                 <div class="form-group col-md-6">
                                   <label for="tgl_tetap">Tanggal Tetap</label>
                                   <input type="text" name="tgl_tetap" id="m_karyawantgl_tetap"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                                 <div class="form-group col-md-6">
                                   <label for="tgl_keluar">Tanggal Keluar</label>
                                   <input type="text" name="tgl_keluar" id="m_karyawantgl_keluar"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                               </div>
 
@@ -377,7 +377,7 @@
                                 <div class="form-group col-md-6">
                                   <label for="tgl_lahir">TANGGAL LAHIR</label>
                                   <input type="text" name="tgl_lahir" id="m_karyawantgl_lahir"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                               </div>
                               
@@ -469,7 +469,7 @@
                                 <div class="form-group col-md-6">
                                   <label for="tgl_nikah">TANGGAL MENIKAH/CERAI</label>
                                   <input type="text" name="tgl_nikah" id="m_karyawantgl_nikah"
-                                    class="form-control datePicker" required autocomplete="off" />
+                                    class="form-control datePicker" autocomplete="off" />
                                 </div>
                               </div>
                               
@@ -480,7 +480,7 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                   <label for="pernikahan">JENIS HUBUNGAN</label>
-                                  <select name="pernikahan" id="m_karyawanPernikahan" class="form-control" style="width: 100%;" required>
+                                  <select name="hubungan_darurat" id="m_karyawanHubungan_darurat" class="form-control" style="width: 100%;">
                                     <option value="PASANGAN" selected>PASANGAN</option>
                                     <option value="ANAK">ANAK</option>
                                     <option value="ORANG TUA">ORANG TUA</option>
@@ -795,6 +795,72 @@
                             </div>
 
                             <div class="tab-pane fade" id="tab-organisasi" role="tabpanel" aria-labelledby="tab-organisasi-tab">
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>POSISI</label>
+                                  <select name="kd_jabatan" id="m_karyawanKd_jabatan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_jabatan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                  <label>ASSIGN</label>
+                                  <select name="kd_jabatan_assign" id="m_karyawanKd_jabatan_assign" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_jabatan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="form-group col-md-6">
+                                  <label>KATEGORI</label>
+                                  <select name="kd_kategori_jabatan" id="m_karyawanKd_kategori_jabatan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_kategori_jabatan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                                
+                                <!-- Level -->
+                                <div class="form-group col-md-6">
+                                  <label>Level</label>
+                                  <select name="kd_level_karyawan" id="m_karyawanKd_level_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_level_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+                              
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Golongan</label>
+                                  <select name="kd_golongan_karyawan" id="m_karyawanKd_golongan_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_golongan_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>Sub Golongan</label>
+                                  <select name="kd_sub_golongan_karyawan" id="m_karyawanKd_sub_golongan_karyawan" class="form-control select2bs4" style="width: 100%;">
+                                    <option value="0"></option>
+                                    {{#each select2_m_sub_golongan_karyawan}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                </div>
+                              </div>
+
                               <div class="form-row">
                                 <!-- Company -->
                                 <div class="form-group col-md-6">
@@ -820,12 +886,12 @@
                               </div>
 
                               <div class="form-row">
-                                <!-- Jabatan -->
+                                <!-- Divisi -->
                                 <div class="form-group col-md-6">
-                                  <label>Jabatan</label>
-                                  <select name="kd_jabatan" id="m_karyawanKd_jabatan" class="form-control select2bs4" style="width: 100%;" required>
+                                  <label>Divisi</label>
+                                  <select name="kd_divisi" id="m_karyawanKd_divisi" class="form-control select2bs4" style="width: 100%;" required>
                                     <option value="0"></option>
-                                    {{#each select2_m_jabatan}}
+                                    {{#each select2_m_divisi}}
                                       <option value="{{this.id}}">{{this.nama}}</option>
                                     {{/each}}
                                   </select>
@@ -866,31 +932,6 @@
                               </div>
 
                               <div class="form-row">
-                                <!-- Divisi -->
-                                <div class="form-group col-md-6">
-                                  <label>Divisi</label>
-                                  <select name="kd_divisi" id="m_karyawanKd_divisi" class="form-control select2bs4" style="width: 100%;" required>
-                                    <option value="0"></option>
-                                    {{#each select2_m_divisi}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
-                                  </select>
-                                </div>
-
-                                <!-- Level -->
-                                <div class="form-group col-md-6">
-                                  <label>Level</label>
-                                  <select name="kd_level_karyawan" id="m_karyawanKd_level_karyawan" class="form-control select2bs4" style="width: 100%;" required>
-                                    <option value="0"></option>
-                                    {{#each select2_m_level_karyawan}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
-                                  </select>
-                                </div>
-                              </div>
-                              
-                              <div class="form-row">
-
                                 <div class="form-group col-md-6">
                                   <label>Jenis Karyawan</label>
                                   <select name="kd_jenis_karyawan" id="m_karyawanKd_jenis_karyawan" class="form-control select2bs4" style="width: 100%;">
@@ -900,23 +941,11 @@
                                     {{/each}}
                                   </select>
                                 </div>
-                              </div>
-                              
-                              <div class="form-row">
                                 <div class="form-group col-md-6">
-                                  <label>Golongan</label>
-                                  <select name="kd_golongan_karyawan" id="m_karyawanKd_golongan_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                  <label>UNIT YANG DIBAWA</label>
+                                  <select name="kd_unit" id="m_karyawanKd_unit" class="form-control select2bs4" style="width: 100%;">
                                     <option value="0"></option>
-                                    {{#each select2_m_golongan_karyawan}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
-                                  </select>
-                                </div>
-                                <div class="form-group col-md-6">
-                                  <label>Sub Golongan</label>
-                                  <select name="kd_sub_golongan_karyawan" id="m_karyawanKd_sub_golongan_karyawan" class="form-control select2bs4" style="width: 100%;">
-                                    <option value="0"></option>
-                                    {{#each select2_m_sub_golongan_karyawan}}
+                                    {{#each select2_m_unit}}
                                       <option value="{{this.id}}">{{this.nama}}</option>
                                     {{/each}}
                                   </select>
@@ -1005,8 +1034,8 @@
                                 </div>
                                 
                                 <div class="form-group col-md-4">
-                                  <label for="pernikahan">STATUS</label>
-                                  <select name="pernikahan" id="m_karyawanPernikahan" class="form-control" style="width: 100%;" required>
+                                  <label for="status_pendidikan">STATUS</label>
+                                  <select name="status_pendidikan" id="m_karyawanStatus_pendidikan" class="form-control" style="width: 100%;" required>
                                     <option value="LULUS" selected>LULUS</option>
                                     <option value="BELUM LULUS">BELUM LULUS</option>
                                   </select>
@@ -1014,6 +1043,203 @@
 
                               </div>
                             </div>
+
+                            <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
+                              
+                              <div class="row">
+                                <div class="form-group col-md-4">
+                                  <label for="nama_training1">TRAINING (1)</label>
+                                  <input type="text" name="nama_training1" id="m_karyawanNama_training1" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="lembaga_training1">LEMBAGA</label>
+                                  <input type="text" name="lembaga_training1" id="m_karyawanLembaga_training1" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="tgl_training1">TANGGAL TRAINING</label>
+                                  <input type="text" name="tgl_training1" id="m_karyawanTgl_training1" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-4">
+                                  <label for="nama_training2">TRAINING (2)</label>
+                                  <input type="text" name="nama_training2" id="m_karyawanNama_training2" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="lembaga_training2">LEMBAGA</label>
+                                  <input type="text" name="lembaga_training2" id="m_karyawanLembaga_training2" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="tgl_training2">TANGGAL TRAINING</label>
+                                  <input type="text" name="tgl_training2" id="m_karyawanTgl_training2" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-4">
+                                  <label for="nama_training3">TRAINING (3)</label>
+                                  <input type="text" name="nama_training3" id="m_karyawanNama_training3" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="lembaga_training3">LEMBAGA</label>
+                                  <input type="text" name="lembaga_training3" id="m_karyawanLembaga_training3" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="tgl_training3">TANGGAL TRAINING</label>
+                                  <input type="text" name="tgl_training3" id="m_karyawanTgl_training3" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-4">
+                                  <label for="nama_training4">TRAINING (4)</label>
+                                  <input type="text" name="nama_training4" id="m_karyawanNama_training4" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="lembaga_training4">LEMBAGA</label>
+                                  <input type="text" name="lembaga_training4" id="m_karyawanLembaga_training4" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="tgl_training4">TANGGAL TRAINING</label>
+                                  <input type="text" name="tgl_training4" id="m_karyawanTgl_training4" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-4">
+                                  <label for="nama_training5">TRAINING (5)</label>
+                                  <input type="text" name="nama_training5" id="m_karyawanNama_training5" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="lembaga_training5">LEMBAGA</label>
+                                  <input type="text" name="lembaga_training5" id="m_karyawanLembaga_training5" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                  <label for="tgl_training5">TANGGAL TRAINING</label>
+                                  <input type="text" name="tgl_training5" id="m_karyawanTgl_training5" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-3">
+                                  <label for="nama_lisensi1">LISENSI (1)</label>
+                                  <input type="text" name="nama_lisensi1" id="m_karyawanNama_lisensi1" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="lembaga_lisensi1">LEMBAGA</label>
+                                  <input type="text" name="lembaga_lisensi1" id="m_karyawanLembaga_lisensi1" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="tgl_lisensi1">TANGGAL LISENSI</label>
+                                  <input type="text" name="tgl_lisensi1" id="m_karyawanTgl_lisensi1" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                                
+                                <div class="form-group col-md-3">
+                                  <label for="nomor_lisensi1">NOMOR LISENSI</label>
+                                  <input type="text" name="nomor_lisensi1" id="m_karyawanNomor_lisensi1" class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-3">
+                                  <label for="nama_lisensi2">LISENSI (2)</label>
+                                  <input type="text" name="nama_lisensi2" id="m_karyawanNama_lisensi2" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="lembaga_lisensi2">LEMBAGA</label>
+                                  <input type="text" name="lembaga_lisensi2" id="m_karyawanLembaga_lisensi2" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="tgl_lisensi2">TANGGAL LISENSI</label>
+                                  <input type="text" name="tgl_lisensi2" id="m_karyawanTgl_lisensi2" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                                
+                                <div class="form-group col-md-3">
+                                  <label for="nomor_lisensi2">NOMOR LISENSI</label>
+                                  <input type="text" name="nomor_lisensi2" id="m_karyawanNomor_lisensi2" class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-3">
+                                  <label for="nama_lisensi3">LISENSI (3)</label>
+                                  <input type="text" name="nama_lisensi3" id="m_karyawanNama_lisensi3" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="lembaga_lisensi3">LEMBAGA</label>
+                                  <input type="text" name="lembaga_lisensi3" id="m_karyawanLembaga_lisensi3" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="tgl_lisensi3">TANGGAL LISENSI</label>
+                                  <input type="text" name="tgl_lisensi3" id="m_karyawanTgl_lisensi3" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                                
+                                <div class="form-group col-md-3">
+                                  <label for="nomor_lisensi3">NOMOR LISENSI</label>
+                                  <input type="text" name="nomor_lisensi3" id="m_karyawanNomor_lisensi3" class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-3">
+                                  <label for="nama_lisensi4">LISENSI (4)</label>
+                                  <input type="text" name="nama_lisensi4" id="m_karyawanNama_lisensi4" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="lembaga_lisensi4">LEMBAGA</label>
+                                  <input type="text" name="lembaga_lisensi4" id="m_karyawanLembaga_lisensi4" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="tgl_lisensi4">TANGGAL LISENSI</label>
+                                  <input type="text" name="tgl_lisensi4" id="m_karyawanTgl_lisensi4" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                                
+                                <div class="form-group col-md-3">
+                                  <label for="nomor_lisensi4">NOMOR LISENSI</label>
+                                  <input type="text" name="nomor_lisensi4" id="m_karyawanNomor_lisensi4" class="form-control"/>
+                                </div>
+                              </div>
+                              
+                              <div class="row">
+                                <div class="form-group col-md-3">
+                                  <label for="nama_lisensi  ">LISENSI (5)</label>
+                                  <input type="text" name="nama_lisensi5" id="m_karyawanNama_lisensi5" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="lembaga_lisensi5">LEMBAGA</label>
+                                  <input type="text" name="lembaga_lisensi5" id="m_karyawanLembaga_lisensi5" class="form-control"/>
+                                </div>
+
+                                <div class="form-group col-md-3">
+                                  <label for="tgl_lisensi5">TANGGAL LISENSI</label>
+                                  <input type="text" name="tgl_lisensi5" id="m_karyawanTgl_lisensi5" class="form-control datePicker" autocomplete="off" />
+                                </div>
+                                
+                                <div class="form-group col-md-3">
+                                  <label for="nomor_lisensi5">NOMOR LISENSI</label>
+                                  <input type="text" name="nomor_lisensi5" id="m_karyawanNomor_lisensi5" class="form-control"/>
+                                </div>
+                              </div>
 
                             </div>
                         </div>
@@ -1094,7 +1320,7 @@
                             <div class="form-group">
                               <label for="tgl_lahir">Tanggal Lahir</label>
                               <input type="text" name="tgl_lahir" id="m_karyawan_susunan_keluargaTgl_lahir"
-                                class="form-control datePicker" required autocomplete="off" />
+                                class="form-control datePicker" autocomplete="off" />
                             </div>
 
                             <div class="form-group">
@@ -1346,13 +1572,13 @@
                             <div class="form-group">
                               <label for="tgl_mulai">Tanggal Mulai</label>
                               <input type="text" name="tgl_mulai" id="m_karyawan_riwayat_pekerjaanTgl_mulai"
-                                class="form-control datePicker" required autocomplete="off" />
+                                class="form-control datePicker" autocomplete="off" />
                             </div>
 
                             <div class="form-group">
                               <label for="tgl_berakhir">Tanggal Berakhir</label>
                               <input type="text" name="tgl_berakhir" id="m_karyawan_riwayat_pekerjaanTgl_berakhir"
-                                class="form-control datePicker" required autocomplete="off" />
+                                class="form-control datePicker" autocomplete="off" />
                             </div>
 
                             <div class="form-group">
@@ -1412,54 +1638,146 @@
     {
       name: "m_karyawan", //table m_karyawan
       fields: [
-        'nama_karyawan',
         'no_karyawan',
+        'nama_karyawan',
+        'kd_status_karyawan',
+        'tgl_group',
+        'tgl_masuk',
+        'tgl_awal_kontrak',
+        'tgl_akhir_kontrak',
+        'tgl_tetap',
+        'tgl_keluar',
+        'no_kk',
+        'no_ktp',
+        'no_sim',
+        'no_npwp',
+        'no_bpjs',
+        'no_jamsostek',
+        'dapen',
+        'no_rekening_bank',
+        'nama_rekening',
+        'kd_bank_group',
+        'kawin_tidak',
+        'jumlah_anak',
+        'kd_status_pajak',
+        'kd_kota_poh',
+        'kd_kota_poo',
         'tempat_lahir',
         'tgl_lahir',
-        'kd_kota',
-        'alamat',
         'gender',
-        'golongan_darah',
         'kd_agama',
+        'alamat',
+        'alamat_ktp',
+        'telepon',
+        'no_hp1',
+        'email1',
+        'golongan_darah',
         'pernikahan',
-        'pendidikan',
+        'tgl_nikah',
+        'nama_darurat',
+        'hubungan_darurat',
+        'alamat_darurat',
+        'telepon_darurat',
         'no_baju',
         'no_celana',
         'no_sepatu',
-
-        //keluarga
-        'facebook',
-        'instagram',
-        'no_hp1',
-        'no_hp2',
-        'email1',
-        'email2',
-
-        //pribadi
-        'no_kk',
-        'no_ktp',
-        'no_npwp',
-        'alamat_npwp',
-        'no_rekening_bank',
-        'no_jamsostek',
-        'no_sim',
-        'no_passport',
-
-        //organisasi
-        'kd_company',
-        'kd_cabang',
+        'nama_pasangan',
+        'tgl_lahir_pasangan',
+        'keterangan_pasangan',
+        'nama_anak1',
+        'gender_anak1',
+        'tgl_lahir_anak1',
+        'keterangan_anak1',
+        'nama_anak2',
+        'gender_anak2',
+        'tgl_lahir_anak2',
+        'keterangan_anak2',
+        'nama_anak3',
+        'gender_anak3',
+        'tgl_lahir_anak3',
+        'keterangan_anak3',
+        'nama_anak4',
+        'gender_anak4',
+        'tgl_lahir_anak4',
+        'keterangan_anak4',
+        'nama_anak5',
+        'gender_anak5',
+        'tgl_lahir_anak5',
+        'keterangan_anak5',
+        'nama_bapak',
+        'keterangan_bapak',
+        'nama_ibu_kandung',
+        'keterangan_ibu_kandung',
+        'nama_saudara1',
+        'keterangan_saudara1',
+        'nama_saudara2',
+        'keterangan_saudara2',
+        'nama_saudara3',
+        'keterangan_saudara3',
+        'nama_saudara4',
+        'keterangan_saudara4',
+        'nama_saudara5',
+        'keterangan_saudara5',
+        'nama_bapak_mertua',
+        'keterangan_bapak_mertua',
+        'nama_ibu_mertua',
+        'keterangan_ibu_mertua',
         'kd_jabatan',
-        'kd_departement',
-        'kd_divisi',
+        'kd_jabatan_assign',
+        'kd_kategori_jabatan',
         'kd_level_karyawan',
-        'kd_karyawan_atasan_l',
-        'kd_karyawan_atasan_tl',
-        'kd_sub_departement',
-        'kd_section',
-        'kd_status_karyawan',
-        'kd_jenis_karyawan',
         'kd_golongan_karyawan',
         'kd_sub_golongan_karyawan',
+        'kd_company',
+        'kd_cabang',
+        'kd_divisi',
+        'kd_departement',
+        'kd_sub_departement',
+        'kd_section',
+        'kd_jenis_karyawan',
+        'kd_unit',
+        'kd_karyawan_atasan_l',
+        'kd_karyawan_atasan_tl',
+        'pendidikan',
+        'jurusan',
+        'lembaga_pendidikan',
+        'kd_kota_pendidikan',
+        'status_pendidikan',
+        'nama_training1',
+        'lembaga_training1',
+        'tgl_training1',
+        'nama_training2',
+        'lembaga_training2',
+        'tgl_training2',
+        'nama_training3',
+        'lembaga_training3',
+        'tgl_training3',
+        'nama_training4',
+        'lembaga_training4',
+        'tgl_training4',
+        'nama_training5',
+        'lembaga_training5',
+        'tgl_training5',
+        'nama_lisensi1',
+        'lembaga_lisensi1',
+        'tgl_lisensi1',
+        'nomor_lisensi1',
+        'nama_lisensi2',
+        'lembaga_lisensi2',
+        'tgl_lisensi2',
+        'nomor_lisensi2',
+        'nama_lisensi3',
+        'lembaga_lisensi3',
+        'tgl_lisensi3',
+        'nomor_lisensi3',
+        'nama_lisensi4',
+        'lembaga_lisensi4',
+        'tgl_lisensi4',
+        'nomor_lisensi4',
+        'nama_lisensi5',
+        'lembaga_lisensi5',
+        'tgl_lisensi5',
+        'nomor_lisensi5',
       ], 
       addUrl: "/m_karyawan_1",
       nonaktifUrlPrefix: "/m_karyawan_1/nonaktif/",
@@ -1587,6 +1905,32 @@
   $(function () {
     headerDetailExpand(configs)
     
+    // Saat modal terbuka
+    $('#m_karyawanModal').on('shown.bs.modal', function () {
+
+        // Listener ketika kd_jabatan berubah
+        $('#m_karyawanKd_jabatan').on('change', async function () {
+
+            let kd_jabatan = $(this).val();   // ambil value jabatan
+
+            if (!kd_jabatan) return;
+
+            // Panggil autofill
+            await autofillField('m_jabatan', kd_jabatan, 'kd_kategori_jabatan');
+
+            // Ambil hasil autofill
+            let kd_kategori_jabatan = autofillData.kd_kategori_jabatan;
+            console.log('kd_kategori_jabatan: '+kd_kategori_jabatan);
+            if (kd_kategori_jabatan) {
+                // Set value ke select
+                $('#m_karyawanKd_kategori_jabatan')
+                    .val(kd_kategori_jabatan)
+                    .trigger('change.select2');   // refresh select2
+            }
+        });
+
+    });
+
   });
 </script>
 

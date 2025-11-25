@@ -1684,7 +1684,7 @@ function autofillField(tbl_name, id_transaksi, fields_name){
         }),
         success: function(res) {
             if(res.data.status_code == 200){
-                autofillData = res.data.rs_autofill;
+                autofillData = res.data.autofillData;
             } else {
                 autofillData = {};
             }

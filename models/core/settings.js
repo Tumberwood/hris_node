@@ -209,44 +209,85 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
 };
 
 exports.autoFillData = async ({ tbl_name, id_transaksi, fields_name }) => {
-    try {
-        // Pastikan fields_name valid, bisa berupa string "col1, col2"
-        // Dan tbl_name juga harus aman (hindari SQL injection)
-        const sql = `
-            SELECT ${fields_name}
-            FROM ${tbl_name}
-            WHERE id = ?
-        `;
+  if (!tbl_name) {
+    return {
+      status_code: 500,
+      message: '⚠️ Nama table tidak boleh kosong',
+      type_message: 'error',
+      autofillData: null
+    };
+  }
 
-        const rows = await queryAsync(sql, [id_transaksi]);
+  // Pastikan field_name valid
+  if (!fields_name || fields_name.trim() === '') {
+    return {
+      status_code: 500,
+      message: '⚠️ fields_name tidak boleh kosong',
+      type_message: 'error',
+      autofillData: null
+    };
+  }
 
-        let status_code, message, type_message, rs_autofill;
+  let primaryKey = 'id';
 
-        if (rows.length > 0) {
-            rs_autofill = rows[0]; // Ambil row pertama
-            status_code  = 200;
-            message      = 'Autofill Data Berhasil';
-            type_message = 'success';
-        } else {
-            rs_autofill = null;
-            status_code  = 500;
-            message      = 'Autofill Data Gagal 1';
-            type_message = 'error';
-        }
+  try {
+    // Cek apakah tabel punya kolom 'id'
+    const checkColumn = await queryAsync(
+      `
+        SELECT COLUMN_NAME 
+        FROM INFORMATION_SCHEMA.COLUMNS 
+        WHERE TABLE_NAME = ? AND COLUMN_NAME = 'id'
+      `,
+      [tbl_name]
+    );
 
-        return {
-            status_code,
-            message,
-            type_message,
-            rs_autofill
-        };
-
-    } catch (error) {
-        return {
-            status_code: 500,
-            message: 'Autofill Data Gagal! ' + error.message,
-            type_message: 'error',
-            rs_autofill: null
-        };
+    if (checkColumn.length === 0) {
+      // Tidak ada ID → pakai kd_{table}
+      primaryKey = `kd_${tbl_name.replace(/^m_/, '')}`;
     }
+  } catch (err) {
+    console.warn('⚠️ Gagal cek kolom primary key, fallback:', err.message);
+    primaryKey = `kd_${tbl_name.replace(/^m_/, '')}`;
+  }
+
+  // Buat SQL
+  const sql = `
+      SELECT ${fields_name}
+      FROM ${tbl_name}
+      WHERE ${primaryKey} = ?
+  `;
+
+  try {
+    const rows = await queryAsync(sql, [id_transaksi]);
+
+    if (rows.length > 0) {
+      return {
+        status_code: 200,
+        message: "Autofill berhasil",
+        type_message: "success",
+        autofillData: rows[0],
+        primaryKey,
+        sql
+      };
+    } else {
+      return {
+        status_code: 404,
+        message: "Data tidak ditemukan",
+        type_message: "warning",
+        autofillData: null,
+        primaryKey,
+        sql
+      };
+    }
+
+  } catch (error) {
+    return {
+      status_code: 500,
+      message: "Autofill gagal: " + error.message,
+      type_message: "error",
+      autofillData: null,
+      primaryKey,
+      sql
+    };
+  }
 };
