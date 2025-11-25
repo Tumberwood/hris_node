@@ -43,20 +43,27 @@ async function queryAsync(sql, params = []) {
 }
 
 exports.getData = async ({ id_header, is_active }) => {
-  if (is_active) {
-    where = `WHERE a.is_active IN (${is_active})`;
-  }
-  const sql = `
-    SELECT 
-      a.*,
-      kd_karyawan_susunan_keluarga as id,
-      FORMAT(tgl_lahir, 'dd MMM yyyy') AS tanggal_lahir
-    FROM m_karyawan_susunan_keluarga as a
-    ${where} AND kd_karyawan = ? 
-    ORDER BY a.kd_karyawan_susunan_keluarga ASC
-  `;
+  let rows = [];
 
-  const rows = await queryAsync(sql, [id_header]);
+  if (id_header > 0) {
+    // Bangun kondisi WHERE
+    let where = '';
+    if (is_active) {
+      where = `WHERE a.is_active IN (${is_active})`;
+    }
+
+    const sql = `
+      SELECT 
+        a.*,
+        kd_karyawan_susunan_keluarga as id,
+        FORMAT(tgl_lahir, 'dd MMM yyyy') AS tanggal_lahir
+      FROM m_karyawan_susunan_keluarga as a
+      ${where} ${where ? 'AND' : 'WHERE'} kd_karyawan = ? 
+      ORDER BY a.kd_karyawan_susunan_keluarga ASC
+    `;
+
+    rows = await queryAsync(sql, [id_header]);
+  }
 
   return { m_karyawan_susunan_keluarga: rows };
 };
