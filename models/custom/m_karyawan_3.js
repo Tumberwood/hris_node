@@ -204,6 +204,8 @@ exports.insertData = async (data, userId) => {
   `;
 
   await queryAsync(update_susunan_keluarga, [id_increment, data.userId]);
+  console.log('update_susunan_keluarga: '+update_susunan_keluarga);
+  
 
   return { id: result.insertId, table: 'm_karyawan' };
 };
