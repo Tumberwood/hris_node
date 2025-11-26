@@ -205,7 +205,30 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_susunan_keluarga, [id_increment, data.userId]);
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
+
+  //UPDATE DETAIL INLINE training
+  const update_training = `
+    UPDATE m_karyawan_training
+    SET kd_karyawan = ?
+    WHERE created_by = ?
+    AND is_active = 1
+    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+  `;
+
+  await queryAsync(update_training, [id_increment, data.userId]);
+  console.log('update_training: '+update_training);
   
+  //UPDATE DETAIL INLINE lisensi
+  const update_lisensi = `
+    UPDATE m_karyawan_lisensi
+    SET kd_karyawan = ?
+    WHERE created_by = ?
+    AND is_active = 1
+    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+  `;
+
+  await queryAsync(update_lisensi, [id_increment, data.userId]);
+  console.log('update_lisensi: '+update_lisensi);
 
   return { id: result.insertId, table: 'm_karyawan' };
 };

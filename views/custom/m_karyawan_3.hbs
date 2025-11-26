@@ -809,6 +809,8 @@
 
                             <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
                               <h5>TRAINING</h5>
+                              <button id="btnAddTraining" class="btn btn-sm btn-primary mb-2">Add Training</button>
+                              
                               <table id="table-m_karyawan_training" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
@@ -816,6 +818,8 @@
                               <br>
 
                               <h5>LISENSI</h5>
+                              <button id="btnAddLisensi" class="btn btn-sm btn-primary mb-2">Add Lisensi</button>
+                              
                               <table id="table-m_karyawan_lisensi" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
@@ -1357,6 +1361,17 @@ function inline_susunan_keluarga(id_m_karyawan) {
     // ======================================
     $('#btnAddRow').off().on('click', function () {
 
+        // 🔥 Show loading Swal
+        Swal.fire({
+            title: 'Processing...',
+            text: 'Sedang menambahkan data Keluarga, harap tunggu.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
         const timestamp = moment().format('YYYY-MM-DD HH:mm:ss');
 
         $.ajax({
@@ -1371,7 +1386,17 @@ function inline_susunan_keluarga(id_m_karyawan) {
                 id_header: id_m_karyawan
             }),
             success: function () {
+                // 🔥 Change Swal from loading → success
+                // Swal.fire({
+                //     icon: 'success',
+                //     title: 'Berhasil',
+                //     text: 'Data berhasil ditambahkan.',
+                //     timer: 1200,
+                //     showConfirmButton: false
+                // });
+
                 table.ajax.reload(null, false);
+                Swal.close(); 
             }
         });
     });
@@ -1386,6 +1411,425 @@ function inline_susunan_keluarga(id_m_karyawan) {
 
         $.ajax({
             url: '/api/data/m_karyawan_susunan_keluarga_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'nonaktifData',
+                id: rowData.id
+            }),
+            success: () => table.ajax.reload(null, false)
+        });
+    });
+
+    // Auto close select2 ketika user klik di luar
+    $(document).on('click', function (e) {
+        const openedSelect = $('.select2-container--open');
+
+        if (openedSelect.length && !$(e.target).closest('.select2-container, .editor').length) {
+            $('.editor').select2('close');
+        }
+    });
+}
+
+function inline_training(id_m_karyawan) {
+
+    if ($.fn.DataTable.isDataTable('#table-m_karyawan_training')) {
+        $('#table-m_karyawan_training').DataTable().clear().destroy();
+    }
+
+    // Mapping field DB ke kolom table
+    const fieldMap = {
+        0: "lembaga",
+        1: "nama_training",
+        2: "tgl_training",
+    };
+
+    // Konfigurasi tipe editor per kolom
+    const fieldConfig = {
+        lembaga: { type: "text" },
+        nama_training: { type: "text" },
+        tgl_training: { type: "date" },
+    };
+
+    let table = $('#table-m_karyawan_training').DataTable({
+        ajax: {
+            url: `/api/data/m_karyawan_training_header`,
+            type: 'POST',
+            contentType: 'application/json',
+            data: () => JSON.stringify({
+                method: 'getData',
+                is_active: 1,
+                id_header: id_m_karyawan,
+                userId: {{userId}}
+            }),
+            dataSrc: `data.m_karyawan_training`
+        },
+        columns: [
+            { title: 'Training', data: 'nama_training' },
+            { title: 'Lembaga', data: 'lembaga' },
+            { title: 'Tanggal Training', data: 'tanggal_training' },
+            { title: 'Action', data: null, render: () => `<button class="btn text-danger btn-sm btnDelete"><i class="fas fa-ban"></i> Nonaktif</button>` }
+        ],
+        responsive: true
+    });
+
+    // ======================================
+    // INLINE EDIT (Select2, Datepicker, Input)
+    // ======================================
+    $('#table-m_karyawan_training tbody').on('dblclick', 'td:not(:last-child)', function () {
+
+        const cell = table.cell(this);
+
+    // Prevent error if clicked responsive child row or undefined cell
+    if (!cell || !cell.index()) return;
+
+        const colIndex = cell.index().column;
+        const rowData = table.row(this.closest("tr")).data();
+        const fieldName = fieldMap[colIndex];
+        const config = fieldConfig[fieldName];
+        const oldValue = cell.data();
+
+        let inputHtml = "";
+
+        if (config.type === "text") {
+            inputHtml = `<input class="editor form-control" value="${oldValue}">`;
+        }
+
+        if (config.type === "textarea") {
+            inputHtml = `<textarea class="editor form-control" rows="2">${oldValue}</textarea>`;
+        }
+
+        if (config.type === "select") {
+            inputHtml = `<select class="editor form-control" style="width:100%">`;
+            config.options.forEach(o => inputHtml += `<option ${o === oldValue ? 'selected' : ''}>${o}</option>`);
+            inputHtml += `</select>`;
+        }
+
+        if (config.type === "date") {
+            inputHtml = `<input class="editor form-control flatpickrDate" value="${oldValue || ''}" autocomplete="off">`;
+        }
+
+        $(cell.node()).html(inputHtml);
+
+        const editor = $(".editor");
+        let alreadySaved = false;
+
+        // Activate Select2
+        if (config.type === "select") {
+            editor.select2({ width: "100%", dropdownAutoWidth: true }).select2("open");
+        }
+
+        // Activate datepicker
+
+        if (config.type === "date") {
+            if (editor[0]._flatpickr) editor[0]._flatpickr.destroy();
+
+            editor.flatpickr({
+                dateFormat: "d M Y",
+                allowInput: true,
+                disableMobile: true,
+                onReady: function(_, __, inst) {
+                    inst.open();
+                }
+            });
+        }
+
+        // SAVE LOGIC
+        editor.on("blur change keydown select2:close", function (e) {
+
+          // Prevent multiple triggers
+          if (alreadySaved) return;
+          if (e.key && e.key !== "Enter") return;
+
+          alreadySaved = true;
+
+          const newValue = editor.val();
+          cell.data(newValue).draw();
+
+          // Destroy Select2 safely only if active
+          if (config.type === "select" && editor.data('select2')) {
+              editor.select2("destroy");
+          }
+
+          // Destroy flatpickr safely
+          if (config.type === "date" && editor[0]._flatpickr) {
+              editor[0]._flatpickr.destroy();
+          }
+
+          $.ajax({
+              url: '/api/data/m_karyawan_training_header',
+              type: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({
+                  method: 'updateData',
+                  id: rowData.id,
+                  field: fieldName,
+                  value: newValue
+              }),
+              success: res => console.log("Saved:", res),
+              error: err => console.error(err)
+          });
+      });
+
+    });
+
+    // ======================================
+    // ADD ROW
+    // ======================================
+    $('#btnAddTraining').off().on('click', function () {
+
+        // 🔥 Show loading Swal
+        Swal.fire({
+            title: 'Processing...',
+            text: 'Sedang menambahkan data Training, harap tunggu.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const timestamp = moment().format('YYYY-MM-DD HH:mm:ss');
+
+        $.ajax({
+            url: '/api/data/m_karyawan_training_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'insertData',
+                userId: {{userId}},
+                start_at: timestamp,
+                keterangan: `Created at ${timestamp} by {{userId}}`,
+                id_header: id_m_karyawan
+            }),
+            success: function () {
+                table.ajax.reload(null, false);
+                Swal.close(); 
+            }
+        });
+    });
+
+    // ======================================
+    // DELETE ROW
+    // ======================================
+    $('#table-m_karyawan_training tbody').on('click', '.btnDelete', function () {
+
+        const rowData = table.row($(this).closest('tr')).data();
+        if (!confirm(`Hapus baris ini? ${rowData.id}`)) return;
+
+        $.ajax({
+            url: '/api/data/m_karyawan_training_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'nonaktifData',
+                id: rowData.id
+            }),
+            success: () => table.ajax.reload(null, false)
+        });
+    });
+
+    // Auto close select2 ketika user klik di luar
+    $(document).on('click', function (e) {
+        const openedSelect = $('.select2-container--open');
+
+        if (openedSelect.length && !$(e.target).closest('.select2-container, .editor').length) {
+            $('.editor').select2('close');
+        }
+    });
+}
+
+function inline_lisensi(id_m_karyawan) {
+
+    if ($.fn.DataTable.isDataTable('#table-m_karyawan_lisensi')) {
+        $('#table-m_karyawan_lisensi').DataTable().clear().destroy();
+    }
+
+    // Mapping field DB ke kolom table
+    const fieldMap = {
+        0: "lembaga",
+        1: "nama_lisensi",
+        2: "kode_lisensi",
+        3: "tgl_lisensi",
+    };
+
+    // Konfigurasi tipe editor per kolom
+    const fieldConfig = {
+        lembaga: { type: "text" },
+        nama_lisensi: { type: "text" },
+        kode_lisensi: { type: "text" },
+        tgl_lisensi: { type: "date" },
+    };
+
+    let table = $('#table-m_karyawan_lisensi').DataTable({
+        ajax: {
+            url: `/api/data/m_karyawan_lisensi_header`,
+            type: 'POST',
+            contentType: 'application/json',
+            data: () => JSON.stringify({
+                method: 'getData',
+                is_active: 1,
+                id_header: id_m_karyawan,
+                userId: {{userId}}
+            }),
+            dataSrc: `data.m_karyawan_lisensi`
+        },
+        columns: [
+            { title: 'Lisensi', data: 'nama_lisensi' },
+            { title: 'Nomor Lisensi', data: 'kode_lisensi' },
+            { title: 'Lembaga', data: 'lembaga' },
+            { title: 'Tanggal Lisensi', data: 'tanggal_lisensi' },
+            { title: 'Action', data: null, render: () => `<button class="btn text-danger btn-sm btnDelete"><i class="fas fa-ban"></i> Nonaktif</button>` }
+        ],
+        responsive: true
+    });
+
+    // ======================================
+    // INLINE EDIT (Select2, Datepicker, Input)
+    // ======================================
+    $('#table-m_karyawan_lisensi tbody').on('dblclick', 'td:not(:last-child)', function () {
+
+        const cell = table.cell(this);
+
+    // Prevent error if clicked responsive child row or undefined cell
+    if (!cell || !cell.index()) return;
+
+        const colIndex = cell.index().column;
+        const rowData = table.row(this.closest("tr")).data();
+        const fieldName = fieldMap[colIndex];
+        const config = fieldConfig[fieldName];
+        const oldValue = cell.data();
+
+        let inputHtml = "";
+
+        if (config.type === "text") {
+            inputHtml = `<input class="editor form-control" value="${oldValue}">`;
+        }
+
+        if (config.type === "textarea") {
+            inputHtml = `<textarea class="editor form-control" rows="2">${oldValue}</textarea>`;
+        }
+
+        if (config.type === "select") {
+            inputHtml = `<select class="editor form-control" style="width:100%">`;
+            config.options.forEach(o => inputHtml += `<option ${o === oldValue ? 'selected' : ''}>${o}</option>`);
+            inputHtml += `</select>`;
+        }
+
+        if (config.type === "date") {
+            inputHtml = `<input class="editor form-control flatpickrDate" value="${oldValue || ''}" autocomplete="off">`;
+        }
+
+        $(cell.node()).html(inputHtml);
+
+        const editor = $(".editor");
+        let alreadySaved = false;
+
+        // Activate Select2
+        if (config.type === "select") {
+            editor.select2({ width: "100%", dropdownAutoWidth: true }).select2("open");
+        }
+
+        // Activate datepicker
+
+        if (config.type === "date") {
+            if (editor[0]._flatpickr) editor[0]._flatpickr.destroy();
+
+            editor.flatpickr({
+                dateFormat: "d M Y",
+                allowInput: true,
+                disableMobile: true,
+                onReady: function(_, __, inst) {
+                    inst.open();
+                }
+            });
+        }
+
+        // SAVE LOGIC
+        editor.on("blur change keydown select2:close", function (e) {
+
+          // Prevent multiple triggers
+          if (alreadySaved) return;
+          if (e.key && e.key !== "Enter") return;
+
+          alreadySaved = true;
+
+          const newValue = editor.val();
+          cell.data(newValue).draw();
+
+          // Destroy Select2 safely only if active
+          if (config.type === "select" && editor.data('select2')) {
+              editor.select2("destroy");
+          }
+
+          // Destroy flatpickr safely
+          if (config.type === "date" && editor[0]._flatpickr) {
+              editor[0]._flatpickr.destroy();
+          }
+
+          $.ajax({
+              url: '/api/data/m_karyawan_lisensi_header',
+              type: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({
+                  method: 'updateData',
+                  id: rowData.id,
+                  field: fieldName,
+                  value: newValue
+              }),
+              success: res => console.log("Saved:", res),
+              error: err => console.error(err)
+          });
+      });
+
+    });
+
+    // ======================================
+    // ADD ROW
+    // ======================================
+    $('#btnAddLisensi').off().on('click', function () {
+
+        // 🔥 Show loading Swal
+        Swal.fire({
+            title: 'Processing...',
+            text: 'Sedang menambahkan data Lisensi, harap tunggu.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const timestamp = moment().format('YYYY-MM-DD HH:mm:ss');
+
+        $.ajax({
+            url: '/api/data/m_karyawan_lisensi_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'insertData',
+                userId: {{userId}},
+                start_at: timestamp,
+                keterangan: `Created at ${timestamp} by {{userId}}`,
+                id_header: id_m_karyawan
+            }),
+            success: function () {
+                table.ajax.reload(null, false);
+                Swal.close(); 
+            }
+        });
+    });
+
+    // ======================================
+    // DELETE ROW
+    // ======================================
+    $('#table-m_karyawan_lisensi tbody').on('click', '.btnDelete', function () {
+
+        const rowData = table.row($(this).closest('tr')).data();
+        if (!confirm(`Hapus baris ini? ${rowData.id}`)) return;
+
+        $.ajax({
+            url: '/api/data/m_karyawan_lisensi_header',
             type: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({
@@ -1437,78 +1881,57 @@ function inline_susunan_keluarga(id_m_karyawan) {
         console.log('id_m_karyawan: '+id_m_karyawan);
 
         inline_susunan_keluarga(id_m_karyawan);
-
-      //TABLE traning
-      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_training') ) {
-          $('#table-m_karyawan_training').DataTable().clear().destroy();
-      }
-
-      $('#table-m_karyawan_training').DataTable({
-          ajax: {
-              url: `/api/data/m_karyawan_training`,
-              type: 'POST',
-              contentType: 'application/json',
-              data: function () {
-                  return JSON.stringify({
-                      method: 'getData',
-                      is_active: 1,
-                      id_header: id_m_karyawan
-                  });
-              },
-              dataSrc: `data.m_karyawan_training` // sesuai dengan struktur response JSON
-          },
-          columns: [
-              { title: 'Hubungan', data: 'hubungan' },
-              { title: 'Nama', data: 'nama' },
-              { title: 'Tanggal Lahir', data: 'tanggal_lahir' },
-              { title: 'Jenis Kelamin', data: 'gender' },
-              { title: 'Pendidikan', data: 'pendidikan' },
-              { title: 'Pekerjaan', data: 'pekerjaan' },
-          ],
-          responsive: true,
-          processing: true,
-          serverSide: false
-      });
-
-      //TABLE traning
-      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_lisensi') ) {
-          $('#table-m_karyawan_lisensi').DataTable().clear().destroy();
-      }
-
-      $('#table-m_karyawan_lisensi').DataTable({
-          ajax: {
-              url: `/api/data/m_karyawan_lisensi`,
-              type: 'POST',
-              contentType: 'application/json',
-              data: function () {
-                  return JSON.stringify({
-                      method: 'getData',
-                      is_active: 1,
-                      id_header: id_m_karyawan
-                  });
-              },
-              dataSrc: `data.m_karyawan_lisensi` // sesuai dengan struktur response JSON
-          },
-          columns: [
-              { title: 'Hubungan', data: 'hubungan' },
-              { title: 'Nama', data: 'nama' },
-              { title: 'Tanggal Lahir', data: 'tanggal_lahir' },
-              { title: 'Jenis Kelamin', data: 'gender' },
-              { title: 'Pendidikan', data: 'pendidikan' },
-              { title: 'Pekerjaan', data: 'pekerjaan' },
-          ],
-          responsive: true,
-          processing: true,
-          serverSide: false
-      });
+        inline_training(id_m_karyawan);
+        inline_lisensi(id_m_karyawan);
 
     });
 
 $('#m_karyawanModal').on('hidden.bs.modal', function () {
     console.log("Modal closed → clean draft...");
 
+    //susunan_keluarga
     $.ajax({
         url: '/api/data/m_karyawan_susunan_keluarga_header',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            method: 'hapusDraft',
+            userId: "{{userId}}"
+        }),
+        success: res => {
+            console.log("Draft cleaned:", res);
+            
+            // Reload table jika ada tabel keluarga
+            if (typeof table !== 'undefined') {
+                table.ajax.reload(null, false);
+            }
+        },
+        error: err => console.error("Cleanup error:", err)
+    });
+
+    //training
+    $.ajax({
+        url: '/api/data/m_karyawan_training_header',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            method: 'hapusDraft',
+            userId: "{{userId}}"
+        }),
+        success: res => {
+            console.log("Draft cleaned:", res);
+            
+            // Reload table jika ada tabel keluarga
+            if (typeof table !== 'undefined') {
+                table.ajax.reload(null, false);
+            }
+        },
+        error: err => console.error("Cleanup error:", err)
+    });
+
+    //lisensi
+    $.ajax({
+        url: '/api/data/m_karyawan_lisensi_header',
         type: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({
