@@ -1,5 +1,62 @@
 <script> 
-    
+    function initFlatpickr($form) {
+        $form.find('.datePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                dateFormat: "d M Y",
+                //locale: "id",
+                defaultDate: new Date(),
+                allowInput: true,
+                disableMobile: true 
+            });
+        });
+
+        $form.find('.dateTimePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                enableTime: true,
+                dateFormat: "d M Y H:i",
+                time_24hr: true,
+                //locale: "id",
+                defaultDate: new Date(),
+                allowInput: true,
+                disableMobile: true 
+            });
+        });
+
+        $form.find('.timePicker').each(function() {
+            if (this._flatpickr) {
+                this._flatpickr.destroy();
+            }
+            $(this).flatpickr({
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+                defaultDate: new Date(),
+                allowInput: true,
+                disableMobile: true 
+            });
+        });
+    }
+    function formatNumber(digit = 2) {
+        return function (value) {
+            let num = parseFloat(value);
+            if (isNaN(num)) return (0).toLocaleString('id-ID', {
+            minimumFractionDigits: digit,
+            maximumFractionDigits: digit
+            });
+            return num.toLocaleString('id-ID', {
+            minimumFractionDigits: digit,
+            maximumFractionDigits: digit
+            });
+        }
+    }
+
     function getCRUD(userId, id_hris_menus_pages) {
         $.ajax({
             url: '/api/data/hris_menus_permissions',
@@ -7,14 +64,16 @@
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_hris_menus_pages: id_hris_menus_pages }),
             success: function(res) {
-                //console.log(res.data.getCRUD);
-                var hak_create = res.data.getCRUD.hak_create
-                var hak_update = res.data.getCRUD.hak_update
-                var hak_delete = res.data.getCRUD.hak_delete
-                var hak_print = res.data.getCRUD.hak_print
-                var hak_approve = res.data.getCRUD.hak_approve
-                var hak_disapprove = res.data.getCRUD.hak_disapprove
-                var hak_reject = res.data.getCRUD.hak_reject
+                //console.log(res);
+                //console.log(hakakses_user);
+                var hakakses_user = res.data.getCRUD.recordset[0];
+                var hak_create = hakakses_user.hak_create
+                var hak_update = hakakses_user.hak_update
+                var hak_delete = hakakses_user.hak_delete
+                var hak_print = hakakses_user.hak_print
+                var hak_approve = hakakses_user.hak_approve
+                var hak_disapprove = hakakses_user.hak_disapprove
+                var hak_reject = hakakses_user.hak_reject
 
                 // Hide tombol Create jika hak_create = 0, show jika >0
                 $('.btnCreate').toggle(hak_create != 0);
@@ -81,9 +140,15 @@
 
     // Fungsi init DataTable sesuai filter
     function initDataTable(config) {
-        const nama_table = config.name;
+        var nama_table = config.addUrl || '';          // misal "/users_solusi"
+        if (nama_table.startsWith('/')) {
+            nama_table = nama_table.slice(1);                  // hapus karakter pertama "/"
+        }
+
+        // const nama_table = config.name; 
         const filter = config.filter || [];
         const custom_button_top = config.custom_button_top || [];
+        let filter_is_active = '1';
 
         // Generate modals dulu
         generateSearchModals(nama_table, filter);
@@ -95,12 +160,71 @@
                 text: '<i class="fas fa-bars"></i>',
                 className: 'btn btn-secondary btn-sm',
                 buttons: [
-                    { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                    { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                    { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                    { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                    {
+                        extend: 'copy',
+                        className: 'btn btn-outline-primary btn-sm',
+                        exportOptions: {
+                            columns: function(idx, data, node) {
+                            return idx >= 2; // hanya kolom index 2 ke atas
+                            },
+                            orthogonal: 'export' // ⬅️ penting biar pakai data mentah
+                        }
+                    },
+                    { 
+                        extend: 'csv',
+                        className: 'btn btn-outline-success btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; },
+                            orthogonal: 'export'
+                        }
+                    },
+                    { 
+                        extend: 'excel',
+                        className: 'btn btn-outline-success btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; },
+                            orthogonal: 'export'
+                        }
+                    },
+                    { 
+                        extend: 'pdf',
+                        className: 'btn btn-outline-danger btn-sm',
+                        exportOptions: {
+                            columns: function(idx) { return idx >= 2; }
+                        }
+                    },
+                    { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
+                    {
+                        extend: 'collection',
+                        text: 'Column Visibility Show Data',
+                        className: 'btn btn-outline-dark btn-sm',
+                        buttons: [
+                            {
+                                text: 'Show All',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '0,1';
+                                    dt.ajax.reload();
+                                }
+                            },
+                            {
+                                text: 'Show Active',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '1';
+                                    dt.ajax.reload();
+                                }
+                            },
+                            {
+                                text: 'Show Nonaktif',
+                                className: 'dropdown-item',
+                                action: function (e, dt, node, configBtn) {
+                                    filter_is_active = '0';
+                                    dt.ajax.reload();
+                                }
+                            }
+                        ]
+                    }
                 ]
             },
         ];
@@ -143,7 +267,7 @@
         if (filter.includes('SP')) {
             buttons.push({
                 extend: 'searchPanes',
-                className: 'btn btn-warning btn-sm',
+                className: 'btn btn-warning btn-sm text-white',
                 text: `<i class="fas fa-filter"></i>`,
                 action: function (e, dt, node, configBtn) {
                     $(`#SPModal${nama_table}`).modal('show');
@@ -175,6 +299,7 @@
             }
             : false;
 
+        var param_data = config.param_data || {};
         // Init DataTable
         const table = $(config.tableSelector).DataTable({
             ajax: {
@@ -187,8 +312,11 @@
 
                     return JSON.stringify({
                         method: 'getData',
+                        userId: {{userId}},
+                        is_active: filter_is_active,
                         start_date: start_date,
-                        end_date: end_date
+                        end_date: end_date,
+                        ...param_data
                     });
                 },
                 dataSrc: `data.${nama_table}_table`
@@ -232,6 +360,10 @@
 					$('td', row).addClass('text-danger');
 				}
 			}
+        });
+
+        $(config.tableSelector).on('draw.dt', function() {
+            $('[data-toggle="tooltip"]').tooltip();
         });
 
         return table;
@@ -287,8 +419,17 @@
         );
 
         config.fields.forEach(field => {
-            let value = data[field] != null ? data[field].toString() : '';
+            // let value = data[field] != null ? data[field].toString() : '';
+            // const $input = $form.find(`[name="${field}"]`);
             const $input = $form.find(`[name="${field}"]`);
+            let value;
+
+            if ($input.attr('type') == 'number') {
+                // kalau input number dan data[field] kosong/null → set 0
+                value = data[field] != null ? data[field] : 0;
+            } else {
+                value = data[field] != null ? data[field].toString() : '';
+            }
 
             //Required auto dikasih bintang
             $form.find(":input").each(function() {
@@ -378,9 +519,50 @@
                         }
                     });
                 } else {
-                    //INPUT BIASA
-                    $input.val(value);
-                    $input.prop('readonly', mode === 'view');
+                    //INPUT & Datepicker
+                   $input.prop('readonly', mode === 'view');
+
+                    if ($input.hasClass('datePicker') || $input.hasClass('dateTimePicker') || $input.hasClass('timePicker')) {
+                        // Kalau flatpickr aktif, set via API biar tampilan ikut berubah
+                        if ($input.hasClass('timePicker')) {
+                            console.log("🎯 RAW time value dari DB:", value);
+
+                            if (value) {
+                                // Extract jam-menit tanpa timezone
+                                const match = value.match(/T(\d{2}):(\d{2})/);
+                                if (match) {
+                                    value = `${match[1]}:${match[2]}`;
+                                }
+
+                                console.log("⏱️ Final clean time:", value);
+                            }
+                        }
+
+                        if ($input[0]._flatpickr) {
+                            if (value) {
+                                $input[0]._flatpickr.setDate(value, true);
+                            } else {
+                                $input[0]._flatpickr.clear();
+                            }
+                        } else {
+                            // fallback kalau belum ada flatpickr instance
+                            $input.val(value);
+                        }
+
+                        if (mode === 'view') {
+                            // Disable flatpickr
+                            if ($input[0]._flatpickr) {
+                                $input[0]._flatpickr.destroy(); // matikan instance biar gak bisa dipencet
+                            }
+                            $input.addClass('disabled').prop('disabled', true);
+                        } else {
+                            $input.removeClass('disabled').prop('disabled', false);
+                        }
+                    } 
+                    else {
+                        // input biasa
+                        $input.val(value);
+                    }
                 }
 
             }
@@ -403,6 +585,8 @@
             $btnClose.hide();
         }
 
+        $modal.data('dataAll', data);
+        $modal.data('mode', mode);
         $modal.modal('show');
     }
     
@@ -440,7 +624,7 @@
                     if(buttons.includes('edit')) {
                         html += `
                             <button class="dropdown-item btnEdit btnEdit${capitalize(config.name)}" 
-                                data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                                data-id="${data.id}" data-all='${JSON.stringify(data).replace(/'/g, "&#39;")}'>
                                 <i class="fas fa-edit"></i> Edit
                             </button>
                         `;
@@ -450,7 +634,7 @@
                     if(buttons.includes('view')) {
                         html += `
                             <button class="dropdown-item btnView${capitalize(config.name)}" 
-                                data-id="${data.id}" data-all='${JSON.stringify(data)}'>
+                                data-id="${data.id}" data-all='${JSON.stringify(data).replace(/'/g, "&#39;")}'>
                                 <i class="fas fa-eye"></i> View
                             </button>
                         `;
@@ -490,6 +674,10 @@
         $(document).on('submit', 'form[action*="/nonaktif/"]', function (e) {
             e.preventDefault();
             const form = this;
+            
+            // cari table terkait
+            var tableId = $(form).closest('table').attr('id');
+            
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to deactivate this data?",
@@ -508,7 +696,7 @@
                             Swal.fire('Success!', 'Data has been deactivated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            $(`#${tableId}`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
@@ -525,6 +713,10 @@
         $(document).on('submit', 'form[action*="/aktifkan/"]', function (e) {
             e.preventDefault();
             const form = this;
+            
+            // cari table terkait
+            var tableId = $(form).closest('table').attr('id');
+
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You want to activate this data?",
@@ -543,7 +735,7 @@
                             Swal.fire('Success!', 'Data has been activated.', 'success');
                             // Reload datatable (ubah selector sesuai kebutuhan)
                             // Contoh: reload semua tables atau spesifik
-                            $(`#${config.name}Table`).DataTable().ajax.reload(null, false);
+                            $(`#${tableId}`).DataTable().ajax.reload(null, false);
                             reloadFooterMarquee();
                             reloadMenuGrid();
                         },
@@ -583,7 +775,8 @@
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -593,7 +786,8 @@
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -607,7 +801,7 @@
                 // Set start_at ke tanggal sekarang
                 const $startAt = $form.find('input[name="start_at"]');
                 if ($startAt.length && !$startAt.val()) { // kalau belum ada value
-                    start_at = moment().format('YYYY-MM-DD HH:mm:ss'); 
+                    start_at = moment().utcOffset(7).format('YYYY-MM-DD HH:mm:ss'); 
                     $startAt.val(start_at);
                 }
 
@@ -633,12 +827,21 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
+
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -686,7 +889,7 @@
             searchable: false,
             render: function(data, type, row) {
                 let html = `<div class="dropdown">
-                                <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
+                                <button class="btn btn-warning btn-sm text-white dropdown-toggle" type="button"
                                     id="dropdownMenuButton-${row.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="fas fa-bars"></i>
                                 </button>
@@ -694,10 +897,10 @@
 
                 if (row.is_active == 1) {
                     html += `
-                        <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                        <button class="dropdown-item btnEdit btnEdit${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row).replace(/'/g, "&#39;")}'>
                             <i class="fas fa-edit"></i> Edit
                         </button>
-                        <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row)}'>
+                        <button class="dropdown-item btnView btnView${capitalize(tableName)}" type="button" data-id="${row.id}" data-all='${JSON.stringify(row).replace(/'/g, "&#39;")}'>
                             <i class="fas fa-eye"></i> View
                         </button>
                         <form action="/${tableName}/nonaktif/${row.id}" method="POST" style="display:inline;">
@@ -737,8 +940,8 @@
 
             const activeClass = idx === 1 ? 'active' : ''; // yang pertama aktif
             const showClass = idx === 1 ? 'show active' : '';
-            const tabId = `${config.name}-tab-${id_hris_menus}`;
-            const tabContentId = `${config.name}-content-${id_hris_menus}`;
+            const tabId = `${config.name}-tab-${id_hris_menus}`.trim();
+            const tabContentId = `${config.name}-content-${id_hris_menus}`.trim();
             const tableId = `${config.name}Table`;
 
             // Tab header
@@ -767,7 +970,7 @@
                 <div class="panel-body">
                     <div id="${tableId}Container">
                         <div class="table-responsive">
-                            <table class="table table-striped table-hover table-bordered display" style="width:100%" id="${tableId}"></table>
+                            <table class="table table-striped table-hover table-bordered display" style="width: 1200px !important;" id="${tableId}"></table>
                         </div>
                     </div>
                 </div>
@@ -779,7 +982,7 @@
         tabsContent += `</div>`;
 
         const tabsContainer = `
-            <div class="card">
+            <div class="card" style="display: inline-block;">
                 <div class="card-body">
                 <div class="tabs-container">
                         ${tabsHeader}
@@ -795,6 +998,7 @@
         // Inisialisasi DataTable untuk setiap tab sesuai config
         configs.forEach((config, idx) => {
             if (idx === 0) return; // skip index 0
+            let filter_is_active_d = '1';
 
             let dtButtons = [
                 {
@@ -802,12 +1006,71 @@
                     text: '<i class="fas fa-bars"></i>',
                     className: 'btn btn-secondary btn-sm',
                     buttons: [
-                        { extend: 'copy', className: 'btn btn-outline-primary btn-sm' },
-                        { extend: 'csv', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'excel', className: 'btn btn-outline-success btn-sm' },
-                        { extend: 'pdf', className: 'btn btn-outline-danger btn-sm' },
-                        { extend: 'print', className: 'btn btn-outline-info btn-sm' },
-                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' }
+                        { 
+                            extend: 'copy', 
+                            className: 'btn btn-outline-primary btn-sm',
+                            exportOptions: {
+                                columns: function(idx, data, node) {
+                                    return idx >= 1; // hanya kolom index 2 ke atas
+                                },
+                                orthogonal: 'export' 
+                            }
+                        },
+                        { 
+                            extend: 'csv', 
+                            className: 'btn btn-outline-success btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; },
+                                orthogonal: 'export' 
+                            }
+                        },
+                        { 
+                            extend: 'excel', 
+                            className: 'btn btn-outline-success btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; },
+                                orthogonal: 'export' 
+                            }
+                        },
+                        { 
+                            extend: 'pdf', 
+                            className: 'btn btn-outline-danger btn-sm',
+                            exportOptions: {
+                                columns: function(idx) { return idx >= 1; }
+                            }
+                        },
+                        { extend: 'colvis', className: 'btn btn-outline-warning btn-sm' },
+                        {
+                            extend: 'collection',
+                            text: 'Column Visibility Show Data',
+                            className: 'btn btn-outline-dark btn-sm',
+                            buttons: [
+                                {
+                                    text: 'Show All',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '0,1';
+                                        dt.ajax.reload();
+                                    }
+                                },
+                                {
+                                    text: 'Show Active',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '1';
+                                        dt.ajax.reload();
+                                    }
+                                },
+                                {
+                                    text: 'Show Nonaktif',
+                                    className: 'dropdown-item',
+                                    action: function (e, dt, node, configBtn) {
+                                        filter_is_active_d = '0';
+                                        dt.ajax.reload();
+                                    }
+                                }
+                            ]
+                        }
                     ]
                 }
             ];
@@ -817,7 +1080,7 @@
                 dtButtons.push({
                     text: `<i class="fas fa-plus"></i> Add Data`,
                     name: `btnCreate${capitalize(config.name)}`,
-                    className: `btn btn-warning btn-sm btnCreate btnCreate${capitalize(config.name)}`,
+                    className: `btn btn-warning btn-sm text-white btnCreate btnCreate${capitalize(config.name)}`,
                     action: () => openModal(config, { 
                         mode: 'add', 
                         data: { 
@@ -838,6 +1101,7 @@
                 data: function(d) {
                     return JSON.stringify({
                         method: `getData`,
+                        is_active: filter_is_active_d,
                         id_header: id_hris_menus
                     });
                 },
@@ -851,8 +1115,9 @@
                     }
                 ],
                 pageLength: 10,
+                autoWidth: false,
                 lengthMenu: [5, 10, 25, 50, 100],
-                order: [[1, 'asc']],
+                order: config.order ? config.order : [[1, 'asc']],
                 dom:
                 "<'row mb-2'<'col-sm-6'l>>" +
                 "<'row mb-3'<'col-sm-6'B><'col-sm-6'f>>" +
@@ -942,7 +1207,8 @@
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -952,7 +1218,8 @@
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -992,12 +1259,21 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
+                
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -1105,7 +1381,8 @@
             $(document).on('click', `.btnView${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -1115,7 +1392,8 @@
             $(document).on('click', `.btnEdit${capitalize(config.name)}`, function () {
                 let data = {};
                 try {
-                    data = JSON.parse($(this).attr('data-all'));
+                    data = JSON.parse(this.dataset.all.replace(/&#39;/g, "'"));
+
                 } catch (e) {
                     console.error("Gagal parse JSON dari data-all:", e);
                 }
@@ -1155,12 +1433,21 @@
                 $(config.btnSubmitId).show();
                 $(config.btnCancelId).show();
                 $(config.btnCloseId).hide();
+                
+                initFlatpickr($form);
             });
 
             // Submit form add/edit pakai AJAX dengan konfirmasi
             $(document).on('submit', config.formId, function (e) {
                 e.preventDefault();
                 const $form = $(this);
+                
+                if (!validateForm($form)) {
+                    //Swal.fire('Oops!', 'Terdapat inputan yang belum valid. <br>Silakan periksa form.', 'warning');
+                    return;
+                }
+                if (!validateUnique($form, 0)) return;
+    
                 const formData = new FormData(this);
                 Swal.fire({
                     title: 'Are you sure?',
@@ -1199,4 +1486,213 @@
 
     }
 
+// Fungsi validasi
+function validateForm($form) {
+    let firstInvalid = null;
+    let isValid = true;
+
+    $form.find(':input[required]').each(function() {
+        const $input = $(this);
+        let hasValue = false;
+        let val = $input.val();
+
+        // Reset error lama
+        $input.removeClass('is-invalid');
+        $input.siblings('.invalid-feedback').remove();
+
+        // Tentukan value sesuai tipe
+        if ($input.is(':checkbox, :radio')) {
+            hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+        } else if ($input.is('select')) {
+            //hasValue = val !== null && val.length > 0;
+             if ($input.hasClass('select2-hidden-accessible')) {
+                hasValue = val !== null && val.length > 0 && val !== '0';
+            } else {
+                hasValue = val !== null && val.length > 0;
+            }
+        } else if (typeof val === 'string') {
+            val = val.trim();
+            hasValue = val !== '';
+        } else {
+            hasValue = !!val;
+        }
+
+        // ✅ Required check
+        if (!hasValue) {
+            isValid = false;
+            $input.addClass('is-invalid');
+            $input.after('<div class="invalid-feedback">Wajib diisi</div>');
+            if (!firstInvalid) firstInvalid = $input;
+            return; // skip validasi lain
+        }
+
+        // ✅ Number check
+        if ($input.attr('type') === 'number' && val) {
+            const numVal = Number(val);
+            const min = $input.attr('min') ? Number($input.attr('min')) : null;
+            const max = $input.attr('max') ? Number($input.attr('max')) : null;
+
+            if (isNaN(numVal)) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after('<div class="invalid-feedback">Inputan harus berupa angka</div>');
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+            if (min !== null && numVal < min) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after(`<div class="invalid-feedback">Inputan minimal ${min}</div>`);
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+            if (max !== null && numVal > max) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after(`<div class="invalid-feedback">Inputan maksimal ${max}</div>`);
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+        }
+
+        // ✅ Pattern check
+        const pattern = $input.attr('pattern');
+        if (pattern && val) {
+            const regex = new RegExp(pattern);
+            if (!regex.test(val)) {
+                isValid = false;
+                $input.addClass('is-invalid');
+                $input.after('<div class="invalid-feedback">Format input tidak sesuai</div>');
+                if (!firstInvalid) firstInvalid = $input;
+                return;
+            }
+        }
+    });
+
+    // Kalau ada input invalid → aktifkan tab + scroll fokus
+    if (firstInvalid) {
+        const $tabPane = firstInvalid.closest('.tab-pane');
+        if ($tabPane.length) {
+            const tabId = $tabPane.attr('id');
+            $(`#${$tabPane.closest('.tab-content').attr('id').replace('Content','Tab')} a[href="#${tabId}"]`).tab('show');
+        }
+
+        $('html, body').animate({ scrollTop: firstInvalid.offset().top - 100 }, 300);
+        firstInvalid.focus();
+    }
+
+    return isValid;
+}
+
+function validateUnique($form) {
+    let isValid = true;
+
+    var id_transaksi = $form.find('input[name="id"]').val() || '0';
+    console.log(id_transaksi);
+    $form.find(':input[unique]').each(function() {
+        const $input = $(this);
+        const params = $input.attr('unique').split(','); 
+        const table = params[0];        // nama tabel
+        const fields = params.slice(1); // field untuk cek unique
+
+        // ambil value semua field terkait
+        let allFilled = true;
+        let data = { id_transaksi };
+        fields.forEach(f => {
+            f = f.trim();
+            const $f = $form.find(`[name="${f}"]`);
+            const val = $f.val();
+            if (!val) allFilled = false;
+            data[f] = val;
+        });
+        
+        if (!allFilled) return; // tunggu semua field terisi
+
+        // AJAX synchronous supaya bisa validasi sebelum submit
+        $.ajax({
+            url: '/api/data/settings',
+            method: 'POST',
+            contentType: 'application/json',
+            async: false, // biar tunggu hasil
+            data: JSON.stringify({ method: 'getUnique', table, data }),
+            success: function(res) {
+                if (res.data.count_id > 0) {
+                    isValid = false;
+                    $input.addClass('is-invalid');
+                    $input.next('.invalid-feedback').remove();
+                    $input.after('<div class="invalid-feedback">Data sudah pernah terdaftar!</div>');
+                } else {
+                    $input.removeClass('is-invalid');
+                    $input.next('.invalid-feedback').remove();
+                }
+            },
+            error: function(err) {
+                console.error(err);
+            }
+        });
+    });
+
+    return isValid;
+}
+
+// Hapus error saat user isi inputan (text, select2, radio, checkbox, file, dll)
+$(document).on('input change', '.modal form :input', function() {
+    const $input = $(this);
+    let hasValue = false;
+
+    if ($input.is(':checkbox, :radio')) {
+        // khusus radio/checkbox: cek kalau ada yg checked dengan name yang sama
+        hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+    } else if ($input.is('select')) {
+        // select (termasuk select2)
+        const val = $input.val();
+        hasValue = val !== null && val.length > 0;
+    } else {
+        // text, password, textarea, file, dll
+        const val = $input.val();
+        hasValue = typeof val === 'string' && val.trim() !== '';
+    }
+
+    if (hasValue) {
+        $input.removeClass('is-invalid');
+        $input.siblings('.invalid-feedback').remove();
+    }
+});
+
+// Hapus semua error ketika modal ditutup
+$(document).on('hidden.bs.modal', '.modal', function() {
+    $(this).find('form').each(function() {
+        $(this).find(':input').removeClass('is-invalid');
+        $(this).find('.invalid-feedback').remove();
+    });
+});
+
+var autofillData = {}; // global atau di scope yang sesuai
+
+function autofillField(tbl_name, id_transaksi, fields_name){
+    $.ajax({
+        url: '/api/data/settings',
+        method: 'POST',
+        contentType: 'application/json',
+        async: false, // <--- synchronous
+        data: JSON.stringify({
+            method: 'autoFillData',
+            userId: {{userId}},
+            tbl_name: tbl_name,
+            id_transaksi: id_transaksi,
+            fields_name: fields_name
+        }),
+        success: function(res) {
+            if(res.data.status_code == 200){
+                autofillData = res.data.autofillData;
+            } else {
+                autofillData = {};
+            }
+        },
+        error: function(err) {
+            console.error('Error AJAX:', err);
+            autofillData = {};
+        }
+    });
+}
 </script>

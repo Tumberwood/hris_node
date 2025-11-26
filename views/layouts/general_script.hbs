@@ -57,33 +57,51 @@
         }
     }
 
-    function getCRUD(userId, id_hris_menus_pages) {
+    var hak_create = 0;
+    var hak_update = 0;
+    var hak_delete = 0;
+    var hak_print = 0;
+    var hak_approve = 0;
+    var hak_disapprove = 0;
+    var hak_reject = 0;
+
+    function loadHakCRUD(userId, id_hris_menus_pages, callback) {
         $.ajax({
             url: '/api/data/hris_menus_permissions',
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_hris_menus_pages: id_hris_menus_pages }),
             success: function(res) {
-                //console.log(res);
-                //console.log(hakakses_user);
                 var hakakses_user = res.data.getCRUD.recordset[0];
-                var hak_create = hakakses_user.hak_create
-                var hak_update = hakakses_user.hak_update
-                var hak_delete = hakakses_user.hak_delete
-                var hak_print = hakakses_user.hak_print
-                var hak_approve = hakakses_user.hak_approve
-                var hak_disapprove = hakakses_user.hak_disapprove
-                var hak_reject = hakakses_user.hak_reject
+                hak_create = hakakses_user.hak_create;
+                hak_update = hakakses_user.hak_update;
+                hak_delete = hakakses_user.hak_delete;
+                hak_print = hakakses_user.hak_print;
+                hak_approve = hakakses_user.hak_approve;
+                hak_disapprove = hakakses_user.hak_disapprove;
+                hak_reject = hakakses_user.hak_reject;
 
-                // Hide tombol Create jika hak_create = 0, show jika >0
-                $('.btnCreate').toggle(hak_create != 0);
-                $('.btnEdit').toggle(hak_update != 0);
-                $('.btnNonaktif').toggle(hak_delete != 0);
+                console.log('hak_create:', hak_create);
+                console.log('hak_update:', hak_update);
+                console.log('hak_delete:', hak_delete);
+
+                if(callback) callback(); // panggil callback jika perlu
             },
             error: function(err) {
                 console.error("AJAX error:", err);
             }
         });
+    }
+
+    // Panggil sekali saat load halaman
+    loadHakCRUD({{userId}}, {{id_hris_menus_pages}}, function() {
+        getCRUD(); // hanya show/hide tombol setelah data server siap
+    });
+
+    function getCRUD() {
+        $('.btnCreate').toggle(hak_create != 0);
+        $('.btnEdit').toggle(hak_update != 0);
+        $('.btnNonaktif').toggle(hak_delete != 0);
     }
     
     function generateSearchModals(name, filter = []) {
@@ -353,7 +371,7 @@
             },
             drawCallback: function(settings) {
                 //hak akses CRUD
-                getCRUD({{userId}}, {{id_hris_menus_pages}});
+                getCRUD();
             },
 			rowCallback: function( row, data, index ) {
 				if ( data.is_active == 0 ) {
@@ -1127,7 +1145,7 @@
                 drawCallback: function(settings) {
                     //hak akses CRUD
                     if(data_header.is_active == 1) {
-                        getCRUD({{userId}}, {{id_hris_menus_pages}});
+                        getCRUD();
                     } else {
                         $(`.btnCreate${capitalize(config.name)}`).hide(0 != 0);
                         $(`.btnEdit${capitalize(config.name)}`).hide(0 != 0);
