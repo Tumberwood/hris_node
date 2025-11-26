@@ -203,7 +203,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_susunan_keluarga, [result.insertId, data.userId]);
+  await queryAsync(update_susunan_keluarga, [id_increment, data.userId]);
 
   return { id: result.insertId, table: 'm_karyawan' };
 };
