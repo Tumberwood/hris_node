@@ -890,10 +890,12 @@
                                         showConfirmButton: true
                                     }).then(() => {
                                         // Baru eksekusi setelah swal selesai
-                                        table.ajax.reload(null, false);
-                                        reloadFooterMarquee();
-                                        reloadMenuGrid();
-                                        $(config.modalId).modal('hide');
+                                        table.ajax.reload(() => {
+                                            // Reload done, baru jalan ini
+                                            reloadFooterMarquee();
+                                            reloadMenuGrid();
+                                            $(config.modalId).modal('hide');
+                                        }, false);
                                     });
 
                                 } else {
