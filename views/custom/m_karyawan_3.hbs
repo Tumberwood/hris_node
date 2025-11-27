@@ -1863,90 +1863,42 @@ function inline_pendidikan(id_m_karyawan) {
         inline_pendidikan(id_m_karyawan);
 
     });
+// Reusable cleanup function
+function cleanupDraft() {
+    console.log("Cleaning draft...");
 
-$('#m_karyawanModal').on('hidden.bs.modal', function () {
-    console.log("Modal closed → clean draft...");
+    const endpoints = [
+        '/api/data/m_karyawan_susunan_keluarga_header',
+        '/api/data/m_karyawan_training_header',
+        '/api/data/m_karyawan_lisensi_header',
+        '/api/data/m_karyawan_pendidikan_header'
+    ];
 
-    //susunan_keluarga
-    $.ajax({
-        url: '/api/data/m_karyawan_susunan_keluarga_header',
-        type: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify({
-            method: 'hapusDraft',
-            userId: "{{userId}}"
-        }),
-        success: res => {
-            console.log("Draft cleaned:", res);
-            
-            // Reload table jika ada tabel keluarga
-            if (typeof table !== 'undefined') {
-                table.ajax.reload(null, false);
-            }
-        },
-        error: err => console.error("Cleanup error:", err)
+    endpoints.forEach(url => {
+        $.ajax({
+            url,
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'hapusDraft',
+                userId: "{{userId}}"
+            }),
+            success: res => {
+                console.log(url + " cleaned:", res);
+                
+                if (typeof table !== 'undefined') {
+                    table.ajax.reload(null, false);
+                }
+            },
+            error: err => console.error(url + " cleanup error:", err)
+        });
     });
+}
 
-    //training
-    $.ajax({
-        url: '/api/data/m_karyawan_training_header',
-        type: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify({
-            method: 'hapusDraft',
-            userId: "{{userId}}"
-        }),
-        success: res => {
-            console.log("Draft cleaned:", res);
-            
-            // Reload table jika ada tabel keluarga
-            if (typeof table !== 'undefined') {
-                table.ajax.reload(null, false);
-            }
-        },
-        error: err => console.error("Cleanup error:", err)
-    });
 
-    //lisensi
-    $.ajax({
-        url: '/api/data/m_karyawan_lisensi_header',
-        type: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify({
-            method: 'hapusDraft',
-            userId: "{{userId}}"
-        }),
-        success: res => {
-            console.log("Draft cleaned:", res);
-            
-            // Reload table jika ada tabel keluarga
-            if (typeof table !== 'undefined') {
-                table.ajax.reload(null, false);
-            }
-        },
-        error: err => console.error("Cleanup error:", err)
-    });
-
-    //pendidikan
-    $.ajax({
-        url: '/api/data/m_karyawan_pendidikan_header',
-        type: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify({
-            method: 'hapusDraft',
-            userId: "{{userId}}"
-        }),
-        success: res => {
-            console.log("Draft cleaned:", res);
-            
-            // Reload table jika ada tabel keluarga
-            if (typeof table !== 'undefined') {
-                table.ajax.reload(null, false);
-            }
-        },
-        error: err => console.error("Cleanup error:", err)
-    });
-
+// Trigger cleanup ONLY when Cancel or Close clicked
+$("#btnCancelM_karyawan, #m_karyawanModal .close").on("click", function () {
+    cleanupDraft();
 });
 
   });
