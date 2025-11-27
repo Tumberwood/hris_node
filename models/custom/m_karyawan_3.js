@@ -165,26 +165,6 @@ exports.insertData = async (data, userId) => {
     lembaga_pendidikan: data.lembaga_pendidikan,
     kd_kota_pendidikan: data.kd_kota_pendidikan,
     status_pendidikan: data.status_pendidikan,
-    nama_lisensi1: data.nama_lisensi1,
-    lembaga_lisensi1: data.lembaga_lisensi1,
-    tgl_lisensi1: data.tgl_lisensi1 ? moment(data.tgl_lisensi1, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi1: data.nomor_lisensi1,
-    nama_lisensi2: data.nama_lisensi2,
-    lembaga_lisensi2: data.lembaga_lisensi2,
-    tgl_lisensi2: data.tgl_lisensi2 ? moment(data.tgl_lisensi2, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi2: data.nomor_lisensi2,
-    nama_lisensi3: data.nama_lisensi3,
-    lembaga_lisensi3: data.lembaga_lisensi3,
-    tgl_lisensi3: data.tgl_lisensi3 ? moment(data.tgl_lisensi3, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi3: data.nomor_lisensi3,
-    nama_lisensi4: data.nama_lisensi4,
-    lembaga_lisensi4: data.lembaga_lisensi4,
-    tgl_lisensi4: data.tgl_lisensi4 ? moment(data.tgl_lisensi4, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi4: data.nomor_lisensi4,
-    nama_lisensi5: data.nama_lisensi5,
-    lembaga_lisensi5: data.lembaga_lisensi5,
-    tgl_lisensi5: data.tgl_lisensi5 ? moment(data.tgl_lisensi5, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi5: data.nomor_lisensi5,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -229,6 +209,18 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_lisensi, [id_increment, data.userId]);
   console.log('update_lisensi: '+update_lisensi);
+  
+  //UPDATE DETAIL INLINE pendidikan
+  const update_pendidikan = `
+    UPDATE m_karyawan_pendidikan
+    SET kd_karyawan = ?
+    WHERE created_by = ?
+    AND is_active = 1
+    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+  `;
+
+  await queryAsync(update_pendidikan, [id_increment, data.userId]);
+  console.log('update_pendidikan: '+update_pendidikan);
 
   return { id: result.insertId, table: 'm_karyawan' };
 };
@@ -303,26 +295,6 @@ exports.updateData = async (id, data) => {
     lembaga_pendidikan: data.lembaga_pendidikan,
     kd_kota_pendidikan: data.kd_kota_pendidikan,
     status_pendidikan: data.status_pendidikan,
-    nama_lisensi1: data.nama_lisensi1,
-    lembaga_lisensi1: data.lembaga_lisensi1,
-    tgl_lisensi1: data.tgl_lisensi1 ? moment(data.tgl_lisensi1, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi1: data.nomor_lisensi1,
-    nama_lisensi2: data.nama_lisensi2,
-    lembaga_lisensi2: data.lembaga_lisensi2,
-    tgl_lisensi2: data.tgl_lisensi2 ? moment(data.tgl_lisensi2, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi2: data.nomor_lisensi2,
-    nama_lisensi3: data.nama_lisensi3,
-    lembaga_lisensi3: data.lembaga_lisensi3,
-    tgl_lisensi3: data.tgl_lisensi3 ? moment(data.tgl_lisensi3, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi3: data.nomor_lisensi3,
-    nama_lisensi4: data.nama_lisensi4,
-    lembaga_lisensi4: data.lembaga_lisensi4,
-    tgl_lisensi4: data.tgl_lisensi4 ? moment(data.tgl_lisensi4, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi4: data.nomor_lisensi4,
-    nama_lisensi5: data.nama_lisensi5,
-    lembaga_lisensi5: data.lembaga_lisensi5,
-    tgl_lisensi5: data.tgl_lisensi5 ? moment(data.tgl_lisensi5, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
-    nomor_lisensi5: data.nomor_lisensi5,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');

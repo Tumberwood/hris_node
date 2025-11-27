@@ -743,68 +743,11 @@
                             </div>
 
                             <div class="tab-pane fade" id="tab-pendidikan" role="tabpanel" aria-labelledby="tab-pendidikan-tab">                              
-                              <div class="row">
-                                <div class="form-group col-md-6">
-                                  <label for="pendidikan">Strata</label>
-                                  <select name="pendidikan" id="m_karyawanPendidikan" class="form-control" style="width: 100%;" required>
-                                    <option value="SD" selected>SD</option>
-                                    <option value="SMP">SMP</option>
-                                    <option value="SMA">SMA</option>
-                                    <option value="SMK">SMK</option>
-                                    <option value="D1">D1</option>
-                                    <option value="D2">D2</option>
-                                    <option value="D3">D3</option>
-                                    <option value="D4">D4</option>
-                                    <option value="S1">S1</option>
-                                    <option value="S2">S2</option>
-                                    <option value="S3">S3</option>
-                                  </select>
-                                </div>
-                                
-                                <div class="form-group col-md-6">
-                                  <label>Jurusan</label>
-                                  <input
-                                    type="text"
-                                    name="jurusan"
-                                    id="m_karyawanJurusan"
-                                    class="form-control"
-                                    required
-                                  />
-                                </div>
-                              </div>
-
-                              <div class="row">
-                                <div class="form-group col-md-4">
-                                  <label>Lembaga Pendidikan</label>
-                                  <input
-                                    type="text"
-                                    name="lembaga_pendidikan"
-                                    id="m_karyawanLembaga_pendidikan"
-                                    class="form-control"
-                                    required
-                                  />
-                                </div>
-                                
-                                <div class="form-group col-md-4">
-                                  <label for="kd_kota_pendidikan">KOTA</label>
-                                  <select name="kd_kota_pendidikan" id="m_karyawanKd_kota_pendidikan"
-                                    class="form-control select2bs4" style="width: 100%;" required>
-                                    <option value="0"></option>
-                                    {{#each select2_m_kota}}
-                                      <option value="{{this.id}}">{{this.nama}}</option>
-                                    {{/each}}
-                                  </select>
-                                </div>
-                                
-                                <div class="form-group col-md-4">
-                                  <label for="status_pendidikan">STATUS</label>
-                                  <select name="status_pendidikan" id="m_karyawanStatus_pendidikan" class="form-control" style="width: 100%;" required>
-                                    <option value="LULUS" selected>LULUS</option>
-                                    <option value="BELUM LULUS">BELUM LULUS</option>
-                                  </select>
-                                </div>
-
-                              </div>
+                              <button id="btnAddpendidikan" class="btn btn-sm btn-primary mb-2">Add pendidikan</button>
+                              
+                              <table id="table-m_karyawan_pendidikan" class="table table-bordered table-striped" style="width:100%">
+                                <thead></thead>
+                              </table>
                             </div>
 
                             <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
@@ -962,46 +905,12 @@
         'kd_unit',
         'kd_karyawan_atasan_l',
         'kd_karyawan_atasan_tl',
+
         'pendidikan',
         'jurusan',
         'lembaga_pendidikan',
         'kd_kota_pendidikan',
         'status_pendidikan',
-        'nama_training1',
-        'lembaga_training1',
-        'tgl_training1',
-        'nama_training2',
-        'lembaga_training2',
-        'tgl_training2',
-        'nama_training3',
-        'lembaga_training3',
-        'tgl_training3',
-        'nama_training4',
-        'lembaga_training4',
-        'tgl_training4',
-        'nama_training5',
-        'lembaga_training5',
-        'tgl_training5',
-        'nama_lisensi1',
-        'lembaga_lisensi1',
-        'tgl_lisensi1',
-        'nomor_lisensi1',
-        'nama_lisensi2',
-        'lembaga_lisensi2',
-        'tgl_lisensi2',
-        'nomor_lisensi2',
-        'nama_lisensi3',
-        'lembaga_lisensi3',
-        'tgl_lisensi3',
-        'nomor_lisensi3',
-        'nama_lisensi4',
-        'lembaga_lisensi4',
-        'tgl_lisensi4',
-        'nomor_lisensi4',
-        'nama_lisensi5',
-        'lembaga_lisensi5',
-        'tgl_lisensi5',
-        'nomor_lisensi5',
       ], 
       addUrl: "/m_karyawan_3",
       nonaktifUrlPrefix: "/m_karyawan_3/nonaktif/",
@@ -1679,6 +1588,245 @@ function inline_lisensi(id_m_karyawan) {
     });
 }
 
+function inline_pendidikan(id_m_karyawan) {
+
+    if ($.fn.DataTable.isDataTable('#table-m_karyawan_pendidikan')) {
+        $('#table-m_karyawan_pendidikan').DataTable().clear().destroy();
+    }
+
+    // ======== PATCH BARU ========
+    // Data Kota dari Handlebars (fallback)
+    const kotaOptions = [
+        {{#each select2_m_kota}}
+            { id: "{{this.id}}", text: "{{this.nama}}" },
+        {{/each}}
+    ];
+    // =============================
+
+    // Mapping field DB ke kolom table
+    const fieldMap = {
+        0: "pendidikan",
+        1: "nama_sekolah",
+        2: "kd_kota_sekolah",
+        3: "tahun_awal",
+        4: "tahun_akhir",
+        5: "jurusan",
+        6: "nilai",
+    };
+
+    // Konfigurasi tipe editor per kolom
+    const fieldConfig = {
+        pendidikan: { type: "select", options: ["SD","SMP","SMA","SMK","D1","D2","D3","D4","S1","S2","S3"] },
+        nama_sekolah: { type: "text" },
+        kd_kota_sekolah: { type: "select-ajax", url: "/api/select2/m_kota" }, // tetap
+        tahun_awal: { type: "text" },
+        tahun_akhir: { type: "text" },
+        jurusan: { type: "text" },
+        nilai: { type: "number" },
+    };
+
+    let table = $('#table-m_karyawan_pendidikan').DataTable({
+        ajax: {
+            url: `/api/data/m_karyawan_pendidikan_header`,
+            type: 'POST',
+            contentType: 'application/json',
+            data: () => JSON.stringify({
+                method: 'getData',
+                is_active: 1,
+                id_header: id_m_karyawan,
+                userId: {{userId}}
+            }),
+            dataSrc: `data.m_karyawan_pendidikan`
+        },
+        columns: [
+            { title: 'Pendidikan', data: 'pendidikan' },
+            { title: 'Lembaga Pendidikan', data: 'nama_sekolah' },
+            { title: 'Kota Instansi Pendidikan', data: 'kota' },
+            { title: 'Tahun Awal', data: 'tahun_awal' },
+            { title: 'Tahun Akhir', data: 'tahun_akhir' },
+            { title: 'Jurusan', data: 'jurusan' },
+            { title: 'Nilai', data: 'nilai' },
+            { title: 'Action', data: null, render: () => `<button class="btn btn-danger btn-sm btnDelete"><i class="fas fa-ban"></i></button>` }
+        ],
+        responsive: true
+    });
+
+    // ======================================
+    // INLINE EDIT (Select2, Datepicker, Input)
+    // ======================================
+    $('#table-m_karyawan_pendidikan tbody').on('dblclick', 'td:not(:last-child)', function () {
+
+        const cell = table.cell(this);
+
+        // Prevent error if clicked responsive child row or undefined cell
+        if (!cell || !cell.index()) return;
+
+        const colIndex = cell.index().column;
+        const rowData = table.row(this.closest("tr")).data();
+        const fieldName = fieldMap[colIndex];
+        const config = fieldConfig[fieldName];
+        const oldValue = cell.data();
+
+        let inputHtml = "";
+        let alreadySaved = false; // <= PATCH FIX
+
+        if (config.type === "text" || config.type === "number") {
+            inputHtml = `<input class="editor form-control" type="${config.type}" value="${oldValue}">`;
+        }
+
+        if (config.type === "select") {
+            inputHtml = `<select class="editor form-control">`;
+            config.options.forEach(o => inputHtml += `<option value="${o}" ${o === oldValue ? "selected" : ""}>${o}</option>`);
+            inputHtml += `</select>`;
+        }
+
+        if (config.type === "select-ajax") {
+            inputHtml = `<select class="editor form-control select2bs4" style="width:100%"></select>`;
+        }
+
+        $(cell.node()).html(inputHtml);
+
+        const editor = $(".editor");
+
+        // === Select2 AJAX OR Handlebars (priority) ===
+        if (config.type === "select-ajax") {
+
+            if (kotaOptions.length > 0) {
+                // ======== PATCH: Pakai data Handlebars dulu ========
+                editor.select2({
+                    theme: "bootstrap4",
+                    data: kotaOptions,
+                    dropdownParent: $('#table-m_karyawan_pendidikan')
+                });
+                editor.val(rowData[fieldName]).trigger("change");
+            } else {
+                // fallback AJAX kalau tidak ada data HBS
+                editor.select2({
+                    theme: "bootstrap4",
+                    ajax: {
+                        url: config.url,
+                        dataType: "json",
+                        delay: 250,
+                        processResults: data => ({
+                            results: data.map(x => ({
+                                id: x.id,
+                                text: x.nama
+                            }))
+                        })
+                    }
+                }).val(rowData[fieldName]).trigger("change");
+            }
+        }
+
+        // SAVE LOGIC
+        editor.on("blur change keydown select2:close", function (e) {
+
+            if (alreadySaved) return;
+            if (e.key && e.key !== "Enter") return;
+            alreadySaved = true;
+
+            let newValue = editor.val();  // tetapkan ID kota
+            let newText = newValue; // default jika bukan select2
+
+            // Jika elemen ini select2, ambil text dari select2
+            if (editor.hasClass("select2-hidden-accessible")) {
+                const s2data = editor.select2('data');
+                if (s2data && s2data.length > 0) {
+                    newText = s2data[0].text;
+                }
+            }
+
+            // Tampilkan teks kota, bukan ID
+            cell.data(newText).draw();
+
+            // Destroy UI editor
+            if (editor.data('select2')) editor.select2("destroy");
+            if (editor[0]._flatpickr) editor[0]._flatpickr.destroy();
+
+            // Kirim ID kota ke database
+            $.ajax({
+                url: '/api/data/m_karyawan_pendidikan_header',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    method: 'updateData',
+                    id: rowData.id,
+                    field: fieldName, // kd_kota_sekolah
+                    value: newValue
+                }),
+                success: res => console.log("Saved:", res),
+                error: err => console.error(err)
+            });
+
+        });
+
+    });
+
+    // ======================================
+    // ADD ROW
+    // ======================================
+    $('#btnAddpendidikan').off().on('click', function () {
+
+        Swal.fire({
+            title: 'Processing...',
+            text: 'Sedang menambahkan data pendidikan, harap tunggu.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const timestamp = moment().format('YYYY-MM-DD HH:mm:ss');
+
+        $.ajax({
+            url: '/api/data/m_karyawan_pendidikan_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'insertData',
+                userId: {{userId}},
+                start_at: timestamp,
+                keterangan: `Created at ${timestamp} by {{userId}}`,
+                id_header: id_m_karyawan
+            }),
+            success: function () {
+                table.ajax.reload(null, false);
+                Swal.close(); 
+            }
+        });
+    });
+
+    // ======================================
+    // DELETE ROW
+    // ======================================
+    $('#table-m_karyawan_pendidikan tbody').on('click', '.btnDelete', function () {
+
+        const rowData = table.row($(this).closest('tr')).data();
+        if (!confirm(`Hapus baris ini? ${rowData.id}`)) return;
+
+        $.ajax({
+            url: '/api/data/m_karyawan_pendidikan_header',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                method: 'nonaktifData',
+                id: rowData.id
+            }),
+            success: () => table.ajax.reload(null, false)
+        });
+    });
+
+    // Auto close select2 ketika user klik di luar
+    $(document).on('click', function (e) {
+        const openedSelect = $('.select2-container--open');
+
+        if (openedSelect.length && !$(e.target).closest('.select2-container, .editor').length) {
+            $('.editor').select2('close');
+        }
+    });
+}
+
   $(function () {
     masterHeader(configs)
     
@@ -1712,6 +1860,7 @@ function inline_lisensi(id_m_karyawan) {
         inline_susunan_keluarga(id_m_karyawan);
         inline_training(id_m_karyawan);
         inline_lisensi(id_m_karyawan);
+        inline_pendidikan(id_m_karyawan);
 
     });
 
@@ -1761,6 +1910,26 @@ $('#m_karyawanModal').on('hidden.bs.modal', function () {
     //lisensi
     $.ajax({
         url: '/api/data/m_karyawan_lisensi_header',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            method: 'hapusDraft',
+            userId: "{{userId}}"
+        }),
+        success: res => {
+            console.log("Draft cleaned:", res);
+            
+            // Reload table jika ada tabel keluarga
+            if (typeof table !== 'undefined') {
+                table.ajax.reload(null, false);
+            }
+        },
+        error: err => console.error("Cleanup error:", err)
+    });
+
+    //pendidikan
+    $.ajax({
+        url: '/api/data/m_karyawan_pendidikan_header',
         type: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({
