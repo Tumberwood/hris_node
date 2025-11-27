@@ -75,7 +75,6 @@
                         <div class="modal-body">
                           <input type="hidden" name="id" id="m_karyawanId" />
 
-                          
                           <!-- Nav Tabs -->
                           <ul class="nav nav-tabs" id="tabFormNav" role="tablist">
                             <li class="nav-item">
@@ -359,7 +358,7 @@
                               </div>
 
                             </div>
-
+                            
                             <div class="tab-pane fade" id="tab-pribadi" role="tabpanel" aria-labelledby="tab-pribadi-tab">
                               
                               <div class="row">
@@ -548,7 +547,7 @@
                                 <thead></thead>
                               </table>
                             </div>
-
+                            
                             <div class="tab-pane fade" id="tab-organisasi" role="tabpanel" aria-labelledby="tab-organisasi-tab">
                               <div class="row">
                                 <div class="form-group col-md-6">
@@ -798,7 +797,7 @@
 
                               </div>
                             </div>
-
+                            
                             <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
                               <h5>TRAINING</h5>
                               <table id="table-m_karyawan_training" class="table table-bordered table-striped" style="width:100%">
@@ -812,6 +811,8 @@
                                 <thead></thead>
                               </table>
                             </div>
+
+                          </div>
                         </div>
 
                         <div class="modal-footer">
@@ -890,7 +891,7 @@
                             <div class="form-group">
                               <label for="tgl_lahir">Tanggal Lahir</label>
                               <input type="text" name="tgl_lahir" id="m_karyawan_susunan_keluargaTgl_lahir"
-                                class="form-control datePicker" autocomplete="off" />
+                                class="form-control datePicker" required autocomplete="off" />
                             </div>
 
                             <div class="form-group">
@@ -1142,13 +1143,13 @@
                             <div class="form-group">
                               <label for="tgl_mulai">Tanggal Mulai</label>
                               <input type="text" name="tgl_mulai" id="m_karyawan_riwayat_pekerjaanTgl_mulai"
-                                class="form-control datePicker" autocomplete="off" />
+                                class="form-control datePicker" required autocomplete="off" />
                             </div>
 
                             <div class="form-group">
                               <label for="tgl_berakhir">Tanggal Berakhir</label>
                               <input type="text" name="tgl_berakhir" id="m_karyawan_riwayat_pekerjaanTgl_berakhir"
-                                class="form-control datePicker" autocomplete="off" />
+                                class="form-control datePicker" required autocomplete="off" />
                             </div>
 
                             <div class="form-group">
@@ -1183,6 +1184,7 @@
                       </form>
                     </div>
                   </div>
+
                   
                   <!-- Modal Detail FORM -->
                   <div
@@ -1545,7 +1547,7 @@
         }
       ],
     },
-    
+
     {
       name: "m_karyawan_susunan_keluarga",
       title: "KELUARGA",
@@ -1641,7 +1643,7 @@
         },
       ],
     },
-  
+    
     {
       name: "m_karyawan_training",
       title: "TRAINING",
@@ -1653,7 +1655,7 @@
       ],
       addUrl: "/m_karyawan_training",
       nonaktifUrlPrefix: "/m_karyawan_training/nonaktif/",
-      set_focus: 'hubungan', //Set Focus Form
+      set_focus: 'nama_training', //Set Focus Form
       columns_detail: [
         generateActionDetail('m_karyawan_training'), // Kolom Aksi
         { title: 'ID', data: 'id' },
@@ -1681,7 +1683,7 @@
       ],
       addUrl: "/m_karyawan_lisensi",
       nonaktifUrlPrefix: "/m_karyawan_lisensi/nonaktif/",
-      set_focus: 'hubungan', //Set Focus Form
+      set_focus: 'nama_lisensi', //Set Focus Form
       columns_detail: [
         generateActionDetail('m_karyawan_lisensi'), // Kolom Aksi
         { title: 'ID', data: 'id' },
@@ -1700,7 +1702,7 @@
   ];
 
   $(function () {
-    headerDetailExpand(configs)
+    headerDetailExpand(configs);
     
     // Saat modal terbuka
     $('#m_karyawanModal').on('shown.bs.modal', function () {
@@ -1828,7 +1830,6 @@
     });
 
   });
-
 </script>
 
 </body>
