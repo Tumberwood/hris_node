@@ -183,7 +183,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_susunan_keluarga, [id_increment, data.userId]);
+  await queryAsync(update_susunan_keluarga, [id_increment, userId]);
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
 
   //UPDATE DETAIL INLINE training
@@ -195,7 +195,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_training, [id_increment, data.userId]);
+  await queryAsync(update_training, [id_increment, userId]);
   console.log('update_training: '+update_training);
   
   //UPDATE DETAIL INLINE lisensi
@@ -207,7 +207,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_lisensi, [id_increment, data.userId]);
+  await queryAsync(update_lisensi, [id_increment, userId]);
   console.log('update_lisensi: '+update_lisensi);
   
   //UPDATE DETAIL INLINE pendidikan
@@ -219,7 +219,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_pendidikan, [id_increment, data.userId]);
+  await queryAsync(update_pendidikan, [id_increment, userId]);
   console.log('update_pendidikan: '+update_pendidikan);
 
   return { id: result.insertId, table: 'm_karyawan' };
