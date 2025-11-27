@@ -878,11 +878,32 @@
                             processData: false,             // wajib untuk FormData
                             contentType: false,
                             success: function (res) {
-                                Swal.fire('Success!', 'Data has been saved.', 'success');
-                                $(config.modalId).modal('hide');
-                                table.ajax.reload(null, false);
-                                reloadFooterMarquee();
-                                reloadMenuGrid();
+
+                                // Cek kalau respon sukses
+                                if (res.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success!',
+                                        text: 'Data has been saved.',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    }).then(() => {
+                                        // Baru eksekusi setelah swal selesai
+                                        $(config.modalId).modal('hide');
+                                        table.ajax.reload(null, false);
+                                        reloadFooterMarquee();
+                                        reloadMenuGrid();
+                                    });
+
+                                } else {
+                                    // Kalau gagal
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Failed',
+                                        text: res.message || 'Something went wrong'
+                                    });
+                                }
+
                             },
                             error: function (err) {
                                 Swal.fire('Error!', 'Failed to save data.', 'error');
