@@ -796,6 +796,13 @@
                                 </div>
 
                               </div>
+                              
+                              <br>
+
+                              <h5>PENDIDIKAN</h5>
+                              <table id="table-m_karyawan_pendidikan" class="table table-bordered table-striped" style="width:100%">
+                                <thead></thead>
+                              </table>
                             </div>
                             
                             <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
@@ -1613,38 +1620,6 @@
       ],
     },
     {
-      name: "m_karyawan_riwayat_pekerjaan",
-      title: "RIWAYAT PEKERJAAN",
-      fields: [
-        'id_m_karyawan',
-        'nama_posisi',
-        'nama_perusahaan',
-        'alasan_berhenti_kerja',
-        'nilai_gaji_terakhir',
-        'tgl_mulai',
-        'tgl_berakhir',
-      ],
-      addUrl: "/m_karyawan_riwayat_pekerjaan",
-      nonaktifUrlPrefix: "/m_karyawan_riwayat_pekerjaan/nonaktif/",
-      set_focus: 'nama_sekolah', //Set Focus Form
-      columns_detail: [
-        generateActionDetail('m_karyawan_riwayat_pekerjaan'), // Kolom Aksi
-        { title: 'ID', data: 'id' },
-        { title: 'Nama Perusahaan', data: 'nama_perusahaan' },
-        { title: 'Nama Posisi', data: 'nama_posisi' },
-        { title: 'Tanggal Mulai', data: 'tanggal_mulai' },
-        { title: 'Tanggal Berakhir', data: 'tanggal_berakhir' },
-        { title: 'Gaji Terakhir', data: 'nilai_gaji_terakhir' },
-        { title: 'Alasan Berhenti', data: 'alasan_berhenti_kerja' },
-        { 
-          title: 'Active', 
-          data: 'is_active',
-          render: d => d ? 'Ya' : 'Tidak'
-        },
-      ],
-    },
-    
-    {
       name: "m_karyawan_training",
       title: "TRAINING",
       fields: [
@@ -1691,6 +1666,39 @@
         { title: 'Nomor Lisensi', data: 'kode_lisensi' },
         { title: 'Lembaga', data: 'lembaga' },
         { title: 'Tanggal lisensi', data: 'tanggal_lisensi' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+    
+    
+    {
+      name: "m_karyawan_riwayat_pekerjaan",
+      title: "RIWAYAT PEKERJAAN",
+      fields: [
+        'id_m_karyawan',
+        'nama_posisi',
+        'nama_perusahaan',
+        'alasan_berhenti_kerja',
+        'nilai_gaji_terakhir',
+        'tgl_mulai',
+        'tgl_berakhir',
+      ],
+      addUrl: "/m_karyawan_riwayat_pekerjaan",
+      nonaktifUrlPrefix: "/m_karyawan_riwayat_pekerjaan/nonaktif/",
+      set_focus: 'nama_sekolah', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('m_karyawan_riwayat_pekerjaan'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Nama Perusahaan', data: 'nama_perusahaan' },
+        { title: 'Nama Posisi', data: 'nama_posisi' },
+        { title: 'Tanggal Mulai', data: 'tanggal_mulai' },
+        { title: 'Tanggal Berakhir', data: 'tanggal_berakhir' },
+        { title: 'Gaji Terakhir', data: 'nilai_gaji_terakhir' },
+        { title: 'Alasan Berhenti', data: 'alasan_berhenti_kerja' },
         { 
           title: 'Active', 
           data: 'is_active',
@@ -1821,6 +1829,39 @@
               { title: 'Jenis Kelamin', data: 'gender' },
               { title: 'Pendidikan', data: 'pendidikan' },
               { title: 'Pekerjaan', data: 'pekerjaan' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE pendidikan
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_pendidikan') ) {
+          $('#table-m_karyawan_pendidikan').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_pendidikan').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_pendidikan`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_pendidikan` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Pendidikan', data: 'pendidikan' },
+            { title: 'Nama Sekolah', data: 'nama_sekolah' },
+            { title: 'Kota', data: 'kota' },
+            { title: 'Tahun Masuk', data: 'tahun_awal' },
+            { title: 'Tahun Lulus', data: 'tahun_akhir' },
+            { title: 'Jurusan', data: 'jurusan' },
+            { title: 'Nilai', data: 'nilai' },
           ],
           responsive: true,
           processing: true,

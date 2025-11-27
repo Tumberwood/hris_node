@@ -43,21 +43,27 @@ async function queryAsync(sql, params = []) {
 }
 
 exports.getData = async ({ id_header, is_active }) => {
-  if (is_active) {
-    where = `WHERE a.is_active IN (${is_active})`;
-  }
-  const sql = `
-    SELECT 
-      a.*,
-      kd_karyawan_pendidikan as id,
-      b.nama_kota kota
-    FROM m_karyawan_pendidikan as a
-    LEFT JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
-    ${where} AND kd_karyawan = ? 
-    ORDER BY a.kd_karyawan_pendidikan ASC
-  `;
+  let rows = [];
 
-  const rows = await queryAsync(sql, [id_header]);
+  if (id_header > 0) {
+    // Bangun kondisi WHERE
+    let where = '';
+    if (is_active) {
+      where = `WHERE a.is_active IN (${is_active})`;
+    }
+    const sql = `
+      SELECT 
+        a.*,
+        kd_karyawan_pendidikan as id,
+        b.nama_kota kota
+      FROM m_karyawan_pendidikan as a
+      LEFT JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
+      ${where} AND kd_karyawan = ? 
+      ORDER BY a.kd_karyawan_pendidikan ASC
+    `;
+
+    rows = await queryAsync(sql, [id_header]);
+  }
 
   return { m_karyawan_pendidikan: rows };
 };
