@@ -175,7 +175,7 @@ exports.insertData = async (data, userId) => {
   const result = await queryAsync(sql, values);
 
   //UPDATE DETAIL INLINE susunan_keluarga
-  const update_susunan_keluarga = `
+  var update_susunan_keluarga = `
     UPDATE m_karyawan_susunan_keluarga
     SET kd_karyawan = ?
     WHERE created_by = ?
@@ -187,7 +187,7 @@ exports.insertData = async (data, userId) => {
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
 
   //UPDATE DETAIL INLINE training
-  const update_training = `
+  var update_training = `
     UPDATE m_karyawan_training
     SET kd_karyawan = ?
     WHERE created_by = ?
@@ -199,7 +199,7 @@ exports.insertData = async (data, userId) => {
   console.log('update_training: '+update_training);
   
   //UPDATE DETAIL INLINE lisensi
-  const update_lisensi = `
+  var update_lisensi = `
     UPDATE m_karyawan_lisensi
     SET kd_karyawan = ?
     WHERE created_by = ?
@@ -211,7 +211,7 @@ exports.insertData = async (data, userId) => {
   console.log('update_lisensi: '+update_lisensi);
   
   //UPDATE DETAIL INLINE pendidikan
-  const update_pendidikan = `
+  var update_pendidikan = `
     UPDATE m_karyawan_pendidikan
     SET kd_karyawan = ?
     WHERE created_by = ?
