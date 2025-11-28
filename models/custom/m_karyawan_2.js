@@ -157,7 +157,7 @@ exports.insertData = async (data, userId) => {
     kd_sub_departement: data.kd_sub_departement,
     kd_section: data.kd_section,
     kd_jenis_karyawan: data.kd_jenis_karyawan,
-    // kd_unit: data.kd_unit,
+    kd_unit: data.kd_unit,
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
 
@@ -241,7 +241,7 @@ exports.updateData = async (id, data) => {
     kd_sub_departement: data.kd_sub_departement,
     kd_section: data.kd_section,
     kd_jenis_karyawan: data.kd_jenis_karyawan,
-    // kd_unit: data.kd_unit,
+    kd_unit: data.kd_unit,
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
 
