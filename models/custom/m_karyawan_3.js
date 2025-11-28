@@ -174,6 +174,8 @@ exports.insertData = async (data, userId) => {
   const sql = `INSERT INTO m_karyawan (${columns}) VALUES (${placeholders})`;
   const result = await queryAsync(sql, values);
 
+  var debug = [];
+
   //UPDATE DETAIL INLINE susunan_keluarga
   var update_susunan_keluarga = `
     UPDATE m_karyawan_susunan_keluarga
@@ -185,6 +187,7 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_susunan_keluarga, [id_increment, userId]);
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
+  debug.push({ query: update_susunan_keluarga, params: [id_increment, userId] });
 
   //UPDATE DETAIL INLINE training
   var update_training = `
@@ -197,6 +200,7 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_training, [id_increment, userId]);
   console.log('update_training: '+update_training);
+  debug.push({ query: update_training, params: [id_increment, userId] });
   
   //UPDATE DETAIL INLINE lisensi
   var update_lisensi = `
@@ -209,6 +213,7 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_lisensi, [id_increment, userId]);
   console.log('update_lisensi: '+update_lisensi);
+  debug.push({ query: update_lisensi, params: [id_increment, userId] });
   
   //UPDATE DETAIL INLINE pendidikan
   var update_pendidikan = `
@@ -221,8 +226,9 @@ exports.insertData = async (data, userId) => {
 
   await queryAsync(update_pendidikan, [id_increment, userId]);
   console.log('update_pendidikan: '+update_pendidikan);
+  debug.push({ query: update_pendidikan, params: [id_increment, userId] });
 
-  return { id: result.insertId, table: 'm_karyawan' };
+  return { id: result.insertId, table: 'm_karyawan', debug: debug };
 };
 
 // Update data yang sudah ada

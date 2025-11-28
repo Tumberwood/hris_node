@@ -626,10 +626,14 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
       await logger.log(actionType, insertedOrUpdatedId, '');
     }
 
+    // =====================================
+    //  ⬇ RESPON FINAL + OPTIONAL DEBUG ⬇
+    // =====================================
     res.json({
       success: true,
       id: insertedOrUpdatedId,
-      action: actionType
+      action: actionType,
+      debug: resultObj?.debug || null // <-- kalo model ada debug, ikut kirim
     });
 
   } catch (err) {
