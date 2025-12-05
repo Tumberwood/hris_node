@@ -12,6 +12,47 @@
     {{> navbar_admin}}
     {{> sidebar_admin}}
 
+<div class="modal fade" id="modalImportExcel" tabindex="-1" role="dialog" aria-labelledby="modalImportExcelLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="modalImportExcelLabel"><i class="fa fa-upload"></i> Import Data</h5>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="formImportExcel" enctype="multipart/form-data">
+          <input type="hidden" id="importModel" name="model">
+
+          <div class="form-group mb-3">
+            <label>
+                Pilih File (.xlsx / .xls / .csv)
+                <!-- Tombol download template -->
+                <a href="/public/print/blank_h_template.xlsx" 
+                  class="btn btn-sm btn-primary ms-2 ml-2" 
+                  download>
+                  Download Template
+                </a>
+            </label>
+            <input type="file" class="form-control" name="file" accept=".xlsx,.xls,.csv" required>
+        </div>
+        </form>
+
+        <div id="importStatus" style="display:none;" class="alert mt-2"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-success" onclick="submitImportExcel()">Import</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
     <div class="content-wrapper">
       <div class="container-fluid">
         <br>
@@ -380,6 +421,15 @@
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+      custom_button_top: [
+        {
+          text: '<i class="fa fa-file-excel"></i> Import Excel',
+          className: 'btn btn-success btn-sm',
+          action: function (e, dt, node, configBtn) {
+              openImportModal('blank_h');
+          }
         }
       ],
       custom_button_row: function(row) {

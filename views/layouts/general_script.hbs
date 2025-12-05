@@ -1714,3 +1714,74 @@ function autofillField(tbl_name, id_transaksi, fields_name){
     });
 }
 </script>
+
+{{!-- IMPORT EXCEL --}}
+<script>
+    
+let importModal = null;
+
+function openImportModal(modelName) {
+  currentModel = modelName;
+  document.getElementById("importModel").value = modelName;
+  document.getElementById("formImportExcel").reset();
+  document.getElementById("importStatus").style.display = "none";
+
+  const modalEl = document.getElementById('modalImportExcel');
+  importModal = new bootstrap.Modal(modalEl); // simpan instance
+  importModal.show();
+}
+
+function submitImportExcel() {
+  const fileInput = $("#formImportExcel input[type='file']")[0];
+
+  if (!fileInput.files.length) {
+    Swal.fire("Gagal!", "Pilih file dulu!", "warning");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function (e) {
+    const base64 = e.target.result.split(",")[1]; // ambil data base64
+
+    // Kirim JSON biasa, bukan FormData
+    const payload = {
+      method: "importExcel",
+      file: base64
+    };
+
+    $.ajax({
+      url: `/api/data/${currentModel}`,
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify(payload),
+      beforeSend: function () {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-warning")
+          .show()
+          .html("⏳ Sedang proses import...");
+      },
+      success: function (res) {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-success")
+          .html("🎉 Import berhasil!");
+
+        $(`#${currentModel}Table`).DataTable().ajax.reload(null, false);
+        if (typeof importModal !== "undefined") importModal.hide();
+      },
+      error: function (xhr) {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-danger")
+          .html("❌ Error: " + (xhr.responseJSON?.error || "Gagal Import"));
+      },
+    });
+  };
+
+  reader.readAsDataURL(file);
+}
+
+</script>

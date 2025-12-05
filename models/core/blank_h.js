@@ -5,6 +5,7 @@ const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // am
 const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
+const xlsx = require("xlsx");
 
 // Helper Promise wrapper
 async function queryAsync(sql, params = []) {
@@ -366,5 +367,66 @@ exports.sendWhatsappFonnte = async (data = {}) => {
     return { success: true, result };
   } catch (err) {
     return { success: false, message: err.message || err };
+  }
+};
+
+// konversi Excel date (number) atau string ke MySQL YYYY-MM-DD
+function parseExcelDate(value) {
+  if (!value) return null;
+
+  if (typeof value === 'number') {
+    // Excel serial date simple: pakai epoch 25569 + milidetik
+    const date = new Date((value - 25569) * 86400 * 1000);
+    return moment(date).format('YYYY-MM-DD');
+  }
+
+  if (typeof value === 'string') {
+    const m = moment(value, ['DD/MM/YYYY','DD MMM YYYY','YYYY-MM-DD'], true);
+    if (m.isValid()) return m.format('YYYY-MM-DD');
+  }
+
+  return null;
+}
+
+exports.importExcel = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    const buffer = Buffer.from(file, "base64");
+    const workbook = xlsx.read(buffer, { type: "buffer" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    let inserted = 0;
+
+    for (const row of rows) {
+      if (!row.kode && !row.nama) continue; // skip jika row kosong
+
+      // mapping kolom Excel ke DB
+      const insert_data = {
+        created_by: userId,
+        kode: row.kode ?? null,
+        nama: row.nama ?? null,
+        keterangan: row.keterangan ?? null,
+        tanggal: parseExcelDate(row.tanggal),
+      };
+
+      // bikin format dinamis INSERT
+      const columns = Object.keys(insert_data).join(', ');
+      const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+      const values = Object.values(insert_data);
+
+      // SQL Server insert (auto OUTPUT id)
+      const sql = `INSERT INTO blank_h (${columns}) OUTPUT INSERTED.id VALUES (${placeholders})`;
+      await queryAsync(sql, values);
+
+      inserted++;
+    }
+
+    return { success: true, inserted };
+
+  } catch (err) {
+    console.error("❌ ERROR Import:", err);
+    return { success: false, error: err.message || err };
   }
 };
