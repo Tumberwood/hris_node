@@ -1373,6 +1373,109 @@
                       </form>
                     </div>
                   </div>
+                  
+                  <!-- Modal Detail FORM -->
+                  <div
+                    class="modal fade"
+                    id="m_karyawan_pergerakanModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="m_karyawan_pergerakanModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-xl" role="document">
+                      <form method="POST" action="/m_karyawan_pergerakan/" class="modal-content" id="m_karyawan_pergerakanForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="m_karyawan_pergerakanModalLabel">M_karyawan_pergerakan</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="m_karyawan_pergerakanId" />
+
+                            <div class="form-group" hidden>
+                              <label>start_at</label>
+                              <input
+                                type="text"
+                                name="start_at"
+                                id="m_karyawan_pergerakanstart_at"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="form-group" hidden>
+                              <label>id_m_karyawan</label>
+                              <input
+                                type="text"
+                                name="id_m_karyawan"
+                                id="m_karyawan_pergerakanid_m_karyawan"
+                                class="form-control"
+                              />
+                            </div>
+
+                            <div class="row">
+                              <div class="form-group col-md-6">
+                                <label for="tanggal">Tanggal Efektif</label>
+                                <input type="text" name="tanggal" id="m_karyawan_pergerakanTanggal"
+                                  class="form-control datePicker" autocomplete="off" / required>
+                              </div>
+                            </div>
+
+                            <div class="row">
+                              <div class="form-group col-md-6">
+                                <label>Jabatan</label>
+                                <select name="kd_jabatan" id="m_karyawan_pergerakanKd_jabatan" class="form-control select2bs4" style="width: 100%;" required>
+                                  <option value="0"></option>
+                                  {{#each select2_m_jabatan}}
+                                    <option value="{{this.id}}">{{this.nama}}</option>
+                                  {{/each}}
+                                </select>
+                              </div>
+                              <div class="form-group col-md-6">
+                                <label>Lokasi</label>
+                                <select name="kd_cabang" id="m_karyawan_pergerakanKd_cabang" class="form-control select2bs4" style="width: 100%;" required>
+                                  <option value="0"></option>
+                                  {{#each select2_m_cabang}}
+                                    <option value="{{this.id}}">{{this.nama}}</option>
+                                  {{/each}}
+                                </select>
+                              </div>
+                            </div>
+                            
+                            <div class="form-row">
+                              <div class="form-group col-md-6">
+                                <label>Golongan</label>
+                                <select name="kd_golongan_karyawan" id="m_karyawan_pergerakanKd_golongan_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                  <option value="0"></option>
+                                  {{#each select2_m_golongan_karyawan}}
+                                    <option value="{{this.id}}">{{this.nama}}</option>
+                                  {{/each}}
+                                </select>
+                              </div>
+                              <div class="form-group col-md-6">
+                                <label>Sub Golongan</label>
+                                <select name="kd_sub_golongan_karyawan" id="m_karyawan_pergerakanKd_sub_golongan_karyawan" class="form-control select2bs4" style="width: 100%;">
+                                  <option value="0"></option>
+                                  {{#each select2_m_sub_golongan_karyawan}}
+                                    <option value="{{this.id}}">{{this.nama}}</option>
+                                  {{/each}}
+                                </select>
+                              </div>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelM_karyawan_pergerakan">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitM_karyawan_pergerakan">Update M_karyawan_pergerakan</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseM_karyawan_pergerakan" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
 
                 </div>
               </div>
@@ -1669,6 +1772,38 @@
         { title: 'Tanggal Berakhir', data: 'tanggal_berakhir' },
         { title: 'Gaji Terakhir', data: 'nilai_gaji_terakhir' },
         { title: 'Alasan Berhenti', data: 'alasan_berhenti_kerja' },
+        { 
+          title: 'Active', 
+          data: 'is_active',
+          render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    },
+    
+    
+    {
+      name: "m_karyawan_pergerakan",
+      title: "PERGERAKAN KARYAWAN",
+      buttons: ['view'],
+      fields: [
+        'id_m_karyawan',
+        'kd_jabatan',
+        'kd_golongan_karyawan',
+        'kd_sub_golongan_karyawan',
+        'kd_cabang',
+        'tanggal',
+      ],
+      addUrl: "/m_karyawan_pergerakan",
+      nonaktifUrlPrefix: "/m_karyawan_pergerakan/nonaktif/",
+      set_focus: 'tanggal', //Set Focus Form
+      columns_detail: [
+        generateActionDetail('m_karyawan_pergerakan'), // Kolom Aksi
+        { title: 'ID', data: 'id' },
+        { title: 'Tanggal Efektif', data: 'tgl' },
+        { title: 'Jabatan', data: 'jabatan' },
+        { title: 'Lokasi', data: 'cabang' },
+        { title: 'Golongan', data: 'golongan_karyawan' },
+        { title: 'Sub Golongan', data: 'sub_golongan_karyawan' },
         { 
           title: 'Active', 
           data: 'is_active',
