@@ -872,11 +872,26 @@
                                     {{/each}}
                                   </select>
                                 </div>
+                              </div>
 
+                              <div class="form-row">
                                 <!-- Cabang -->
                                 <div class="form-group col-md-6">
                                   <label>Cabang</label>
                                   <select name="kd_cabang" id="m_karyawanKd_cabang" class="form-control select2bs4" style="width: 100%;" required>
+                                    <option value="0"></option>
+                                    {{#each select2_m_cabang}}
+                                      <option value="{{this.id}}">{{this.nama}}</option>
+                                    {{/each}}
+                                  </select>
+                                  <span class="form-text text-info">
+                                    <i class="fas fa-info-circle"></i> Lokasi Aktual
+                                  </span>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                  <label>Lokasi Costing</label>
+                                  <select name="kd_cabang_costing" id="m_karyawanKd_cabang_costing" class="form-control select2bs4" style="width: 100%;" required>
                                     <option value="0"></option>
                                     {{#each select2_m_cabang}}
                                       <option value="{{this.id}}">{{this.nama}}</option>
@@ -1369,6 +1384,7 @@
         'kd_sub_golongan_karyawan',
         'kd_company',
         'kd_cabang',
+        'kd_cabang_costing',
         'kd_divisi',
         'kd_departement',
         'kd_sub_departement',
