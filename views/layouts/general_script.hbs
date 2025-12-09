@@ -679,6 +679,14 @@
                         html += customHtml;
                     }
                 }
+                
+                html += `
+                    <button class="dropdown-item"
+                        onclick="viewLog('${data.id}', '${config.name}')"
+                        data-id="${data.id}">
+                        <i class="fas fa-clock"></i> Log
+                    </button>
+                `;
 
                 html += `</div></div>`;
                 return html;
@@ -1782,6 +1790,120 @@ function submitImportExcel() {
   };
 
   reader.readAsDataURL(file);
+}
+
+//VIEW ACTIVITY LOG
+function extractJSON(str) {
+  // Cari teks di dalam {...}
+  const match = str.match(/\{.*\}/);
+
+  if (!match) return null;
+
+  try {
+    return JSON.parse(match[0]);
+  } catch (e) {
+    console.warn("JSON parse gagal:", e);
+    return null;
+  }
+}
+
+function extractJSON(str) {
+
+  // Regex dukung nested JSON & non-greedy
+  const match = str.match(/\{(?:[^{}]|{[^{}]*})*\}/);
+
+  if (!match) return null;
+
+  try {
+    return JSON.parse(match[0]);
+  } catch (e) {
+    console.warn("JSON parse gagal:", e, match[0]);
+    return null;
+  }
+}
+
+
+// VIEW ACTIVITY LOG
+function viewLog(id, table){
+    $.ajax({
+        url: '/api/data/settings',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            method: 'getLog',
+            id: id,
+            table: table,
+            userId: '{{userId}}'
+        }),
+        success: function(res) {
+
+            const logsArray = res.data.data.recordset || [];
+
+            if (logsArray.length === 0) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'No Activity Found',
+                    text: 'Belum ada activity log untuk data ini.',
+                    position: 'top',
+                    customClass: { popup: 'swal-top-center' }
+                });
+                return;
+            }
+
+            // Format logs
+            let logs = logsArray.map(row => {
+
+                let icon = row.kode === "CREATE" ? "🆕" 
+                        : row.kode === "EDIT" ? "✏️"
+                        : row.kode === "NONAKTIF" ? "🗑️" 
+                        : "📌";
+
+                let parsed   = extractJSON(row.keterangan);
+                let formatted = parsed 
+                    ? JSON.stringify(parsed, null, 4) 
+                    : row.keterangan;
+
+                // Cek durasi jika ada setelah JSON
+                const durasiMatch = row.keterangan.match(/Durasi:\s*(.*)$/i);
+                if (durasiMatch && parsed) {
+                    formatted += `\n\nDurasi: ${durasiMatch[1]}`;
+                }
+
+                return `
+                <div style="border-left: 4px solid #4A90E2; padding-left:10px; margin-bottom:10px;">
+                    <strong class="text-log">${icon} [${row.kode}]</strong><br>
+                    <small class="text-log"><b>${moment(row.created_on).format("DD MMM YYYY HH:mm")}</b> by <b>${row.username}</b></small><br>
+                    <textarea 
+                        style="width:100%; height:auto; margin-top:5px; font-size:12px; white-space:pre; overflow:auto;" 
+                        rows="7" 
+                        readonly>${formatted}</textarea>
+                </div>`;
+            }).join("<hr>");
+
+            Swal.fire({
+                title: `Activity Log`,
+                html: `
+                    <div style="max-height:350px; overflow-y:auto; text-align:left;">
+                        ${logs}
+                    </div>
+                `,
+                width: 600,
+                confirmButtonText: 'Close',
+                position: 'top',
+                customClass: { popup: 'swal-top-center' }
+            });
+        },
+        error: function(err) {
+            console.error(err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error retrieving log',
+                text: 'Cek console untuk detail.',
+                position: 'top',
+                customClass: { popup: 'swal-top-center' }
+            });
+        }
+    });
 }
 
 </script>

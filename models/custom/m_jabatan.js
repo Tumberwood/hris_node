@@ -153,6 +153,20 @@ exports.select2_m_jabatan = async () => {
   return { select2_m_jabatan: rows };
 };
 
+// select2_m_assign
+exports.select2_m_assign = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_jabatan as id,
+      a.nama_jabatan nama
+    FROM m_jabatan a
+    WHERE a.is_active = 1
+      AND a.nama_jabatan LIKE '%act.%'
+    ORDER BY a.nama_jabatan ASC
+  `);
+  return { select2_m_assign: rows };
+};
+
 // select2_m_agama
 exports.select2_m_agama = async () => {
   const rows = await queryAsync(`

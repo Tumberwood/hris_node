@@ -291,3 +291,43 @@ exports.autoFillData = async ({ tbl_name, id_transaksi, fields_name }) => {
     };
   }
 };
+
+// Ambil activity log berdasarkan id transaksi & nama tabel
+exports.getLog = async ({ id, table }) => {
+  // SQL Query
+  const sql = `
+      SELECT
+          a.id,
+          a.id_transaksi,
+          a.nama,
+          a.kode,
+          a.username,
+          a.created_on,
+          a.keterangan
+      FROM activity_log a
+      WHERE a.nama = ? AND a.id_transaksi = ?
+      ORDER BY a.created_on DESC
+  `;
+
+  const params = [table, id];
+
+  try {
+    const rows = await queryAsync(sql, params);
+
+    return {
+      success: true,
+      data: rows,
+      sql,
+      params
+    };
+  } catch (err) {
+    console.error("Error getLog:", err);
+
+    return {
+      success: false,
+      sql,
+      params,
+      error: err.message
+    };
+  }
+};
