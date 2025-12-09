@@ -147,9 +147,9 @@ exports.select2_m_unit = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.kd_unit as id,
-      a.nama_unit nama
-    FROM m_unit a
-    ORDER BY a.nama_unit ASC
+      a.nama_model_unit nama
+    FROM m_model_unit a
+    ORDER BY a.nama_model_unit ASC
   `);
   return { select2_m_unit: rows };
 };
