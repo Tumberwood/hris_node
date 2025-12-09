@@ -54,6 +54,7 @@ exports.getData = async ({ id_header, is_active }) => {
     const sql = `
       SELECT 
         a.*,
+        FORMAT(a.tanggal, 'dd MMM yyyy') AS tgl,
         kd_karyawan_pendidikan as id,
         b.nama_jabatan jabatan,
         nama_cabang cabang,
