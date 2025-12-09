@@ -107,6 +107,11 @@
                                 DATA KEAHLIAN
                               </a>
                             </li>
+                            <li class="nav-item">
+                              <a class="nav-link" id="tab-pergerakan-tab" data-toggle="tab" href="#tab-pergerakan" role="tab" aria-controls="tab-pergerakan" aria-selected="false">
+                                DATA PERGERAKAN
+                              </a>
+                            </li>
                           </ul>
 
                           <!-- Tab Content -->
@@ -814,6 +819,12 @@
 
                               <h5>LISENSI</h5>
                               <table id="table-m_karyawan_lisensi" class="table table-bordered table-striped" style="width:100%">
+                                <thead></thead>
+                              </table>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="tab-pergerakan" role="tabpanel" aria-labelledby="tab-pergerakan-tab">                                                              
+                              <table id="table-m_karyawan_pergerakan" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
                             </div>
@@ -1821,6 +1832,36 @@
             { title: 'Tahun Lulus', data: 'tahun_akhir' },
             { title: 'Jurusan', data: 'jurusan' },
             { title: 'Nilai', data: 'nilai' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE pergerakan
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_pergerakan') ) {
+          $('#table-m_karyawan_pergerakan').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_pergerakan').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_pergerakan`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_pergerakan` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Jabatan', data: 'jabatan' },
+            { title: 'Lokasi', data: 'cabang' },
+            { title: 'Golongan', data: 'golongan_karyawan' },
+            { title: 'Sub Golongan', data: 'sub_golongan_karyawan' },
           ],
           responsive: true,
           processing: true,
