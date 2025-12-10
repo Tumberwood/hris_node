@@ -2,6 +2,9 @@ const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
 const moment = require('moment');
+const fs = require("fs");
+const path = require("path");
+const pdf = require('html-pdf-node');
 
 // Helper Promise wrapper
 async function queryAsync(sql, params = []) {
@@ -437,4 +440,69 @@ exports.select2_m_karyawan = async () => {
     ORDER BY a.nama_karyawan ASC
   `);
   return { select2_m_karyawan: rows };
+};
+
+//PRINT
+exports.generatePDF = async (res, filter = {}) => {
+  try {
+    // Ambil data dari DB
+    var rows = await queryAsync(
+      ` SELECT
+          a.*
+        FROM m_karyawan a
+        WHERE a.kd_karyawan = ?`,
+      [filter.id]
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).send('Data tidak ditemukan');
+    }
+
+    var data = rows.recordset[0];
+
+    // --- HTML template ---
+    var html = `
+      <!DOCTYPE html>
+      <html lang="id">
+      <head>
+      <meta charset="UTF-8">
+      <title>Data Karyawan</title>
+      <style>
+        body { font-family: Arial, sans-serif; font-size:14px; }
+        .wrapper { width: 100%; padding: 20px; }
+        .row { margin-bottom: 10px; }
+        .label { font-weight: bold; display: inline-block; width: 150px; }
+      </style>
+      </head>
+      <body>
+
+      <div class="wrapper">
+        <div class="row">
+          <span class="label">No Karyawan:</span>
+          <span>${data.no_karyawan}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Nama Karyawan:</span>
+          <span>${data.nama_karyawan}</span>
+        </div>
+      </div>
+
+      </body>
+      </html>
+      `
+    ;
+
+    // --- generate PDF ---
+    var file = { content: html };
+    var options = { format: 'A4', printBackground: true };
+    var buffer = await pdf.generatePdf(file, options);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.send(buffer);
+
+  } catch (err) {
+    console.error('PDF Error:', err);
+    res.status(500).send('Gagal generate PDF: ' + err.message);
+  }
 };

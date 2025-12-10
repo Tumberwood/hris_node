@@ -1440,6 +1440,16 @@
       filter: ['SP','SB'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [3,4], //Untuk menentukan Filter apa saja
       order: [[2, 'asc']],
+      custom_button_row: function(row) {
+          return `
+           <!-- Tombol Print by ID -->
+            <button type="button" 
+                class="dropdown-item text-primary" 
+                onclick="window.open('/pdf/m_karyawan_1?id=${row.id}', '_blank')">
+                <i class="fa fa-print"></i> Print
+            </button>
+          `;
+      },
       columns: 
       [
         { data: 'kd_karyawan', visible: false },
