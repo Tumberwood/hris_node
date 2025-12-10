@@ -19,13 +19,26 @@ class ActivityLogger {
         startOn = moment().utcOffset(7);
       } else {
         startOn = dataRows && dataRows.start_at
-          ? moment(dataRows.start_at).utcOffset(7)
+          ? moment.utc(dataRows.start_at)
           : null;
       }
 
-      const finishOn = moment().utcOffset(7);
-      let durasiDetik = startOn ? finishOn.diff(startOn, 'seconds') : 0;
-      durasiDetik = Math.max(durasiDetik, 0);
+      var finishOn = moment().utcOffset(7);
+      // console.log('startOn: '+startOn);
+      // console.log('finishOn: '+finishOn);
+      // console.log('startOn tgl: '+startOn.format('YYYY-MM-DD HH:mm:ss'));
+      // console.log('finishOn tgl: '+finishOn.format('YYYY-MM-DD HH:mm:ss'));
+
+      var query_durasi = `
+          SELECT DATEDIFF(
+              SECOND,
+              CAST('${startOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME),
+              CAST('${finishOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME)
+          ) AS selisih_detik;
+      `;
+      
+      var result_durasi = await queryAsync(query_durasi);
+      var durasiDetik = result_durasi?.recordset?.[0]?.selisih_detik ?? 0;
 
       const fullKeterangan = keterangan
         ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik} detik`
