@@ -44,7 +44,7 @@ async function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async (data = {}) => {
-  let where = 'WHERE 1';
+  let where = `WHERE a.nama_bank_group LIKE '%bank%'`;
   if (data.is_active) {
     where = ` AND a.is_active IN (${data.is_active})`;
   }
@@ -54,7 +54,7 @@ exports.getData = async (data = {}) => {
       a.* ,
       kd_group_bank as id
     FROM m_group_bank as a
-    ${where} AND a.nama_bank_group LIKE '%bank%'
+    ${where}
     ORDER BY a.kd_group_bank ASC
   `);
   return { m_group_bank_table: rows };
