@@ -129,28 +129,3 @@ exports.select2_m_company = async () => {
   `);
   return { select2_m_company: rows };
 };
-
-// select2_m_bank_group
-exports.select2_m_bank_group = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_bank_group as id,
-      a.nama_bank_group nama
-    FROM m_bank_group a
-    WHERE a.nama_bank_group LIKE '%bank%'
-    ORDER BY a.nama_bank_group ASC
-  `);
-  return { select2_m_bank_group: rows };
-};
-
-// select2_m_unit
-exports.select2_m_unit = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_model_unit as id,
-      a.nama_model_unit nama
-    FROM m_model_unit a
-    ORDER BY a.nama_model_unit ASC
-  `);
-  return { select2_m_unit: rows };
-};
