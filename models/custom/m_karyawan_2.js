@@ -71,7 +71,7 @@ exports.getData = async (data = {}) => {
 
     LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
     LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
-    ${where}
+    ${where} AND a.is_karyawan = 1
     ORDER BY a.kd_karyawan ASC
   `);
   return { m_karyawan_2_table: rows };
@@ -276,17 +276,4 @@ exports.nonaktifData = async (id) => {
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
-};
-
-// select2_m_karyawan
-exports.select2_m_karyawan = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_karyawan as id,
-      a.nama_karyawan nama
-    FROM m_karyawan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_karyawan ASC
-  `);
-  return { select2_m_karyawan: rows };
 };
