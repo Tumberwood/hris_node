@@ -46,7 +46,7 @@ async function queryAsync(sql, params = []) {
 exports.getData = async (data = {}) => {
   let where = `WHERE a.nama_bank_group LIKE '%bank%'`;
   if (data.is_active) {
-    where = ` AND a.is_active IN (${data.is_active})`;
+    where += ` AND a.is_active IN (${data.is_active})`;
   }
 
   const rows = await queryAsync(`
