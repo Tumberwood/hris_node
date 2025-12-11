@@ -44,9 +44,9 @@ async function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async (data = {}) => {
-  let where = '';
+  let where = 'WHERE 1';
   if (data.is_active) {
-    where = `WHERE a.is_active IN (${data.is_active})`;
+    where = ` AND a.is_active IN (${data.is_active})`;
   }
 
   const rows = await queryAsync(`
