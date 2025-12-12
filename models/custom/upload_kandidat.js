@@ -74,7 +74,7 @@ exports.getData = async (data = {}) => {
     ${where} AND a.is_karyawan IS NULL
     ORDER BY a.kd_karyawan ASC
   `);
-  return { m_karyawan_3_table: rows };
+  return { upload_kandidat_table: rows };
 };
 
 // Ambil satu data untuk edit
