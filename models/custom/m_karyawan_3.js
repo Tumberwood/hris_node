@@ -98,6 +98,7 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     kd_karyawan: id_increment,
     created_by: userId,
+    is_karyawan: 1,
     start_at: data.start_at,
 
     no_karyawan: data.no_karyawan,
