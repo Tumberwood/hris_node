@@ -307,7 +307,8 @@ app.use(async (req, res, next) => {
   }
 });
 
-hbs.registerHelper('renderMenu', function(hris_menus, options) {
+// hbs.registerHelper('renderMenu', function(hris_menus, options) {
+hbs.registerHelper('renderMenu', function(hris_menus = [], options) {
   const level = options.hash.level || 0;
   const ulClass = level === 0 ? 'nav nav-pills nav-sidebar flex-column' : 'nav nav-treeview';
 

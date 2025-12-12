@@ -56,11 +56,15 @@ exports.getData = async (data = {}) => {
     FORMAT(a.tanggal_selesai, 'dd MMM yyyy') tgl_selesai,
     atasan_l.nama_karyawan atasan_l,
     atasan_tl.nama_karyawan atasan_tl,
+    b.nama_jabatan jabatan,
+    d.nama_cabang cabang,
     m_karyawan.nama_karyawan kandidat
   FROM hris_kontrak_kerja a
   LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
   LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
   LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+  LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+  LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
   ${where}
   ORDER BY a.id ASC
   `);

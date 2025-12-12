@@ -161,7 +161,7 @@ exports.select2_m_assign = async () => {
       a.nama_jabatan nama
     FROM m_jabatan a
     WHERE a.is_active = 1
-      AND a.nama_jabatan LIKE '%act.%'
+      AND a.nama_jabatan LIKE 'ACT%'
     ORDER BY a.nama_jabatan ASC
   `);
   return { select2_m_assign: rows };
