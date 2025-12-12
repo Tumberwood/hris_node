@@ -2,6 +2,7 @@ const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
 const moment = require('moment');
+const xlsx = require("xlsx");
 
 // Helper Promise wrapper
 async function queryAsync(sql, params = []) {
@@ -340,4 +341,192 @@ exports.select2_m_kandidat = async () => {
     ORDER BY a.nama_karyawan ASC
   `);
   return { select2_m_kandidat: rows };
+};
+
+// konversi Excel date (number) atau string ke MySQL YYYY-MM-DD
+function parseExcelDate(value) {
+  if (!value) return null;
+
+  if (typeof value === 'number') {
+    // Excel serial date simple: pakai epoch 25569 + milidetik
+    const date = new Date((value - 25569) * 86400 * 1000);
+    return moment(date).format('YYYY-MM-DD');
+  }
+
+  if (typeof value === 'string') {
+    const m = moment(value, ['DD/MM/YYYY','DD MMM YYYY','YYYY-MM-DD'], true);
+    if (m.isValid()) return m.format('YYYY-MM-DD');
+  }
+
+  return null;
+}
+
+exports.importExcel = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    var buffer = Buffer.from(file, "base64");
+    var workbook = xlsx.read(buffer, { type: "buffer" });
+    var sheet = workbook.Sheets[workbook.SheetNames[0]];
+    var rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    let inserted = 0;
+
+    for (var row of rows) {
+      if (!row['NAMA']) continue; // skip jika row kosong
+          
+      var last_id = await queryAsync(`
+        SELECT 
+          CAST(MAX(CAST(a.kd_karyawan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+        FROM m_karyawan a
+        `
+      );
+      
+      var kd_karyawan = last_id[0].c_id;
+          
+      // STATUS KARYAWAN
+      var status_karyawan = await queryAsync(`
+        SELECT 
+          COALESCE(kd_status_karyawan, 0) AS id
+        FROM m_status_karyawan
+        WHERE nama_status_karyawan = '${row['Status Karyawan']}'
+      `);
+
+      var kd_status_karyawan = status_karyawan[0]?.id ?? 0;
+          
+      // bank_group
+      var bank_group = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_bank_group AS VARCHAR(50)), '0') AS id
+        FROM m_bank_group
+        WHERE nama_bank_group = '${row['NAMA BANK']}'
+      `);
+
+      var kd_bank_group = bank_group[0]?.id ?? 0;
+          
+      // status_pajak
+      var status_pajak = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_status_pajak AS VARCHAR(50)), '0') AS id
+        FROM m_status_pajak
+        WHERE nama_status_pajak = '${row['STATUS PAJAK']}'
+      `);
+
+      var kd_status_pajak = status_pajak[0]?.id ?? 0;
+          
+      // kd_kota_poh
+      var kota_poh = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_kota AS VARCHAR(50)), '0') AS id
+        FROM m_kota
+        WHERE nama_kota = '${row['POH']}'
+      `);
+
+      var kd_kota_poh = kota_poh[0]?.id ?? 0;
+          
+      // kd_kota_poo
+      var kota_poo = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_kota AS VARCHAR(50)), '0') AS id
+        FROM m_kota
+        WHERE nama_kota = '${row['POO']}'
+      `);
+
+      var kd_kota_poo = kota_poo[0]?.id ?? 0;
+
+      // agama
+      var agama = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_agama AS VARCHAR(50)), '0') AS id
+        FROM m_agama
+        WHERE nama_agama = '${row['AGAMA']}'
+      `);
+
+      var kd_agama = agama[0]?.id ?? 0;
+
+      // mapping kolom Excel / form ke DB
+      var insert_data = {
+        created_by: userId,
+        kd_karyawan: kd_karyawan,
+        
+        //DATA INTI
+        no_karyawan: row['NIK'] ?? null,
+        nama_karyawan: row['NAMA'] ?? null,
+        kd_status_karyawan: kd_status_karyawan || '0',
+        tgl_group: parseExcelDate(row['Tanggal Group']),
+        tgl_masuk: parseExcelDate(row['Tanggal Masuk']),
+        tgl_awal_kontrak: parseExcelDate(row['Tanggal Awal Kontrak']),
+        tgl_akhir_kontrak: parseExcelDate(row['Tanggal Akhir Kontrak']),
+        tgl_tetap: parseExcelDate(row['Tanggal Tetap']),
+        tgl_keluar: parseExcelDate(row['Tanggal Keluar']),
+        no_kk: row['KK'] ?? null,
+        no_ktp: row['KTP'] ?? null,
+        no_sim: row['SIM'] ?? null,
+        no_npwp: row['NPWP'] ?? null,
+        no_bpjs: row['BPJS KES'] ?? null,
+        no_jamsostek: row['BPJS TK'] ?? null,
+        dapen: row['DAPEN'] ?? null,
+        no_rekening_bank: row['NOMOR REKENING'] ?? null,
+        nama_rekening: row['NAMA REKENING'] ?? null,
+        kd_bank_group: kd_bank_group,
+        kawin_tidak: row['KAWIN / TIDAK KAWIN'] ?? '',
+        jumlah_anak: row['JUMLAH ANAK'] ?? '0',
+        kd_status_pajak: kd_status_pajak,
+        kd_kota_poh: kd_kota_poh,
+        kd_kota_poo: kd_kota_poo,
+
+        //PRIBADI
+        tempat_lahir: row['TEMPAT LAHIR'] ?? null,
+        tgl_lahir: parseExcelDate(row['TANGGAL LAHIR']),
+        gender: row['JENIS KELAMIN'] ?? '',
+        kd_agama: kd_agama,
+        alamat: row['ALAMAT DOMISILI'] ?? null,
+        alamat_ktp: row['ALAMAT KTP'] ?? null,
+        telepon: row['NOMOR TELEPON'] ?? null,
+        no_hp1: row['NOMOR HANDPHONE'] ?? null,
+        email1: row['EMAIL'] ?? null,
+        golongan_darah: row['GOL DARAH'] ?? '',
+        pernikahan: row['STATUS PERNIKAHAN'] ?? '',
+        tgl_nikah: parseExcelDate(row['TANGGAL MENIKAH/CERAI']),
+        nama_darurat: row['NAMA KONTAK DARURAT'] ?? null,
+        hubungan_darurat: row['JENIS HUBUNGAN KONTAK DARURAT'] ?? '',
+        alamat_darurat: row['ALAMAT DARURAT'] ?? null,
+        telepon_darurat: row['NOMOR TELEPON DARURAT'] ?? null,
+        no_baju: row['UKURAN BAJU'] ?? '',
+        no_celana: row['UKURAN CELANA'] ?? null,
+        no_sepatu: row['UKURAN SEPATU'] ?? null
+      };
+
+      // // mapping kolom Excel ke DB
+      // var insert_data = {
+      //   created_by: userId,
+      //   kd_status_karyawan: kd_status_karyawan,
+      //   kd_karyawan: kd_karyawan,
+      //   no_karyawan: row['NIK'] ?? null,
+      //   nama_karyawan: row['NAMA'] ?? null,
+      //   tgl_group: parseExcelDate(row['Tanggal Group']),
+      //   tgl_masuk: parseExcelDate(row['Tanggal Masuk']),
+      //   tgl_awal_kontrak: parseExcelDate(row['Tanggal Awal Kontrak']),
+      //   tgl_akhir_kontrak: parseExcelDate(row['Tanggal Akhir Kontrak']),
+      //   tgl_tetap: parseExcelDate(row['Tanggal Tetap']),
+      // };
+
+      // bikin format dinamis INSERT
+      var columns = Object.keys(insert_data).join(', ');
+      var placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+      var values = Object.values(insert_data);
+
+      // SQL Server insert (auto OUTPUT id)
+      var sql = `INSERT INTO m_karyawan (${columns}) OUTPUT INSERTED.kd_karyawan VALUES (${placeholders})`;
+      await queryAsync(sql, values);
+
+      inserted++;
+    }
+
+    return { success: true, inserted };
+
+  } catch (err) {
+    console.error("❌ ERROR Import:", err);
+    return { success: false, error: err.message || err };
+  }
 };

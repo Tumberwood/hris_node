@@ -17,6 +17,47 @@
     {{> navbar_admin}}
     {{> sidebar_admin}}
 
+    <div class="modal fade" id="modalImportExcel" tabindex="-1" role="dialog" aria-labelledby="modalImportExcelLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title" id="modalImportExcelLabel"><i class="fa fa-upload"></i> Import Data</h5>
+            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <form id="formImportExcel" enctype="multipart/form-data">
+              <input type="hidden" id="importModel" name="model">
+
+              <div class="form-group mb-3">
+                <label>
+                    Pilih File (.xlsx / .xls / .csv)
+                    <!-- Tombol download template -->
+                    <a href="/public/print/kandidat_template.xlsx" 
+                      class="btn btn-sm btn-primary ms-2 ml-2" 
+                      download>
+                      Download Template
+                    </a>
+                </label>
+                <input type="file" class="form-control" name="file" accept=".xlsx,.xls,.csv" required>
+            </div>
+            </form>
+
+            <div id="importStatus" style="display:none;" class="alert mt-2"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-success" onclick="submitImportExcel()">Import</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
     <div class="content-wrapper">
       <div class="container-fluid">
         <br>
@@ -945,7 +986,7 @@
       filter: ['SP','SB'],  // SP: Search Panes | SB: Search Builder | Filter: Button Filter
       field_filter: [3,4], //Untuk menentukan Filter apa saja
       order: [[2, 'asc']],
-      buttons: [''],
+      buttons: ['view'],
       columns: 
       [
         { data: 'kd_karyawan', visible: false },
@@ -964,9 +1005,82 @@
             render: d => d ? 'Ya' : 'Tidak'
         }
       ],
+      custom_button_top: [
+        {
+          text: '<i class="fa fa-file-excel"></i> Import Excel',
+          className: 'btn btn-success btn-sm',
+          action: function (e, dt, node, configBtn) {
+              openImportModal('upload_kandidat');
+          }
+        }
+      ],
     },
     
   ];
+
+function openImportModal(modelName) {
+  currentModel = modelName;
+  document.getElementById("importModel").value = modelName;
+  document.getElementById("formImportExcel").reset();
+  document.getElementById("importStatus").style.display = "none";
+
+  const modalEl = document.getElementById('modalImportExcel');
+  importModal = new bootstrap.Modal(modalEl); // simpan instance
+  importModal.show();
+}
+
+function submitImportExcel() {
+  const fileInput = $("#formImportExcel input[type='file']")[0];
+
+  if (!fileInput.files.length) {
+    Swal.fire("Gagal!", "Pilih file dulu!", "warning");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function (e) {
+    const base64 = e.target.result.split(",")[1]; // ambil data base64
+
+    // Kirim JSON biasa, bukan FormData
+    const payload = {
+      method: "importExcel",
+      file: base64
+    };
+
+    $.ajax({
+      url: `/api/data/${currentModel}`,
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify(payload),
+      beforeSend: function () {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-warning")
+          .show()
+          .html("⏳ Sedang proses import...");
+      },
+      success: function (res) {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-success")
+          .html("🎉 Import berhasil!");
+
+        $(`#m_karyawanTable`).DataTable().ajax.reload(null, false);
+        if (typeof importModal !== "undefined") importModal.hide();
+      },
+      error: function (xhr) {
+        $("#importStatus")
+          .removeClass()
+          .addClass("alert alert-danger")
+          .html("❌ Error: " + (xhr.responseJSON?.error || "Gagal Import"));
+      },
+    });
+  };
+
+  reader.readAsDataURL(file);
+}
 
   $(function () {
     masterHeader(configs)
