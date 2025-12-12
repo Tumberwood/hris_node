@@ -444,6 +444,176 @@ exports.importExcel = async ({ file, userId }) => {
 
       var kd_agama = agama[0]?.id ?? 0;
 
+      // jabatan
+      var jabatan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_jabatan AS VARCHAR(50)), '0') AS id
+        FROM m_jabatan
+        WHERE nama_jabatan = '${row['POSISI']}'
+      `);
+
+      var kd_jabatan = jabatan[0]?.id ?? 0;
+
+      // jabatan
+      var jabatan_assign = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_jabatan AS VARCHAR(50)), '0') AS id
+        FROM m_jabatan
+        WHERE nama_jabatan = '${row['ASSIGN']}'
+      `);
+
+      var kd_jabatan_assign = jabatan_assign[0]?.id ?? 0;
+
+      // kategori_jabatan
+      var kategori_jabatan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_kategori_jabatan AS VARCHAR(50)), '0') AS id
+        FROM m_kategori_jabatan
+        WHERE nama_kategori_jabatan = '${row['KATEGORI']}'
+      `);
+
+      var kd_kategori_jabatan = kategori_jabatan[0]?.id ?? 0;
+
+      // level_karyawan
+      var level_karyawan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_level_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_level_karyawan
+        WHERE nama_level_karyawan = '${row['Rank']}'
+      `);
+
+      var kd_level_karyawan = level_karyawan[0]?.id ?? 0;
+
+      // golongan_karyawan
+      var golongan_karyawan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_golongan_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_golongan_karyawan
+        WHERE nama_golongan_karyawan = '${row['Golongan']}'
+      `);
+
+      var kd_golongan_karyawan = golongan_karyawan[0]?.id ?? 0;
+
+      // sub_golongan_karyawan
+      var sub_golongan_karyawan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_sub_golongan_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_sub_golongan_karyawan
+        WHERE nama_sub_golongan_karyawan = '${row['Sub Golongan']}'
+      `);
+
+      var kd_sub_golongan_karyawan = sub_golongan_karyawan[0]?.id ?? 0;
+
+      // company
+      var company = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_company AS VARCHAR(50)), '0') AS id
+        FROM m_company
+        WHERE nama_company = '${row['Company']}'
+      `);
+
+      var kd_company = company[0]?.id ?? 0;
+
+      // cabang
+      var cabang = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_cabang AS VARCHAR(50)), '0') AS id
+        FROM m_cabang
+        WHERE nama_cabang = '${row['Cabang']}'
+      `);
+
+      var kd_cabang = cabang[0]?.id ?? 0;
+
+      // cabang_costing
+      var cabang_costing = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_cabang AS VARCHAR(50)), '0') AS id
+        FROM m_cabang
+        WHERE nama_cabang = '${row['Lokasi Costing']}'
+      `);
+
+      var kd_cabang_costing = cabang_costing[0]?.id ?? 0;
+
+      // divisi
+      var divisi = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_divisi AS VARCHAR(50)), '0') AS id
+        FROM m_divisi
+        WHERE nama_divisi = '${row['Divisi']}'
+      `);
+
+      var kd_divisi = divisi[0]?.id ?? 0;
+
+      // departement
+      var departement = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_departement AS VARCHAR(50)), '0') AS id
+        FROM m_departement
+        WHERE nama_departement = '${row['Departemen']}'
+      `);
+
+      var kd_departement = departement[0]?.id ?? 0;
+
+      // sub_departement
+      var sub_departement = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_sub_departement AS VARCHAR(50)), '0') AS id
+        FROM m_sub_departement
+        WHERE nama_sub_departement = '${row['Sub Departemen']}'
+      `);
+
+      var kd_sub_departement = sub_departement[0]?.id ?? 0;
+
+      // section
+      var section = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_section AS VARCHAR(50)), '0') AS id
+        FROM m_section
+        WHERE nama_section = '${row['Section']}'
+      `);
+
+      var kd_section = section[0]?.id ?? 0;
+
+      // jenis_karyawan
+      var jenis_karyawan = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_jenis_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_jenis_karyawan
+        WHERE nama_jenis_karyawan = '${row['Jenis Karyawan']}'
+      `);
+
+      var kd_jenis_karyawan = jenis_karyawan[0]?.id ?? 0;
+
+      // unit_dibawa
+      var unit_dibawa = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_unit_dibawa AS VARCHAR(50)), '0') AS id
+        FROM m_unit_dibawa
+        WHERE nama_unit_dibawa = '${row['UNIT YANG DIBAWA']}'
+      `);
+
+      var kd_unit = unit_dibawa[0]?.id ?? 0;
+
+      // atasan_l
+      var atasan_l = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_karyawan
+        WHERE nama_karyawan = '${row['Atasan Langsung']}'
+      `);
+
+      var kd_karyawan_atasan_l = atasan_l[0]?.id ?? 0;
+
+      // atasan_tl
+      var atasan_tl = await queryAsync(`
+        SELECT 
+          COALESCE(CAST(kd_karyawan AS VARCHAR(50)), '0') AS id
+        FROM m_karyawan
+        WHERE nama_karyawan = '${row['Atasan Tidak Langsung']}'
+      `);
+
+      var kd_karyawan_atasan_tl = atasan_tl[0]?.id ?? 0;
+
       // mapping kolom Excel / form ke DB
       var insert_data = {
         created_by: userId,
@@ -494,22 +664,27 @@ exports.importExcel = async ({ file, userId }) => {
         telepon_darurat: row['NOMOR TELEPON DARURAT'] ?? null,
         no_baju: row['UKURAN BAJU'] ?? '',
         no_celana: row['UKURAN CELANA'] ?? null,
-        no_sepatu: row['UKURAN SEPATU'] ?? null
-      };
+        no_sepatu: row['UKURAN SEPATU'] ?? null,
 
-      // // mapping kolom Excel ke DB
-      // var insert_data = {
-      //   created_by: userId,
-      //   kd_status_karyawan: kd_status_karyawan,
-      //   kd_karyawan: kd_karyawan,
-      //   no_karyawan: row['NIK'] ?? null,
-      //   nama_karyawan: row['NAMA'] ?? null,
-      //   tgl_group: parseExcelDate(row['Tanggal Group']),
-      //   tgl_masuk: parseExcelDate(row['Tanggal Masuk']),
-      //   tgl_awal_kontrak: parseExcelDate(row['Tanggal Awal Kontrak']),
-      //   tgl_akhir_kontrak: parseExcelDate(row['Tanggal Akhir Kontrak']),
-      //   tgl_tetap: parseExcelDate(row['Tanggal Tetap']),
-      // };
+        //ORGANISASI
+        kd_jabatan: kd_jabatan,
+        kd_jabatan_assign: kd_jabatan_assign,
+        kd_kategori_jabatan: kd_kategori_jabatan,
+        kd_level_karyawan: kd_level_karyawan,
+        kd_golongan_karyawan: kd_golongan_karyawan,
+        kd_sub_golongan_karyawan: kd_sub_golongan_karyawan,
+        kd_company: kd_company,
+        kd_cabang: kd_cabang,
+        kd_cabang_costing: kd_cabang_costing,
+        kd_divisi: kd_divisi,
+        kd_departement: kd_departement,
+        kd_sub_departement: kd_sub_departement,
+        kd_section: kd_section,
+        kd_jenis_karyawan: kd_jenis_karyawan,
+        kd_unit: kd_unit,
+        kd_karyawan_atasan_l: kd_karyawan_atasan_l,
+        kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
+      };
 
       // bikin format dinamis INSERT
       var columns = Object.keys(insert_data).join(', ');
