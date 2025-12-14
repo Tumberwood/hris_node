@@ -695,6 +695,57 @@ exports.importExcel = async ({ file, userId }) => {
       var sql = `INSERT INTO m_karyawan (${columns}) OUTPUT INSERTED.kd_karyawan VALUES (${placeholders})`;
       await queryAsync(sql, values);
 
+      //console.log('kd_karyawan: '+kd_karyawan); //kd_karyawan: 1000002700000001113
+      
+      // ==================================
+      // ACTIVITY LOG UPLOAD KARYAWAN
+      // ==================================
+      const jsonData = JSON.stringify({
+        source: 'IMPORT_EXCEL',
+        row_excel: inserted + 1,
+        data_excel: row,
+        data_insert: insert_data
+      });
+
+      const startOn = moment().format('YYYY-MM-DD HH:mm:ss');
+      const finishOn = startOn;
+      const durasiDetik = 0;
+
+      const sql_log = `
+      BEGIN TRY
+        INSERT INTO activity_log
+        (
+          id_transaksi,
+          kode,
+          nama,
+          keterangan,
+          created_by,
+          start_on,
+          finish_on,
+          created_on,
+          durasi_detik
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      END TRY
+      BEGIN CATCH
+        -- DIABAIKAN: log tidak boleh menggagalkan import
+      END CATCH
+      `;
+
+      const params_log = [
+        kd_karyawan,      // id_transaksi
+        'UPLOAD',         // kode
+        'm_karyawan',     // nama
+        jsonData,         // keterangan
+        userId,           // created_by
+        startOn,
+        finishOn,
+        finishOn,
+        durasiDetik
+      ];
+
+      await queryAsync(sql_log, params_log);
+
       inserted++;
     }
 

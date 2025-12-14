@@ -85,21 +85,21 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: kd_karyawan,
-    kd_divisi: kd_divisi,
-    kd_departement: kd_departement,
-    kd_level_karyawan: kd_level_karyawan,
-    kd_jabatan: kd_jabatan,
-    kd_cabang: kd_cabang,
-    kd_status_karyawan: kd_status_karyawan,
-    keputusan: keputusan,
-    jenis: jenis,
+    kd_karyawan: data.kd_karyawan,
+    kd_divisi: data.kd_divisi,
+    kd_departement: data.kd_departement,
+    kd_level_karyawan: data.kd_level_karyawan,
+    kd_jabatan: data.kd_jabatan,
+    kd_cabang: data.kd_cabang,
+    kd_status_karyawan: data.kd_status_karyawan,
+    keputusan: data.keputusan,
+    jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    kd_karyawan_atasan_l: kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
-    kd_kota_poh: kd_kota_poh,
-    keterangan: keterangan,
+    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
+    kd_kota_poh: data.kd_kota_poh,
+    keterangan: data.keterangan,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -108,6 +108,15 @@ exports.insertData = async (data, userId) => {
 
   const sql = `INSERT INTO hris_kontrak_kerja (${columns}) VALUES (${placeholders})`;
   const result = await queryAsync(sql, values);
+
+  // 2. Generate kode otomatis setelah insert
+  try {
+    const generator = new CodeGenerator('hris_kontrak_kerja'); // cukup nama tabel
+    await generator.generate(result.insertId, { state: 1 }); // state 1 itu untuk generate kode | state 0 tidak generate kode atau bisa hapus saja coding generate codenya
+  } catch (err) {
+    console.error('Generate kode gagal:', err);
+  }
+
   
   return { id: result.insertId, table: 'hris_kontrak_kerja' };
 };
@@ -119,21 +128,21 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan: kd_karyawan,
-    kd_divisi: kd_divisi,
-    kd_departement: kd_departement,
-    kd_level_karyawan: kd_level_karyawan,
-    kd_jabatan: kd_jabatan,
-    kd_cabang: kd_cabang,
-    kd_status_karyawan: kd_status_karyawan,
-    keputusan: keputusan,
-    jenis: jenis,
+    kd_karyawan: data.kd_karyawan,
+    kd_divisi: data.kd_divisi,
+    kd_departement: data.kd_departement,
+    kd_level_karyawan: data.kd_level_karyawan,
+    kd_jabatan: data.kd_jabatan,
+    kd_cabang: data.kd_cabang,
+    kd_status_karyawan: data.kd_status_karyawan,
+    keputusan: data.keputusan,
+    jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    kd_karyawan_atasan_l: kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
-    kd_kota_poh: kd_kota_poh,
-    keterangan: keterangan,
+    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
+    kd_kota_poh: data.kd_kota_poh,
+    keterangan: data.keterangan,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
@@ -160,30 +169,219 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE hris_kontrak_kerja SET is_active = 1 WHERE id = ?', [id]);
 };
 
-exports.updateAtasan = async ({ id}) => {
-  var row = await queryAsync(`
-    SELECT
-      kd_karyawan_lama,
-      kd_karyawan_baru
-    FROM hris_kontrak_kerja a
-    WHERE a.id = ${id} AND a.is_active = 1 
-  `);
-  // console.log(row);
-  console.log(row.recordset);
-  
+exports.confirm = async (data = {}) => {
+  const {
+    id,
+    kd_karyawan,
+    kd_kota_poh,
+    kd_status_karyawan,
+    kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl,
+    tgl_awal_kontrak,
+    tgl_akhir_kontrak
+  } = data;
 
   try {
-      await queryAsync(
-          `UPDATE m_karyawan
-          SET kd_karyawan_atasan_l = ${row.recordset[0].kd_karyawan_baru}
-          WHERE kd_karyawan_atasan_l = ${row.recordset[0].kd_karyawan_lama}
-          `
-      );
+    // =====================
+    // UPDATE KONTRAK
+    // =====================
+    const qu_kontrak = `
+      UPDATE hris_kontrak_kerja
+      SET is_confirm = 1
+      WHERE id = ?
+    `;
+    const params_kontrak = [id];
+    const confirm_kontrak = await queryAsync(qu_kontrak, params_kontrak);
 
-      // selalu return object, mirip getData
-      return { success: true };
+    if (!confirm_kontrak || confirm_kontrak.affectedRows === 0) {
+      return {
+        success: false,
+        message: 'Data kontrak tidak ditemukan / tidak terupdate',
+        debug: { sql: qu_kontrak, params: params_kontrak }
+      };
+    }
+
+    // ==================================
+    // ACTIVITY LOG CONFIRM KONTRAK KERJA
+    // ==================================
+    
+    const [kontrak] = await queryAsync(`
+      SELECT *
+      FROM hris_kontrak_kerja
+      WHERE id = ?
+    `, [id]);
+
+    const jsonData = JSON.stringify(kontrak);
+
+    const startOn = moment();
+    const finishOn = moment();
+    const durasiDetik = 0;
+
+    const kode = 'CONFIRM';
+    const nama = 'hris_kontrak_kerja';
+
+    const fullKeterangan = `Data: ${jsonData} | Durasi: ${durasiDetik} detik`;
+    
+    const sql_log = `
+      INSERT INTO activity_log
+      (
+        id_transaksi,
+        kode,
+        nama,
+        keterangan,
+        created_by,
+        username,
+        start_on,
+        finish_on,
+        created_on,
+        durasi_detik
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const params_log = [
+      id,                    // id_transaksi (id kontrak)
+      'CONFIRM',             // kode
+      'hris_kontrak_kerja',  // nama tabel
+      fullKeterangan,        // keterangan + JSON
+      data.userId,           
+      data.username,           
+      startOn.format('YYYY-MM-DD HH:mm:ss'),
+      finishOn.format('YYYY-MM-DD HH:mm:ss'),
+      finishOn.format('YYYY-MM-DD HH:mm:ss'),
+      durasiDetik
+    ];
+
+    await queryAsync(sql_log, params_log);
+
+    // =====================
+    // UPDATE KARYAWAN
+    // =====================
+    const qu_karyawan = `
+      UPDATE m_karyawan SET 
+        tgl_awal_kontrak = ?,
+        tgl_akhir_kontrak = ?,
+        kd_kota_poh = ?,
+        kd_status_karyawan = ?,
+        kd_karyawan_atasan_l = ?,
+        kd_karyawan_atasan_tl = ?,
+        is_karyawan = 1
+      WHERE kd_karyawan = ?
+    `;
+    const params_karyawan = [
+      tgl_awal_kontrak,
+      tgl_akhir_kontrak,
+      kd_kota_poh,
+      kd_status_karyawan,
+      kd_karyawan_atasan_l,
+      kd_karyawan_atasan_tl,
+      kd_karyawan
+    ];
+
+    const confirm_karyawan = await queryAsync(qu_karyawan, params_karyawan);
+
+    if (!confirm_karyawan || confirm_karyawan.affectedRows === 0) {
+      return {
+        success: false,
+        message: 'Data karyawan tidak ditemukan / tidak terupdate',
+        debug: { sql: qu_karyawan, params: params_karyawan }
+      };
+    }
+
+    // =====================
+    // SELECT DATA KARYAWAN
+    // =====================
+    const [karyawan] = await queryAsync(`
+      SELECT 
+        *
+      FROM m_karyawan
+      WHERE kd_karyawan = ?
+    `, [kd_karyawan]);
+
+    if (!karyawan) {
+      return {
+        success: false,
+        message: 'Data karyawan tidak ditemukan saat select pergerakan'
+      };
+    }
+
+    // =====================
+    // GENERATE ID PERGERAKAN
+    // =====================
+    const row = await queryAsync(`
+      SELECT 
+        CAST(MAX(CAST(kd_karyawan_pergerakan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+      FROM m_karyawan_pergerakan
+    `);
+
+    const id_increment = row[0]?.c_id || '1';
+
+    // =====================
+    // INSERT PERGERAKAN
+    // =====================
+    const insert_data = {
+      kd_karyawan_pergerakan: id_increment,
+      created_by: data.userId,
+      keterangan: 'Kontrak Kerja Kandidat',
+      kode: kontrak.kode,
+      kd_karyawan: karyawan.kd_karyawan,
+
+      kd_divisi: karyawan.kd_divisi,
+      kd_departement: karyawan.kd_departement,
+      kd_sub_departement: karyawan.kd_sub_departement,
+      kd_level_karyawan: karyawan.kd_level_karyawan,
+      kd_section: karyawan.kd_section,
+      kd_jenis_karyawan: karyawan.kd_jenis_karyawan,
+
+      kd_jabatan: karyawan.kd_jabatan,
+      kd_golongan_karyawan: karyawan.kd_golongan_karyawan,
+      kd_sub_golongan_karyawan: karyawan.kd_sub_golongan_karyawan,
+      kd_company: karyawan.kd_company,
+      kd_cabang: karyawan.kd_cabang,
+
+      kd_status_karyawan: karyawan.kd_status_karyawan,
+      kd_karyawan_atasan_l: karyawan.kd_karyawan_atasan_l,
+      kd_karyawan_atasan_tl: karyawan.kd_karyawan_atasan_tl ?? '0',
+
+      tanggal: tgl_awal_kontrak
+    };
+
+    const columns = Object.keys(insert_data).join(', ');
+    const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
+    const values = Object.values(insert_data);
+
+    const sql_insert = `
+      INSERT INTO m_karyawan_pergerakan (${columns})
+      OUTPUT INSERTED.kd_karyawan_pergerakan AS insertId
+      VALUES (${placeholders})
+    `;
+    const insert_pergerakan = await queryAsync(sql_insert, values);
+
+    if (!insert_pergerakan || insert_pergerakan.length === 0) {
+      return {
+        success: false,
+        message: 'Insert pergerakan gagal',
+        debug: {
+          sql: sql_insert,
+          values
+        }
+      };
+    }
+
+    // =====================
+    // SUCCESS
+    // =====================
+    return {
+      success: true,
+      debug: {
+        kontrak: confirm_kontrak.affectedRows,
+        karyawan: confirm_karyawan.affectedRows,
+        pergerakan: id_increment
+      }
+    };
+
   } catch (error) {
-      console.error('Error update permission:', error);
-      return { success: false, error: error.message };
+    console.error('Error confirm kontrak:', error);
+    return { success: false, error: error.message };
   }
 };

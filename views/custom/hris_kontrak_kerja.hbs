@@ -45,6 +45,7 @@
                         <th>Tanggal Selesai</th>
                         <th>Keterangan</th>
                         <th>Aktif</th>
+                        <th>Confirm</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -285,6 +286,51 @@
   {{> general_script}}
 
 <script>
+  
+  function fnConfirm(id, kd_karyawan, kd_kota_poh, kd_status_karyawan, kd_karyawan_atasan_l, kd_karyawan_atasan_tl, tgl_awal_kontrak, tgl_akhir_kontrak) {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "Confirm this data?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, submit it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: '/api/data/hris_kontrak_kerja',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({
+            method: 'confirm',
+            id: id,
+            kd_karyawan: kd_karyawan,
+            kd_kota_poh: kd_kota_poh,
+            kd_status_karyawan: kd_status_karyawan,
+            kd_karyawan_atasan_l: kd_karyawan_atasan_l,
+            kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
+            tgl_awal_kontrak: tgl_awal_kontrak,
+            tgl_akhir_kontrak: tgl_akhir_kontrak,
+            userId: {{userId}},
+            username: "{{userName}}",
+          }),
+          success: function(res) {
+            if (res.data.success) {
+              Swal.fire('Success!', 'Confirm Berhasil.', 'success');
+              $('#hris_kontrak_kerjaTable').DataTable().ajax.reload(null, false);
+            } else {
+              console.error("Confirm Gagal:", res.error);
+            }
+          },
+          error: function(err) {
+            console.error("AJAX error:", err);
+          }
+        });
+      }
+    });
+  }
+  
   //Definisikan nama tabel dan field inputan
   const configs = [
     {
@@ -324,8 +370,33 @@
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'
+        },
+        {
+          data: 'is_confirm',
+          className: 'text-center',
+          render: d => d == 1
+            ? `<i class="fa-solid fa-circle-check text-success"></i>`
+            : `<i class="fa-regular fa-circle text-muted"></i>`
         }
       ],
+      custom_button_row: function(row) {
+          return `
+          <button type="button"
+            class="dropdown-item text-success btnConfirmHris_kontrak_kerja"
+            onclick="fnConfirm(
+              ${row.id},
+              '${row.kd_karyawan || ''}',
+              '${row.kd_kota_poh || ''}',
+              '${row.kd_status_karyawan || ''}',
+              '${row.kd_karyawan_atasan_l || ''}',
+              '${row.kd_karyawan_atasan_tl || ''}',
+              '${row.tanggal_mulai || ''}',
+              '${row.tanggal_selesai || ''}'
+            )">
+            <i class="fa-solid fa-user-check"></i> Confirm
+          </button>
+        `;
+      },
     }
   ];
 

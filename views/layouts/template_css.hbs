@@ -149,3 +149,29 @@
       line-height: 1.2;
     }
   </style>
+
+{{!-- confirm datatables --}}
+  <style>
+    /* Row sudah confirm */
+    tr.row-confirmed td {
+      background-color: #e6f4ea !important; /* hijau soft */
+      color: #1e7e34;
+    }
+
+    /* Hover tetap enak */
+    tr.row-confirmed:hover td {
+      background-color: #d8efdf !important;
+    }
+
+    /* Row terpilih (selected) */
+    tr.selected td {
+      background-color: #e8f0fe !important; /* biru soft */
+      color: #1a3c7c;
+    }
+
+    /* Kalau row confirmed + selected */
+    tr.row-confirmed.selected td {
+      background-color: #d0e7ff !important;
+      color: #145ca8;
+    }
+  </style>

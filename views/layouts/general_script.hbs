@@ -369,14 +369,37 @@
                 style: 'single', // pilih 1 row
                 selector: 'td:not(:last-child)' // supaya klik tombol di row tidak ikut select
             },
-            drawCallback: function(settings) {
-                //hak akses CRUD
+            drawCallback: function (settings) {
                 getCRUD();
+
+                var api = this.api();
+
+                api.rows({ page: 'current' }).every(function () {
+                    var rowData = this.data();
+
+                    if (rowData.is_confirm == 1) {
+                        $(this.node())
+                            .find(`.btnEdit${capitalize(config.name)}`)
+                            .hide();
+
+                        $(this.node())
+                            .find(`.btnConfirm${capitalize(config.name)}`)
+                            .hide();
+
+                        $(this.node())
+                            .find(`.btnNonaktif${capitalize(config.name)}`)
+                            .hide();
+                    }
+                });
             },
 			rowCallback: function( row, data, index ) {
 				if ( data.is_active == 0 ) {
 					$('td', row).addClass('text-danger');
 				}
+                
+                if (data.is_confirm == 1) {
+                    $(row).addClass('row-confirmed');
+                }
 			}
         });
 
@@ -661,7 +684,7 @@
                     if(buttons.includes('nonaktif')) {
                         html += `
                             <form action="${config.nonaktifUrlPrefix || `/${config.name}/nonaktif/`}${data.id}" method="POST" style="display:inline;">
-                                <button type="submit" class="dropdown-item text-danger btnNonaktif">
+                                <button type="submit" class="dropdown-item text-danger btnNonaktif${capitalize(config.name)}">
                                     <i class="fas fa-ban"></i> Nonaktif
                                 </button>
                             </form>
