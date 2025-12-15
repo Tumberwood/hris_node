@@ -48,6 +48,10 @@ exports.getData = async (data = {}) => {
   if (data.is_active) {
     where = `WHERE a.is_active IN (${data.is_active})`;
   }
+  
+  if (data.status) {
+      where += ` AND a.is_confirm IN (${data.status})`;
+  }
 
   const rows = await queryAsync(`
   SELECT 
