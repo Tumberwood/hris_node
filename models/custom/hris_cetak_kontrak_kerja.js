@@ -2,6 +2,9 @@ const db = require('../../utils/db');
 const moment = require('moment');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const CodeGenerator = require('../../utils/generateCode');   // pastikan path benar
+const fs = require("fs");
+const path = require("path");
+const pdf = require('html-pdf-node');
 
 // Helper Promise wrapper
 async function queryAsync(sql, params = []) {
@@ -68,7 +71,7 @@ exports.getData = async (data = {}) => {
   ${where}
   ORDER BY a.id ASC
   `);
-  return { hris_kontrak_kerja_table: rows };
+  return { hris_cetak_kontrak_kerja_table: rows };
 };
 
 // Ambil satu data untuk edit
@@ -393,32 +396,39 @@ exports.generatePDF = async (res, filter = {}) => {
     // Ambil data dari DB
     var rows = await queryAsync(
       ` SELECT
-          a.*,
-          nama_status_karyawan,
-          nama_status_pajak,
-          nama_cabang,
-          nama_departement departemen,
-          nama_jabatan jabatan,
-          poh.nama_kota poh,
-          CASE DATENAME(WEEKDAY, GETDATE())
-              WHEN 'Monday'    THEN 'Senin'
-              WHEN 'Tuesday'   THEN 'Selasa'
-              WHEN 'Wednesday' THEN 'Rabu'
-              WHEN 'Thursday'  THEN 'Kamis'
-              WHEN 'Friday'    THEN 'Jumat'
-              WHEN 'Saturday'  THEN 'Sabtu'
-              WHEN 'Sunday'    THEN 'Minggu'
-          END AS day,
-          FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date
+            k.kode kode_kontrak,
+            k.jenis,
+            a.*,
+            nama_status_karyawan,
+            nama_status_pajak,
+            nama_cabang,
+            nama_departement departemen,
+            m_jabatan.nama_jabatan jabatan,
+            poh.nama_kota poh,
+            atasan_l.nama_karyawan atasan,
+            jab_al.nama_jabatan jabatan_atasan,
+            CASE DATENAME(WEEKDAY, GETDATE())
+                WHEN 'Monday'    THEN 'Senin'
+                WHEN 'Tuesday'   THEN 'Selasa'
+                WHEN 'Wednesday' THEN 'Rabu'
+                WHEN 'Thursday'  THEN 'Kamis'
+                WHEN 'Friday'    THEN 'Jumat'
+                WHEN 'Saturday'  THEN 'Sabtu'
+                WHEN 'Sunday'    THEN 'Minggu'
+            END AS day,
+            FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date
 
-        FROM m_karyawan a
-        LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = a.kd_status_karyawan
+        FROM hris_kontrak_kerja k
+        LEFT JOIN m_karyawan a on a.kd_karyawan = k.kd_karyawan
+        LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = k.kd_status_karyawan
         LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
         LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-        LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = a.kd_jabatan
-        LEFT JOIN m_departement ON m_departement.kd_departement = a.kd_departement
-        LEFT JOIN m_kota poh ON poh.kd_kota = a.kd_kota_poh
-        WHERE a.kd_karyawan = ?`,
+        LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
+        LEFT JOIN m_departement ON m_departement.kd_departement = k.kd_departement
+        LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
+        LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = k.kd_karyawan_atasan_l
+        LEFT JOIN m_jabatan jab_al ON jab_al.kd_jabatan = atasan_l.kd_jabatan
+        WHERE k.id = ?`,
       [filter.id]
     );
 
@@ -595,7 +605,7 @@ exports.generatePDF = async (res, filter = {}) => {
 
 <div class="contract-box">
     PERJANJIAN KERJA WAKTU TERTENTU [I/II/III]
-    <div class="sub">NO. [Running Number].[Site]/PSG-03/HRD/PKWT/[Month]/[Year]</div>
+    <div class="sub">NO. ${data.kode_kontrak}</div>
 </div>
 
 <!-- MUKADIMAH -->
@@ -703,8 +713,7 @@ exports.generatePDF = async (res, filter = {}) => {
         sebagai ${data.jabatan}.
     </li>
     <li>
-        Atasan langsung PIHAK KEDUA adalah XXX [Jabatan (m)].
-        [Atasan Langsung (m)]
+        Atasan langsung PIHAK KEDUA adalah ${data.atasan} - ${data.jabatan_atasan}.
     </li>
     <li>
         Atasan tidak langsung PIHAK KEDUA adalah semua jabatan Supervisor
@@ -717,10 +726,9 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="subjudul-pasal">Jangka Waktu</div>
 <ol>
     <li>
-        Perjanjian Kerja ini berlangsung untuk jangka waktu XXX XXX
-        [Kontrak Kerja (m)], yaitu terhitung mulai tanggal XXX XXX
-        [Tanggal Awal Kontrak].[Data Karyawan] sampai dengan tanggal
-        XXX XXX [Tanggal Akhir Kontrak].[Data Karyawan]
+        Perjanjian Kerja ini berlangsung untuk jangka waktu ${data.jenis} bulan, yaitu terhitung mulai tanggal  ${moment(data.tgl_awal_kontrak).format('DD MMM YYYY')}
+        sampai dengan tanggal
+        ${moment(data.tgl_akhir_kontrak).format('DD MMM YYYY')}
     </li>
     <li>
         Apabila pada saat berakhirnya Perjanjian Kerja ini ternyata
