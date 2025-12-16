@@ -63,7 +63,7 @@
                     aria-labelledby="hris_kontrak_kerjaModalLabel"
                     aria-hidden="true"
                   >
-                    <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-dialog modal-full" role="document">
                       <form method="POST" action="/hris_kontrak_kerja" class="modal-content" id="hris_kontrak_kerjaForm" novalidate>
                         <div class="modal-header">
                           <h5 class="modal-title" id="hris_kontrak_kerjaModalLabel">Hris_kontrak_kerja</h5>
@@ -86,12 +86,12 @@
                           </div>
                           
                           <div class="row">
-                            <div class="form-group col-md-6">
-                              <label for="m_karyawan">Kandidat</label>
+                            <div class="form-group col-md-4">
+                              <label for="m_karyawan">Karyawan</label>
                               <select name="kd_karyawan" id="hris_kontrak_kerjakd_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
                                 <option value="0"></option>
-                                {{#each select2_m_kandidat}}
+                                {{#each select2_m_karyawan}}
                                   <option value="{{this.id}}">{{this.nama}}</option>
                                 {{/each}}
                               </select>
@@ -100,7 +100,7 @@
                       
                           <div class="form-row">
                             <!-- Divisi -->
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>Divisi</label>
                               <select name="kd_divisi" id="hris_kontrak_kerjaKd_divisi" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -111,7 +111,7 @@
                             </div>
 
                             <!-- Departement -->
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>Departemen</label>
                               <select name="kd_departement" id="hris_kontrak_kerjaKd_departement" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -120,10 +120,8 @@
                                 {{/each}}
                               </select>
                             </div>
-                          </div>
-
-                          <div class="row">
-                            <div class="form-group col-md-6">
+                            
+                            <div class="form-group col-md-4">
                               <label>Rank</label>
                               <select name="kd_level_karyawan" id="hris_kontrak_kerjaKd_level_karyawan" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -132,8 +130,11 @@
                                 {{/each}}
                               </select>
                             </div>
+                          </div>
+
+                          <div class="row">
                             
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>POSISI</label>
                               <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -142,10 +143,8 @@
                                 {{/each}}
                               </select>
                             </div>
-                          </div>
-
-                          <div class="row">
-                            <div class="form-group col-md-6">
+                            
+                            <div class="form-group col-md-4">
                               <label>Cabang</label>
                               <select name="kd_cabang" id="hris_kontrak_kerjaKd_cabang" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -158,7 +157,7 @@
                               </span>
                             </div>
                             
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>Status Karyawan</label>
                               <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -170,48 +169,33 @@
                           </div>
 
                           <div class="row">
-                            <div class="form-group col-md-6">
-                              <label for="keputusan">Keputusan</label>
-                              <select name="keputusan" id="hris_kontrak_kerjaKeputusan" class="form-control" style="width: 100%;" required>
-                                <option value=""></option>
-                                <option value="PKH">PKH</option>
-                                <option value="PKWT">PKWT</option>
-                                <option value="PKWTT">PKWTT</option>
-                                <option value="PROBATION">PROBATION</option>
-                              </select>
-                            </div>
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label for="jenis">Jenis</label>
                               <select name="jenis" id="hris_kontrak_kerjaJenis" class="form-control" style="width: 100%;" required>
                                 <option value=""></option>
-                                <option value="12">12</option>
                                 <option value="2">2</option>
                                 <option value="3">3</option>
                                 <option value="5">5</option>
                                 <option value="6">6</option>
-                                <option value="PKWTT">PKWTT</option>
-                                <option value="PROBATION">PROBATION</option>
-                                <option value="TETAP">TETAP</option>
+                                <option value="12">12</option>
                               </select>
                             </div>
-                          </div>
-
-                          <div class="row">
-                              <div class="form-group col-md-6">
-                                <label for="tanggal_mulai">Tanggal Mulai</label>
-                                <input type="text" name="tanggal_mulai" id="hris_kontrak_kerjaTanggal_mulai"
-                                  class="form-control datePicker" required autocomplete="off" />
-                              </div>
-                              <div class="form-group col-md-6">
-                                <label for="tanggal_selesai">Tanggal Selesai</label>
-                                <input type="text" name="tanggal_selesai" id="hris_kontrak_kerjaTanggal_selesai"
-                                  class="form-control datePicker" required autocomplete="off" />
-                              </div>
+                            
+                            <div class="form-group col-md-4">
+                              <label for="tanggal_mulai">Tanggal Mulai</label>
+                              <input type="text" name="tanggal_mulai" id="hris_kontrak_kerjaTanggal_mulai"
+                                class="form-control datePicker" required autocomplete="off" />
+                            </div>
+                            <div class="form-group col-md-4">
+                              <label for="tanggal_selesai">Tanggal Selesai</label>
+                              <input type="text" name="tanggal_selesai" id="hris_kontrak_kerjaTanggal_selesai"
+                                class="form-control datePicker readonly" required autocomplete="off" />
+                            </div>
                           </div>
 
                           <div class="form-row">
                             <!-- Atasan Langsung -->
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>Atasan Langsung</label>
                               <select name="kd_karyawan_atasan_l" id="hris_kontrak_kerjaKd_karyawan_atasan_l" class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -223,7 +207,7 @@
                             </div>
 
                             <!-- Atasan Tidak Langsung -->
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                               <label>Atasan Tidak Langsung</label>
                               <select name="kd_karyawan_atasan_tl" id="hris_kontrak_kerjaKd_karyawan_atasan_tl" class="form-control select2bs4" style="width: 100%;">
                                 <option value="0"></option>
@@ -232,10 +216,8 @@
                                 {{/each}}
                               </select>
                             </div>
-                          </div>
-
-                          <div class="row">
-                            <div class="form-group col-md-6">
+                            
+                            <div class="form-group col-md-4">
                               <label for="kd_kota_poh">Lokasi Penerimaan</label>
                               <select name="kd_kota_poh" id="hris_kontrak_kerjaKd_kota_poh"
                                 class="form-control select2bs4" style="width: 100%;" required>
@@ -245,8 +227,10 @@
                                 {{/each}}
                               </select>
                             </div>
+                          </div>
 
-                            <div class="form-group col-md-6">
+                          <div class="row">
+                            <div class="form-group col-md-12">
                               <label>Keterangan</label>
                               <textarea
                                 name="keterangan"

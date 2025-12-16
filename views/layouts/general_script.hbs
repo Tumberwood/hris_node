@@ -377,7 +377,7 @@
                 api.rows({ page: 'current' }).every(function () {
                     var rowData = this.data();
 
-                    if (rowData.is_confirm == 1) {
+                    if (rowData.is_confirm == 1 && config.addUrl != '/kontrak_jatuh_tempo') {
                         $(this.node())
                             .find(`.btnEdit${capitalize(config.name)}`)
                             .hide();
@@ -397,7 +397,7 @@
 					$('td', row).addClass('text-danger');
 				}
                 
-                if (data.is_confirm == 1) {
+                if (data.is_confirm == 1 && config.addUrl != '/kontrak_jatuh_tempo') {
                     $(row).addClass('row-confirmed');
                 }
 			}

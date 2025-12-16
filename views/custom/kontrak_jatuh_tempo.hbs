@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="hris_kontrak_kerjaTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Kode</th>
+                        <th>Kandidat</th>
+                        <th>Cabang</th>
+                        <th>Jabatan</th>
+                        <th>Keputusan</th>
+                        <th>Jenis</th>
+                        <th>Tanggal Mulai</th>
+                        <th>Tanggal Selesai</th>
+                        <th>Kelanjutan Kontrak</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit Hris_kontrak_kerja -->
+                  <div
+                    class="modal fade"
+                    id="hris_kontrak_kerjaModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="hris_kontrak_kerjaModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-full" role="document">
+                      <form method="POST" action="/hris_kontrak_kerja" class="modal-content" id="hris_kontrak_kerjaForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="hris_kontrak_kerjaModalLabel">Hris_kontrak_kerja</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="hris_kontrak_kerjaId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="hris_kontrak_kerjastart_at"
+                              class="form-control"
+                            />
+                          </div>
+                          
+                          <div class="row">
+                            <div class="form-group col-md-4">
+                              <label>Kode</label>
+                              <input
+                                type="text"
+                                name="kode"
+                                id="hris_kontrak_kerjaKode"
+                                class="form-control readonly"
+                              />
+                            </div>
+                            <div class="form-group col-md-4">
+                              <label for="m_karyawan">Karyawan</label>
+                              <select name="kd_karyawan" id="hris_kontrak_kerjakd_karyawan"
+                                class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+                      
+                          <div class="form-row">
+                            <!-- Divisi -->
+                            <div class="form-group col-md-4">
+                              <label>Divisi</label>
+                              <select name="kd_divisi" id="hris_kontrak_kerjaKd_divisi" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_divisi}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+
+                            <!-- Departement -->
+                            <div class="form-group col-md-4">
+                              <label>Departemen</label>
+                              <select name="kd_departement" id="hris_kontrak_kerjaKd_departement" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_departement}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+                            <div class="form-group col-md-4">
+                              <label>Rank</label>
+                              <select name="kd_level_karyawan" id="hris_kontrak_kerjaKd_level_karyawan" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_level_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            
+                            <div class="form-group col-md-4">
+                              <label>POSISI</label>
+                              <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_jabatan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+                            <div class="form-group col-md-4">
+                              <label>Cabang</label>
+                              <select name="kd_cabang" id="hris_kontrak_kerjaKd_cabang" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_cabang}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                              <span class="form-text text-info">
+                                <i class="fas fa-info-circle"></i> Lokasi Aktual
+                              </span>
+                            </div>
+                            
+                            <div class="form-group col-md-4">
+                              <label>Status Karyawan</label>
+                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4 readonly" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_status_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            <div class="form-group col-md-4">
+                              <label for="tanggal_mulai">Tanggal Mulai</label>
+                              <input type="text" name="tanggal_mulai" id="hris_kontrak_kerjaTanggal_mulai"
+                                class="form-control datePicker readonly" required autocomplete="off" />
+                            </div>
+                            <div class="form-group col-md-4">
+                              <label for="tanggal_selesai">Tanggal Selesai</label>
+                              <input type="text" name="tanggal_selesai" id="hris_kontrak_kerjaTanggal_selesai"
+                                class="form-control datePicker readonly" required autocomplete="off" />
+                            </div>
+                            <div class="form-group col-md-4">
+                              <label for="kelanjutan_kontrak">Kelanjutan Kontrak</label>
+                              <select name="kelanjutan_kontrak" id="hris_kontrak_kerjaKelanjutan_kontrak" class="form-control" style="width: 100%;" required>
+                                <option value="" selected></option>
+                                <option value="Lanjut Kontrak" >Lanjut Kontrak</option>
+                                <option value="Finish Kontrak" >Finish Kontrak</option>
+                              </select>
+                            </div>
+                          </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_kontrak_kerja">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_kontrak_kerja">Update Hris_kontrak_kerja</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_kontrak_kerja" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  
+  function fnConfirm(id, kd_karyawan, kd_kota_poh, kd_status_karyawan, kd_karyawan_atasan_l, kd_karyawan_atasan_tl, tgl_awal_kontrak, tgl_akhir_kontrak) {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "Confirm this data?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, submit it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: '/api/data/hris_kontrak_kerja',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({
+            method: 'confirm',
+            id: id,
+            kd_karyawan: kd_karyawan,
+            kd_kota_poh: kd_kota_poh,
+            kd_status_karyawan: kd_status_karyawan,
+            kd_karyawan_atasan_l: kd_karyawan_atasan_l,
+            kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
+            tgl_awal_kontrak: tgl_awal_kontrak,
+            tgl_akhir_kontrak: tgl_akhir_kontrak,
+            userId: {{userId}},
+            username: "{{userName}}",
+          }),
+          success: function(res) {
+            if (res.data.success) {
+              Swal.fire('Success!', 'Confirm Berhasil.', 'success');
+              $('#hris_kontrak_kerjaTable').DataTable().ajax.reload(null, false);
+            } else {
+              console.error("Confirm Gagal:", res.error);
+            }
+          },
+          error: function(err) {
+            console.error("AJAX error:", err);
+          }
+        });
+      }
+    });
+  }
+  
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "hris_kontrak_kerja", //table hris_kontrak_kerja
+      fields: [
+        'kd_karyawan',
+        'kode',
+        'kd_divisi',
+        'kd_departement',
+        'kd_level_karyawan',
+        'kd_jabatan',
+        'kd_cabang',
+        'kd_status_karyawan',
+        'keputusan',
+        'jenis',
+        'tanggal_mulai',
+        'tanggal_selesai',
+        'kd_karyawan_atasan_l',
+        'kd_karyawan_atasan_tl',
+        'kd_kota_poh',
+        'kelanjutan_kontrak',
+      ],
+      addUrl: "/kontrak_jatuh_tempo",
+      nonaktifUrlPrefix: "/kontrak_jatuh_tempo/nonaktif/",
+      set_focus: 'kd_karyawan', //Set Focus Form
+      buttons: ['edit', 'view'],
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: "kode" },
+        { data: "kandidat" },
+        { data: "cabang" },
+        { data: "jabatan" },
+        { data: "keputusan" },
+        { data: "jenis" },
+        { data: "tgl_selesai" },
+        { data: "tgl_mulai" },
+        { data: "kelanjutan_kontrak" },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        },
+      ],
+    }
+  ];
+
+function hitungTanggalSelesai() {
+    let jenis = $('#hris_kontrak_kerjaJenis').val();
+    let tanggalMulai = $('#hris_kontrak_kerjaTanggal_mulai').val();
+
+
+    // Jika jenis bukan angka → stop
+    if (isNaN(jenis)) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(tanggalMulai);
+        return;
+    }
+
+    let bulan = Number(jenis);
+
+    // Moment auto-detect (bisa parse "12-12-2025" atau "12 Dec 2025")
+    let start = moment(tanggalMulai, [
+        "DD-MM-YYYY",
+        "DD/MM/YYYY",
+        "DD MMM YYYY",
+        "DD MMMM YYYY"
+    ]);
+
+    if (!start.isValid()) {
+        return;
+    }
+
+    // Tambah bulan
+    let end = start.clone().add(bulan, 'months');
+    $('#hris_kontrak_kerjaTanggal_selesai').val(end.format("DD MMM YYYY"));
+}
+
+
+  $(function () {
+    masterHeader(configs)
+    
+    //Set Value harus saat modal show
+    $('#hris_kontrak_kerjaModal').on('shown.bs.modal', function () {
+      let val = $('#hris_kontrak_kerjaTanggal_mulai').val();
+      if (!val || val.trim() === "") {
+        $('#hris_kontrak_kerjaTanggal_mulai').val(today_dmy);
+      }
+
+      //Dependent Kandidat
+      $('#hris_kontrak_kerjakd_karyawan').on('change', async function () {
+          let kd_karyawan = $(this).val();   // ambil value jabatan
+
+          if (!kd_karyawan) return;
+
+          // Panggil autofill
+          await autofillField('m_karyawan', kd_karyawan, 'kd_divisi,kd_departement,kd_jabatan,kd_cabang,kd_level_karyawan');
+
+          let kd_divisi = autofillData.kd_divisi;
+          if (kd_divisi) {
+            $('#hris_kontrak_kerjaKd_divisi').val(kd_divisi).trigger('change.select2');
+          }
+
+          let kd_departement = autofillData.kd_departement;
+          if (kd_departement) {
+            $('#hris_kontrak_kerjaKd_departement').val(kd_departement).trigger('change.select2');
+          }
+
+          let kd_jabatan = autofillData.kd_jabatan;
+          if (kd_jabatan) {
+            $('#hris_kontrak_kerjaKd_jabatan').val(kd_jabatan).trigger('change.select2');
+          }
+
+          let kd_cabang = autofillData.kd_cabang;
+          if (kd_cabang) {
+            $('#hris_kontrak_kerjaKd_cabang').val(kd_cabang).trigger('change.select2');
+          }
+
+          let kd_level_karyawan = autofillData.kd_level_karyawan;
+          if (kd_level_karyawan) {
+            $('#hris_kontrak_kerjaKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
+          }
+      });
+      
+      // EVENT: Jenis berubah → hitung tanggal selesai
+      $('#hris_kontrak_kerjaJenis').on('change', function () {
+          hitungTanggalSelesai();
+      });
+
+      $('#hris_kontrak_kerjaTanggal_mulai').on('change', function () {
+          hitungTanggalSelesai();
+      });
+    });
+    
+  });
+</script>
+
+</body>
+</html>
