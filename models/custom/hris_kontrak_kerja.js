@@ -389,3 +389,17 @@ exports.confirm = async (data = {}) => {
     return { success: false, error: error.message };
   }
 };
+
+// select2_m_lanjut_kontrak
+exports.select2_m_lanjut_kontrak = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.id as id,
+      a.kode nama
+    FROM hris_kontrak_kerja a
+    WHERE a.is_active = 1
+      AND a.kelanjutan_kontrak = 'Lanjut Kontrak'
+    ORDER BY a.kode ASC
+  `);
+  return { select2_m_lanjut_kontrak: rows };
+};
