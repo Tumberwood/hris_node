@@ -371,9 +371,33 @@ exports.importExcel = async ({ file, userId }) => {
     var rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
 
     let inserted = 0;
+    let skippedKK = [];
 
     for (var row of rows) {
       if (!row['NAMA']) continue; // skip jika row kosong
+
+      // ===============================
+      // CEK DUPLIKASI KK (is_active = 1)
+      // ===============================
+      if (row['KTP']) {
+        const cekKK = await queryAsync(`
+          SELECT TOP 1 kd_karyawan, nama_karyawan
+          FROM m_karyawan
+          WHERE no_ktp = ?
+            AND is_active = 1
+        `, [row['KTP']]);
+
+        if (cekKK.length > 0) {
+
+          skippedKK.push({
+            no_ktp: row['KTP'],
+            nama_excel: row['NAMA'],
+            konflik_dengan: cekKK[0].nama_karyawan,
+          });
+
+          continue; // ⛔ skip row ini
+        }
+      }
           
       var last_id = await queryAsync(`
         SELECT 
@@ -695,8 +719,6 @@ exports.importExcel = async ({ file, userId }) => {
       var sql = `INSERT INTO m_karyawan (${columns}) OUTPUT INSERTED.kd_karyawan VALUES (${placeholders})`;
       await queryAsync(sql, values);
 
-      //console.log('kd_karyawan: '+kd_karyawan); //kd_karyawan: 1000002700000001113
-      
       // ==================================
       // ACTIVITY LOG UPLOAD KARYAWAN
       // ==================================
@@ -749,7 +771,13 @@ exports.importExcel = async ({ file, userId }) => {
       inserted++;
     }
 
-    return { success: true, inserted };
+    return {
+      success: true,
+      inserted,
+      skipped_kk_count: skippedKK.length,
+      skipped_kk: skippedKK
+    };
+
 
   } catch (err) {
     console.error("❌ ERROR Import:", err);

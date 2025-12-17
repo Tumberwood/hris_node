@@ -1041,9 +1041,8 @@ function submitImportExcel() {
   const reader = new FileReader();
 
   reader.onload = function (e) {
-    const base64 = e.target.result.split(",")[1]; // ambil data base64
+    const base64 = e.target.result.split(",")[1];
 
-    // Kirim JSON biasa, bukan FormData
     const payload = {
       method: "importExcel",
       file: base64
@@ -1054,28 +1053,93 @@ function submitImportExcel() {
       method: "POST",
       contentType: "application/json",
       data: JSON.stringify(payload),
-      beforeSend: function () {
-        $("#importStatus")
-          .removeClass()
-          .addClass("alert alert-warning")
-          .show()
-          .html("⏳ Sedang proses import...");
-      },
-      success: function (res) {
-        $("#importStatus")
-          .removeClass()
-          .addClass("alert alert-success")
-          .html("🎉 Import berhasil!");
 
-        $(`#m_karyawanTable`).DataTable().ajax.reload(null, false);
-        if (typeof importModal !== "undefined") importModal.hide();
+      beforeSend: function () {
+        Swal.fire({
+          title: "Import data",
+          text: "Sedang memproses file Excel...",
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
       },
+
+      success: function (res) {
+        Swal.close();
+
+        if (!res.data || !res.data.success) {
+          Swal.fire({
+            icon: "error",
+            title: "Import gagal",
+            text: res.data?.error || "Terjadi kesalahan saat import"
+          });
+          return;
+        }
+
+        const inserted = res.data.inserted || 0;
+        const skippedCount = res.data.skipped_kk_count || 0;
+        const skipped = res.data.skipped_kk || [];
+
+        let html = `
+          <p><b>Berhasil insert:</b> ${inserted}</p>
+          <p><b>Duplikat KTP:</b> ${skippedCount}</p>
+        `;
+
+        if (skippedCount > 0) {
+          html += `
+            <hr>
+            <table style="width:100%; text-align:left" border="1" cellpadding="5">
+              <thead>
+                <tr>
+                  <th>No KTP</th>
+                  <th>Nama Excel</th>
+                  <th>Sudah Ada</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          skipped.forEach(item => {
+            html += `
+              <tr>
+                <td>${item.no_ktp}</td>
+                <td>${item.nama_excel}</td>
+                <td>${item.konflik_dengan}</td>
+              </tr>
+            `;
+          });
+
+          html += `
+              </tbody>
+            </table>
+          `;
+        }
+
+        Swal.fire({
+          icon: skippedCount > 0 ? "warning" : "success",
+          title: "Import selesai",
+          html: html,
+          width: 700
+        });
+
+        // reload table
+        $('#m_karyawanTable').DataTable().ajax.reload(null, false);
+
+        if (typeof importModal !== "undefined") {
+          importModal.hide();
+        }
+      },
+
       error: function (xhr) {
-        $("#importStatus")
-          .removeClass()
-          .addClass("alert alert-danger")
-          .html("❌ Error: " + (xhr.responseJSON?.error || "Gagal Import"));
-      },
+        Swal.close();
+        Swal.fire({
+          icon: "error",
+          title: "Import gagal",
+          text: xhr.responseJSON?.error || "Gagal import data"
+        });
+      }
     });
   };
 
