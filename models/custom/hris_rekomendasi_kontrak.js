@@ -175,3 +175,99 @@ exports.nonaktifData = async (id) => {
 exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE hris_rekomendasi_kontrak SET is_active = 1 WHERE id = ?', [id]);
 };
+
+exports.confirm = async (data = {}) => {
+  const {
+    id,
+  } = data;
+
+  try {
+    // =====================
+    // UPDATE KONTRAK
+    // =====================
+    const qu_kontrak = `
+      UPDATE hris_rekomendasi_kontrak
+      SET is_confirm = 1
+      WHERE id = ?
+    `;
+    const params_kontrak = [id];
+    const confirm_kontrak = await queryAsync(qu_kontrak, params_kontrak);
+
+    if (!confirm_kontrak || confirm_kontrak.affectedRows === 0) {
+      return {
+        success: false,
+        message: 'Data kontrak tidak ditemukan / tidak terupdate',
+        debug: { sql: qu_kontrak, params: params_kontrak }
+      };
+    }
+
+    // ==================================
+    // ACTIVITY LOG CONFIRM KONTRAK KERJA
+    // ==================================
+    
+    const [kontrak] = await queryAsync(`
+      SELECT *
+      FROM hris_rekomendasi_kontrak
+      WHERE id = ?
+    `, [id]);
+
+    const jsonData = JSON.stringify(kontrak);
+
+    const startOn = moment();
+    const finishOn = moment();
+    const durasiDetik = 0;
+
+    const kode = 'CONFIRM';
+    const nama = 'hris_rekomendasi_kontrak';
+
+    const fullKeterangan = `Data: ${jsonData} | Durasi: ${durasiDetik} detik`;
+    
+    const sql_log = `
+      INSERT INTO activity_log
+      (
+        id_transaksi,
+        kode,
+        nama,
+        keterangan,
+        created_by,
+        username,
+        start_on,
+        finish_on,
+        created_on,
+        durasi_detik
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const params_log = [
+      id,                    // id_transaksi (id kontrak)
+      'CONFIRM',             // kode
+      'hris_rekomendasi_kontrak',  // nama tabel
+      fullKeterangan,        // keterangan + JSON
+      data.userId,           
+      data.username,           
+      startOn.format('YYYY-MM-DD HH:mm:ss'),
+      finishOn.format('YYYY-MM-DD HH:mm:ss'),
+      finishOn.format('YYYY-MM-DD HH:mm:ss'),
+      durasiDetik
+    ];
+
+    await queryAsync(sql_log, params_log);
+    
+    // =====================
+    // SUCCESS
+    // =====================
+    return {
+      success: true,
+      debug: {
+        kontrak: confirm_kontrak.affectedRows,
+        karyawan: confirm_karyawan.affectedRows,
+        pergerakan: id_increment
+      }
+    };
+
+  } catch (error) {
+    console.error('Error confirm kontrak:', error);
+    return { success: false, error: error.message };
+  }
+};

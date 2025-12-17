@@ -303,6 +303,43 @@
   
   var status = $('#status').val();
   console.log(status);
+
+  function fnConfirm(id) {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "Confirm this data?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, submit it!',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: '/api/data/hris_rekomendasi_kontrak',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({
+            method: 'confirm',
+            id: id,
+            userId: {{userId}},
+            username: "{{userName}}",
+          }),
+          success: function(res) {
+            if (res.data.success) {
+              Swal.fire('Success!', 'Confirm Berhasil.', 'success');
+              $('#hris_rekomendasi_kontrakTable').DataTable().ajax.reload(null, false);
+            } else {
+              console.error("Confirm Gagal:", res.error);
+            }
+          },
+          error: function(err) {
+            console.error("AJAX error:", err);
+          }
+        });
+      }
+    });
+  }
   
   //Definisikan nama tabel dan field inputan
   const configs = [
@@ -356,6 +393,17 @@
             : `<i class="fa-regular fa-circle text-muted"></i>`
         }
       ],
+      custom_button_row: function(row) {
+          return `
+          <button type="button"
+            class="dropdown-item text-success btnConfirmHris_rekomendasi_kontrak"
+            onclick="fnConfirm(
+              ${row.id}
+            )">
+            <i class="fa-solid fa-user-check"></i> Confirm
+          </button>
+        `;
+      },
     }
   ];
 
