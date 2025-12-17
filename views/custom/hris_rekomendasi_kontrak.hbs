@@ -454,22 +454,25 @@ function hitungTanggalSelesai() {
   $(function () {
     masterHeader(configs)
     
-    //Set Value harus saat modal show
-    $('#hris_rekomendasi_kontrakModal').on('shown.bs.modal', function () {
+    //SELECT2
+    $('#hris_rekomendasi_kontrakModal').on('show.bs.modal', function (e) {
       let dataAll = $(this).data('data-all');
       let mode = $(this).data('mode');
-      console.log('dataAll:', JSON.stringify(dataAll, null, 2));
 
       //START SELECT 2
       let id_hris_kontrak_kerja = dataAll.id_hris_kontrak_kerja || 0;
       console.log('OPEN-id_hris_kontrak_kerja: '+id_hris_kontrak_kerja);
       
       select_hris_kontrak_kerja(id_hris_kontrak_kerja);
-      
       //$('#hris_rekomendasi_kontrakId_hris_kontrak_kerja').on('select2:open', function () {
       //  select_hris_kontrak_kerja(id_hris_kontrak_kerja);
       //});
       //END SELECT 2
+      
+    });
+
+    //Set Value harus saat modal show
+    $('#hris_rekomendasi_kontrakModal').on('shown.bs.modal', function () {
 
       let val = $('#hris_rekomendasi_kontrakTanggal_mulai_next').val();
       if (!val || val.trim() === "") {
@@ -600,7 +603,7 @@ function hitungTanggalSelesai() {
           select.empty();
 
           // Tambahkan default option "0"
-          const defaultOption = new Option('Pilih salah satu', '0', true, id_hris_kontrak_kerja === "0");
+          const defaultOption = new Option('', '0', true, id_hris_kontrak_kerja === "0");
           select.append(defaultOption);
 
           // Tambahkan option dari data
