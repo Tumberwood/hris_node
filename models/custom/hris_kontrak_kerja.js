@@ -46,7 +46,7 @@ async function queryAsync(sql, params = []) {
 exports.getData = async (data = {}) => {
   let where = '';
   if (data.is_active) {
-    where = `WHERE a.is_active IN (${data.is_active})`;
+    where = `WHERE a.is_active IN (${data.is_active}) AND a.is_kandidat = 1`;
   }
   
   if (data.status) {
@@ -89,6 +89,8 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
+
+    is_kandidat: 1,
     kd_karyawan: data.kd_karyawan,
     kd_divisi: data.kd_divisi,
     kd_departement: data.kd_departement,
@@ -412,6 +414,7 @@ exports.select2_m_lanjut_kontrak = async (data) => {
     FROM hris_kontrak_kerja a
     WHERE a.is_active = 1
       AND a.kelanjutan_kontrak = 'Lanjut Kontrak'
+      AND a.is_kandidat = 1
       AND a.id NOT IN 
 		(
 		SELECT id_hris_kontrak_kerja FROM hris_rekomendasi_kontrak b where b.is_active = 1
@@ -423,14 +426,12 @@ exports.select2_m_lanjut_kontrak = async (data) => {
       a.id as id,
       a.kode nama
     FROM hris_kontrak_kerja a
-    WHERE a.id = ${data.id}
+    WHERE a.id = ${data.id} AND a.is_kandidat = 1
     
     ORDER BY a.kode ASC
   `);
   return { select2_m_lanjut_kontrak: rows };
 };
-
-
 
 exports.qs_kontrak = async ({ id}) => {
   if (id > 0) {
@@ -444,5 +445,59 @@ exports.qs_kontrak = async ({ id}) => {
     console.log(row.recordset);
     
     return { success: true, data: row.recordset['0'] };
+  }
+};
+
+// select2_m_rekomendasi_kontrak
+exports.select2_m_rekomendasi_kontrak = async (data) => {
+  try {
+    console.log('select2_m_rekomendasi_kontrak | incoming data:', data);
+    console.log('select2_m_rekomendasi_kontrak | data.id:', data?.id);
+
+    const result = await queryAsync(
+      `
+      SELECT
+        b.id AS id,
+        b.kode AS nama
+      FROM hris_rekomendasi_kontrak a
+      LEFT JOIN hris_kontrak_kerja b 
+        ON b.id = a.id_hris_kontrak_kerja
+      WHERE a.is_active = 1
+      AND a.id_hris_kontrak_kerja NOT IN (
+        SELECT c.id_hris_kontrak_kerja
+        FROM hris_kontrak_kerja c
+        WHERE c.id_hris_kontrak_kerja > 0
+      )
+
+      UNION ALL
+
+      SELECT
+        a.id AS id,
+        a.kode AS nama
+      FROM hris_kontrak_kerja a
+      WHERE a.id = ?
+
+      ORDER BY nama ASC
+      `,
+      [data.id]
+    );
+
+    const rows = result.recordset; // 🔥 INI KUNCINYA
+
+    console.log(
+      'select2_m_rekomendasi_kontrak | rows:',
+      JSON.stringify(rows, null, 2)
+    );
+
+    console.log(
+      'select2_m_rekomendasi_kontrak | rows length:',
+      rows.length
+    );
+
+    return { select2_m_rekomendasi_kontrak: rows };
+
+  } catch (err) {
+    console.error('select2_m_rekomendasi_kontrak | ERROR:', err);
+    throw err;
   }
 };
