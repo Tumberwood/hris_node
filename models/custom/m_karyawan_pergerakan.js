@@ -57,14 +57,16 @@ exports.getData = async ({ id_header, is_active }) => {
         FORMAT(a.tanggal, 'dd MMM yyyy') AS tgl,
         kd_karyawan_pergerakan as id,
         b.nama_jabatan jabatan,
+        nama_status_karyawan status_karyawan,
         nama_cabang cabang,
-        nama_golongan_karyawan golongan_karyawan,
-        nama_sub_golongan_karyawan sub_golongan_karyawan
+        nama_divisi divisi,
+        nama_departement departemen
       FROM m_karyawan_pergerakan as a
       LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
       LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-      LEFT JOIN m_golongan_karyawan f ON f.kd_golongan_karyawan = a.kd_golongan_karyawan
-      LEFT JOIN m_sub_golongan_karyawan g ON g.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
+      LEFT JOIN m_divisi ON m_divisi.kd_divisi = a.kd_divisi
+      LEFT JOIN m_departement ON m_departement.kd_departement = a.kd_departement
+      LEFT JOIN m_status_karyawan h ON h.kd_status_karyawan = a.kd_status_karyawan
       ${where} AND kd_karyawan = ? 
       ORDER BY a.kd_karyawan_pergerakan ASC
     `;

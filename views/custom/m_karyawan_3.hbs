@@ -1910,11 +1910,14 @@ function inline_pendidikan(id_m_karyawan) {
               dataSrc: `data.m_karyawan_pergerakan` // sesuai dengan struktur response JSON
           },
           columns: [
+            { title: 'Kode', data: 'kode' },
             { title: 'Tanggal Efektif', data: 'tgl' },
-            { title: 'Jabatan', data: 'jabatan' },
+            { title: 'Status Karyawan', data: 'status_karyawan' },
             { title: 'Lokasi', data: 'cabang' },
-            { title: 'Golongan', data: 'golongan_karyawan' },
-            { title: 'Sub Golongan', data: 'sub_golongan_karyawan' },
+            { title: 'Divisi', data: 'divisi' },
+            { title: 'Departemen', data: 'departemen' },
+            { title: 'Jabatan', data: 'jabatan' },
+            { title: 'Keterangan', data: 'keterangan' },
           ],
           responsive: true,
           processing: true,
