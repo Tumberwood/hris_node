@@ -328,8 +328,19 @@
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
+        // 🔹 LOADING
+        Swal.fire({
+          title: 'Processing...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
         $.ajax({
-          url: '/api/data/hris_kontrak_kerja',
+          url: '/api/data/hris_perpanjangan_kontrak',
           method: 'POST',
           contentType: 'application/json',
           data: JSON.stringify({
@@ -346,6 +357,8 @@
             username: "{{userName}}",
           }),
           success: function(res) {
+            Swal.close(); // ❗ tutup loading
+
             if (res.data.success) {
               Swal.fire('Success!', 'Confirm Berhasil.', 'success');
               $('#hris_kontrak_kerjaTable').DataTable().ajax.reload(null, false);
@@ -473,7 +486,7 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
       id: id_hris_kontrak_kerja
     }),
     success: function (res) {
-      if (!res.data || !res.data.select2_m_rekomendasi_kontrak.recordset) return;
+      if (!res.data || !res.data.select2_m_rekomendasi_kontrak) return;
 
       const select = $('#hris_kontrak_kerjaId_hris_kontrak_kerja');
       select.empty();
@@ -524,47 +537,97 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
         $('#hris_kontrak_kerjaTanggal_mulai').val(today_dmy);
       }
 
+      
       //Dependent Kandidat
-      $('#hris_kontrak_kerjakd_karyawan').on('change', async function () {
-          let kd_karyawan = $(this).val();   // ambil value jabatan
+      $('#hris_kontrak_kerjaId_hris_kontrak_kerja').on('change', async function () {
+          let id_kontrak = $(this).val();
 
-          if (!kd_karyawan) return;
+          if (!id_kontrak) return;
 
-          // Panggil autofill
-          await autofillField('m_karyawan', kd_karyawan, 'kd_divisi,kd_departement,kd_jabatan,kd_cabang,kd_level_karyawan');
+          if(id_kontrak > 0) {
+            $.ajax({
+              url: '/api/data/hris_kontrak_kerja',
+              method: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({
+                method: 'qs_kontrak',
+                id: id_kontrak,
+              }),
+              success: function(res) {
+                console.log(res.data);
+                data = res.data.data;
+                
+                let kd_karyawan = data.kd_karyawan;
+                if (kd_karyawan) {
+                  $('#hris_kontrak_kerjaKd_karyawan').val(kd_karyawan).trigger('change.select2');
+                }
+                
+                let kd_divisi = data.kd_divisi;
+                if (kd_divisi) {
+                  $('#hris_kontrak_kerjaKd_divisi').val(kd_divisi).trigger('change.select2');
+                }
 
-          let kd_divisi = autofillData.kd_divisi;
-          if (kd_divisi) {
-            $('#hris_kontrak_kerjaKd_divisi').val(kd_divisi).trigger('change.select2');
-          }
+                let kd_departement = data.kd_departement;
+                if (kd_departement) {
+                  $('#hris_kontrak_kerjaKd_departement').val(kd_departement).trigger('change.select2');
+                }
 
-          let kd_departement = autofillData.kd_departement;
-          if (kd_departement) {
-            $('#hris_kontrak_kerjaKd_departement').val(kd_departement).trigger('change.select2');
-          }
+                let kd_jabatan = data.kd_jabatan;
+                if (kd_jabatan) {
+                  $('#hris_kontrak_kerjaKd_jabatan').val(kd_jabatan).trigger('change.select2');
+                }
 
-          let kd_jabatan = autofillData.kd_jabatan;
-          if (kd_jabatan) {
-            $('#hris_kontrak_kerjaKd_jabatan').val(kd_jabatan).trigger('change.select2');
-          }
+                let kd_cabang = data.kd_cabang;
+                if (kd_cabang) {
+                  $('#hris_kontrak_kerjaKd_cabang').val(kd_cabang).trigger('change.select2');
+                }
 
-          let kd_cabang = autofillData.kd_cabang;
-          if (kd_cabang) {
-            $('#hris_kontrak_kerjaKd_cabang').val(kd_cabang).trigger('change.select2');
-          }
+                let kd_level_karyawan = data.kd_level_karyawan;
+                if (kd_level_karyawan) {
+                  $('#hris_kontrak_kerjaKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
+                }
 
-          let kd_level_karyawan = autofillData.kd_level_karyawan;
-          if (kd_level_karyawan) {
-            $('#hris_kontrak_kerjaKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
+                let kd_status_karyawan = data.kd_status_karyawan;
+                if (kd_status_karyawan) {
+                  $('#hris_kontrak_kerjaKd_status_karyawan').val(kd_status_karyawan).trigger('change.select2');
+                }
+
+                let kd_karyawan_atasan_l = data.kd_karyawan_atasan_l;
+                if (kd_karyawan_atasan_l) {
+                  $('#hris_kontrak_kerjaKd_karyawan_atasan_l').val(kd_karyawan_atasan_l).trigger('change.select2');
+                }
+
+                let kd_karyawan_atasan_tl = data.kd_karyawan_atasan_tl;
+                if (kd_karyawan_atasan_tl) {
+                  $('#hris_kontrak_kerjaKd_karyawan_atasan_tl').val(kd_karyawan_atasan_tl).trigger('change.select2');
+                }
+
+                let kd_kota_poh = data.kd_kota_poh;
+                if (kd_kota_poh) {
+                  $('#hris_kontrak_kerjaKd_kota_poh').val(kd_kota_poh).trigger('change.select2');
+                }
+
+                let tanggal_selesai = data.tanggal_selesai;
+
+                if (tanggal_selesai) {
+                  $('#hris_kontrak_kerjaTanggal_mulai')
+                    .val(moment(tanggal_selesai).format('DD MMM YYYY'));
+                }
+              },
+              error: function(err) {
+                console.error("AJAX error:", err);
+              }
+            });
+
+            
           }
       });
-      
       // EVENT: Jenis berubah → hitung tanggal selesai
       $('#hris_kontrak_kerjaJenis').on('change', function () {
           hitungTanggalSelesai();
       });
 
-      $('#hris_kontrak_kerjaTanggal_mulai').on('change', function () {
+      $('#hris_kontrak_kerjaTanggal_mulai_next').on('change', function () {
           hitungTanggalSelesai();
       });
     });

@@ -178,6 +178,13 @@ exports.aktifkanData = async (id) => {
 exports.confirm = async (data = {}) => {
   const {
     id,
+    kd_karyawan,
+    kd_kota_poh,
+    kd_status_karyawan,
+    kd_karyawan_atasan_l,
+    kd_karyawan_atasan_tl,
+    tgl_awal_kontrak,
+    tgl_akhir_kontrak
   } = data;
 
   try {
@@ -312,8 +319,17 @@ exports.confirm = async (data = {}) => {
         CAST(MAX(CAST(kd_karyawan_pergerakan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
       FROM m_karyawan_pergerakan
     `);
-
     const id_increment = row[0]?.c_id || '1';
+
+    var status_kontrak = await queryAsync(`
+      SELECT 
+        nama_status_karyawan
+      FROM m_status_karyawan
+      WHERE kd_status_karyawan = '${karyawan.kd_status_karyawan}'
+    `);
+
+    console.log('status_kontrak.nama_status_karyawan: '+status_kontrak.nama_status_karyawan);
+    
 
     // =====================
     // INSERT PERGERAKAN
@@ -321,7 +337,7 @@ exports.confirm = async (data = {}) => {
     const insert_data = {
       kd_karyawan_pergerakan: id_increment,
       created_by: data.userId,
-      keterangan: 'Kontrak Kerja Kandidat',
+      keterangan: `Perpanjang Kontrak`,
       kode: kontrak.kode,
       kd_karyawan: karyawan.kd_karyawan,
 

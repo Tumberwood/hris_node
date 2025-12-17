@@ -315,6 +315,17 @@
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
+        // 🔹 LOADING
+        Swal.fire({
+          title: 'Processing...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
         $.ajax({
           url: '/api/data/hris_rekomendasi_kontrak',
           method: 'POST',
@@ -326,6 +337,8 @@
             username: "{{userName}}",
           }),
           success: function(res) {
+            Swal.close(); // ❗ tutup loading
+            
             if (res.data.success) {
               Swal.fire('Success!', 'Confirm Berhasil.', 'success');
               $('#hris_rekomendasi_kontrakTable').DataTable().ajax.reload(null, false);
@@ -592,7 +605,7 @@ function hitungTanggalSelesai() {
           select.empty();
 
           // Tambahkan default option "0"
-          const defaultOption = new Option('Pilih salah satu', '0', true, id_hris_kontrak_kerja === "0");
+          const defaultOption = new Option('', '0', true, id_hris_kontrak_kerja === "0");
           select.append(defaultOption);
 
           // Tambahkan option dari data

@@ -318,6 +318,17 @@
       reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
+        // 🔹 LOADING
+        Swal.fire({
+          title: 'Processing...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+        
         $.ajax({
           url: '/api/data/hris_kontrak_kerja',
           method: 'POST',
@@ -336,6 +347,7 @@
             username: "{{userName}}",
           }),
           success: function(res) {
+            Swal.close(); // ❗ tutup loading
             if (res.data.success) {
               Swal.fire('Success!', 'Confirm Berhasil.', 'success');
               $('#hris_kontrak_kerjaTable').DataTable().ajax.reload(null, false);
