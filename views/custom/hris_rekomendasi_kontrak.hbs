@@ -402,9 +402,9 @@ function hitungTanggalSelesai() {
       console.log('OPEN-id_hris_kontrak_kerja: '+id_hris_kontrak_kerja);
       
       select_hris_kontrak_kerja(id_hris_kontrak_kerja);
-      //$('#hris_rekomendasi_kontrakId_hris_kontrak_kerja').on('select2:open', function () {
-      //  select_hris_kontrak_kerja(id_hris_kontrak_kerja);
-      //});
+      $('#hris_rekomendasi_kontrakId_hris_kontrak_kerja').on('select2:open', function () {
+        select_hris_kontrak_kerja(id_hris_kontrak_kerja);
+      });
       //END SELECT 2
       
     });
