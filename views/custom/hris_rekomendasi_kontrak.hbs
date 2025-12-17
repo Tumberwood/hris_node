@@ -471,67 +471,70 @@ function hitungTanggalSelesai() {
 
           if (!id_kontrak) return;
 
-          $.ajax({
-            url: '/api/data/hris_kontrak_kerja',
-            method: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify({
-              method: 'qs_kontrak',
-              id: id_kontrak,
-            }),
-            success: function(res) {
-              console.log(res.data);
-              data = res.data.data;
-              
-              let kd_karyawan = data.kd_karyawan;
-              if (kd_karyawan) {
-                $('#hris_rekomendasi_kontrakKd_karyawan').val(kd_karyawan).trigger('change.select2');
+          if(id_kontrak > 0) {
+            $.ajax({
+              url: '/api/data/hris_kontrak_kerja',
+              method: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({
+                method: 'qs_kontrak',
+                id: id_kontrak,
+              }),
+              success: function(res) {
+                console.log(res.data);
+                data = res.data.data;
+                
+                let kd_karyawan = data.kd_karyawan;
+                if (kd_karyawan) {
+                  $('#hris_rekomendasi_kontrakKd_karyawan').val(kd_karyawan).trigger('change.select2');
+                }
+                
+                let kd_divisi = data.kd_divisi;
+                if (kd_divisi) {
+                  $('#hris_rekomendasi_kontrakKd_divisi').val(kd_divisi).trigger('change.select2');
+                }
+
+                let kd_departement = data.kd_departement;
+                if (kd_departement) {
+                  $('#hris_rekomendasi_kontrakKd_departement').val(kd_departement).trigger('change.select2');
+                }
+
+                let kd_jabatan = data.kd_jabatan;
+                if (kd_jabatan) {
+                  $('#hris_rekomendasi_kontrakKd_jabatan').val(kd_jabatan).trigger('change.select2');
+                }
+
+                let kd_cabang = data.kd_cabang;
+                if (kd_cabang) {
+                  $('#hris_rekomendasi_kontrakKd_cabang').val(kd_cabang).trigger('change.select2');
+                }
+
+                let kd_level_karyawan = data.kd_level_karyawan;
+                if (kd_level_karyawan) {
+                  $('#hris_rekomendasi_kontrakKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
+                }
+
+                let tanggal_mulai = data.tanggal_mulai;
+
+                if (tanggal_mulai) {
+                  $('#hris_rekomendasi_kontrakTanggal_mulai')
+                    .val(moment(tanggal_mulai).format('DD MMM YYYY'));
+                }
+
+                let tanggal_selesai = data.tanggal_selesai;
+
+                if (tanggal_selesai) {
+                  $('#hris_rekomendasi_kontrakTanggal_selesai')
+                    .val(moment(tanggal_selesai).format('DD MMM YYYY'));
+                }
+              },
+              error: function(err) {
+                console.error("AJAX error:", err);
               }
-              
-              let kd_divisi = data.kd_divisi;
-              if (kd_divisi) {
-                $('#hris_rekomendasi_kontrakKd_divisi').val(kd_divisi).trigger('change.select2');
-              }
+            });
 
-              let kd_departement = data.kd_departement;
-              if (kd_departement) {
-                $('#hris_rekomendasi_kontrakKd_departement').val(kd_departement).trigger('change.select2');
-              }
-
-              let kd_jabatan = data.kd_jabatan;
-              if (kd_jabatan) {
-                $('#hris_rekomendasi_kontrakKd_jabatan').val(kd_jabatan).trigger('change.select2');
-              }
-
-              let kd_cabang = data.kd_cabang;
-              if (kd_cabang) {
-                $('#hris_rekomendasi_kontrakKd_cabang').val(kd_cabang).trigger('change.select2');
-              }
-
-              let kd_level_karyawan = data.kd_level_karyawan;
-              if (kd_level_karyawan) {
-                $('#hris_rekomendasi_kontrakKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
-              }
-
-              let tanggal_mulai = data.tanggal_mulai;
-
-              if (tanggal_mulai) {
-                $('#hris_rekomendasi_kontrakTanggal_mulai')
-                  .val(moment(tanggal_mulai).format('DD MMM YYYY'));
-              }
-
-              let tanggal_selesai = data.tanggal_selesai;
-
-              if (tanggal_selesai) {
-                $('#hris_rekomendasi_kontrakTanggal_selesai')
-                  .val(moment(tanggal_selesai).format('DD MMM YYYY'));
-              }
-            },
-            error: function(err) {
-              console.error("AJAX error:", err);
-            }
-          });
-
+            
+          }
       });
       // EVENT: Jenis berubah → hitung tanggal selesai
       $('#hris_rekomendasi_kontrakJenis').on('change', function () {
@@ -589,7 +592,7 @@ function hitungTanggalSelesai() {
           select.empty();
 
           // Tambahkan default option "0"
-          const defaultOption = new Option('', '0', true, id_hris_kontrak_kerja === "0");
+          const defaultOption = new Option('Pilih salah satu', '0', true, id_hris_kontrak_kerja === "0");
           select.append(defaultOption);
 
           // Tambahkan option dari data
