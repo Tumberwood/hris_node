@@ -96,7 +96,6 @@ exports.insertData = async (data, userId) => {
     kd_jabatan: data.kd_jabatan,
     kd_cabang: data.kd_cabang,
     kd_status_karyawan: data.kd_status_karyawan,
-    keputusan: data.keputusan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
@@ -139,7 +138,6 @@ exports.updateData = async (id, data) => {
     kd_jabatan: data.kd_jabatan,
     kd_cabang: data.kd_cabang,
     kd_status_karyawan: data.kd_status_karyawan,
-    keputusan: data.keputusan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
@@ -391,7 +389,22 @@ exports.confirm = async (data = {}) => {
 };
 
 // select2_m_lanjut_kontrak
-exports.select2_m_lanjut_kontrak = async () => {
+// exports.select2_m_lanjut_kontrak = async () => {
+//   const rows = await queryAsync(`
+//     SELECT 
+//       a.id as id,
+//       a.kode nama
+//     FROM hris_kontrak_kerja a
+//     WHERE a.is_active = 1
+//       AND a.kelanjutan_kontrak = 'Lanjut Kontrak'
+//     ORDER BY a.kode ASC
+//   `);
+//   return { select2_m_lanjut_kontrak: rows };
+// };
+
+// select2_m_lanjut_kontrak
+exports.select2_m_lanjut_kontrak = async (data) => {
+  
   const rows = await queryAsync(`
     SELECT 
       a.id as id,
@@ -399,7 +412,37 @@ exports.select2_m_lanjut_kontrak = async () => {
     FROM hris_kontrak_kerja a
     WHERE a.is_active = 1
       AND a.kelanjutan_kontrak = 'Lanjut Kontrak'
+      AND a.id NOT IN 
+		(
+		SELECT id_hris_kontrak_kerja FROM hris_rekomendasi_kontrak b where b.is_active = 1
+		)
+
+    UNION ALL
+
+    SELECT
+      a.id as id,
+      a.kode nama
+    FROM hris_kontrak_kerja a
+    WHERE a.id = ${data.id}
+    
     ORDER BY a.kode ASC
   `);
   return { select2_m_lanjut_kontrak: rows };
+};
+
+
+
+exports.qs_kontrak = async ({ id}) => {
+  if (id > 0) {
+    var row = await queryAsync(`
+      SELECT
+        *
+      FROM hris_kontrak_kerja a 
+      WHERE a.id = ${id} AND a.is_active = 1 
+    `);
+    // console.log(row);
+    console.log(row.recordset);
+    
+    return { success: true, data: row.recordset['0'] };
+  }
 };
