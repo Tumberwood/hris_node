@@ -253,7 +253,7 @@ exports.confirm = async (data = {}) => {
     ];
 
     await queryAsync(sql_log, params_log);
-    
+
     // =====================
     // SUCCESS
     // =====================
@@ -261,8 +261,6 @@ exports.confirm = async (data = {}) => {
       success: true,
       debug: {
         kontrak: confirm_kontrak.affectedRows,
-        karyawan: confirm_karyawan.affectedRows,
-        pergerakan: id_increment
       }
     };
 
