@@ -373,6 +373,14 @@ exports.importExcel = async ({ file, userId }) => {
     let inserted = 0;
     let skippedKK = [];
 
+    // sub_golongan_karyawan
+    var users = await queryAsync(`
+      SELECT 
+        username
+      FROM users
+      WHERE id = '${userId}'
+    `);
+
     for (var row of rows) {
       if (!row['NAMA']) continue; // skip jika row kosong
 
@@ -729,7 +737,7 @@ exports.importExcel = async ({ file, userId }) => {
         data_insert: insert_data
       });
 
-      const startOn = moment().format('YYYY-MM-DD HH:mm:ss');
+      const startOn = moment().utcOffset(7).format('YYYY-MM-DD HH:mm:ss');
       const finishOn = startOn;
       const durasiDetik = 0;
 
@@ -742,12 +750,13 @@ exports.importExcel = async ({ file, userId }) => {
           nama,
           keterangan,
           created_by,
+          username,
           start_on,
           finish_on,
           created_on,
           durasi_detik
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       END TRY
       BEGIN CATCH
         -- DIABAIKAN: log tidak boleh menggagalkan import
@@ -760,6 +769,7 @@ exports.importExcel = async ({ file, userId }) => {
         'm_karyawan',     // nama
         jsonData,         // keterangan
         userId,           // created_by
+        users.username,
         startOn,
         finishOn,
         finishOn,
