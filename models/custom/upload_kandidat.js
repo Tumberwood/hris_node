@@ -784,3 +784,113 @@ exports.importExcel = async ({ file, userId }) => {
     return { success: false, error: err.message || err };
   }
 };
+
+exports.importKeluarga = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    // Konversi base64 ke buffer
+    const buffer = Buffer.from(file, "base64");
+    const workbook = xlsx.read(buffer, { type: "buffer" });
+
+    // Ambil sheet pertama
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    if (rows.length === 0) {
+      return { success: false, error: "File kosong" };
+    }
+
+    // Validasi kolom header (harus ada 'hubungan' dan 'ktp')
+    const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
+    if (!headers.includes("hubungan") || !headers.includes("ktp")) {
+      return { 
+        success: false, 
+        error: "File Excel tidak valid. Kolom 'hubungan' atau 'ktp' tidak ditemukan." 
+      };
+    }
+
+    let inserted = 0;
+    let skippedKK = [];
+
+    for (let row of rows) {
+      // Skip row kosong
+      if (!row["hubungan"] && !row["nama"] && !row["ktp"]) continue;
+
+      // Cari kd_karyawan dari nomor KTP
+      const karyawan = await queryAsync(
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
+        [row["ktp"]]
+      );
+
+      if (!karyawan.length) {
+        skippedKK.push({
+          no_ktp: row["ktp"],
+          nama_excel: row["nama"] || "",
+          konflik_dengan: "KTP tidak ditemukan"
+        });
+        continue;
+      }
+
+      const kd_karyawan = karyawan[0].kd_karyawan;
+
+      // Ambil id_increment
+      const lastRow = await queryAsync(`
+        SELECT CAST(MAX(CAST(kd_karyawan_susunan_keluarga AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+        FROM m_karyawan_susunan_keluarga
+      `);
+      const id_increment = lastRow[0].c_id || "1";
+
+      // Build data insert
+      const insert_data = {
+        kd_karyawan_susunan_keluarga: id_increment,
+        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),
+        kd_karyawan: kd_karyawan,
+        pendidikan: row["pendidikan"] || null,
+        nama: row["nama"] || null,
+        hubungan: row["hubungan"] || null,
+        gender: row["jenis kelamin"] || null,
+        pekerjaan: row["pekerjaan"] || null,
+        tgl_lahir: row["tanggal lahir"] 
+          ? moment(row["tanggal lahir"], "DD MMM YYYY").format("YYYY-MM-DD")
+          : null
+      };
+
+      // Cek duplikat: kd_karyawan + hubungan + nama
+      const exists = await queryAsync(
+        `SELECT 1 FROM m_karyawan_susunan_keluarga WHERE kd_karyawan = ? AND hubungan = ? AND nama = ?`,
+        [insert_data.kd_karyawan, insert_data.hubungan, insert_data.nama]
+      );
+
+      if (exists.length) {
+        skippedKK.push({
+          no_ktp: row["ktp"],
+          nama_excel: insert_data.nama,
+          konflik_dengan: insert_data.nama
+        });
+        continue;
+      }
+
+      // Insert data
+      const columns = Object.keys(insert_data).join(", ");
+      const placeholders = Object.keys(insert_data).map(() => "?").join(", ");
+      const values = Object.values(insert_data);
+      const sql = `INSERT INTO m_karyawan_susunan_keluarga (${columns}) VALUES (${placeholders})`;
+      await queryAsync(sql, values);
+
+      inserted++;
+    }
+
+    return {
+      success: true,
+      inserted,
+      skipped_kk_count: skippedKK.length,
+      skipped_kk: skippedKK
+    };
+
+  } catch (err) {
+    console.error("❌ ERROR Import:", err);
+    return { success: false, error: err.message || err };
+  }
+};

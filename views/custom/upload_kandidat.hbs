@@ -58,6 +58,97 @@
       </div>
     </div>
 
+    <div class="modal fade" id="modalImportDetailExcel" tabindex="-1" role="dialog"
+      aria-labelledby="modalImportDetailExcelLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+
+          <div class="modal-header bg-info text-white">
+            <h5 class="modal-title" id="modalImportDetailExcelLabel">
+              <i class="fa fa-upload"></i> Import Detail Pegawai
+            </h5>
+            <button type="button" class="close text-white" data-dismiss="modal">
+              <span>&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <form id="formImportDetailExcel" enctype="multipart/form-data">
+
+              <!-- KELUARGA -->
+              <div class="form-group">
+                <label for="fileKeluarga">
+                  Import Data Keluarga
+                  <a href="/public/print/keluarga_template.xlsx"
+                    class="btn btn-sm btn-primary ml-2" download>
+                    Download Template
+                  </a>
+                </label>
+                <input type="file" class="form-control" id="fileKeluarga"
+                      name="file_keluarga" accept=".xlsx,.xls,.csv">
+              </div>
+
+              <hr>
+
+              <!-- PENDIDIKAN -->
+              <div class="form-group">
+                <label for="filePendidikan">
+                  Import Data Pendidikan
+                  <a href="/public/print/pendidikan_template.xlsx"
+                    class="btn btn-sm btn-primary ml-2" download>
+                    Download Template
+                  </a>
+                </label>
+                <input type="file" class="form-control" id="filePendidikan"
+                      name="file_pendidikan" accept=".xlsx,.xls,.csv">
+              </div>
+
+              <hr>
+
+              <!-- TRAINING -->
+              <div class="form-group">
+                <label for="fileTraining">
+                  Import Data Training
+                  <a href="/public/print/training_template.xlsx"
+                    class="btn btn-sm btn-primary ml-2" download>
+                    Download Template
+                  </a>
+                </label>
+                <input type="file" class="form-control" id="fileTraining"
+                      name="file_training" accept=".xlsx,.xls,.csv">
+              </div>
+
+              <hr>
+
+              <!-- LISENSI -->
+              <div class="form-group">
+                <label for="fileLisensi">
+                  Import Data Lisensi
+                  <a href="/public/print/lisensi_template.xlsx"
+                    class="btn btn-sm btn-primary ml-2" download>
+                    Download Template
+                  </a>
+                </label>
+                <input type="file" class="form-control" id="fileLisensi"
+                      name="file_lisensi" accept=".xlsx,.xls,.csv">
+              </div>
+
+            </form>
+
+            <div id="importDetailStatus" style="display:none;" class="alert mt-3"></div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-info" onclick="submitImportDetailExcel()">
+              Import Semua
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
     <div class="content-wrapper">
       <div class="container-fluid">
         <br>
@@ -1007,13 +1098,27 @@
       ],
       custom_button_top: [
         {
-          text: '<i class="fa fa-file-excel"></i> Import Excel',
+          extend: 'collection',
+          text: '<i class="fa fa-file-excel"></i>',
           className: 'btn btn-success btn-sm',
-          action: function (e, dt, node, configBtn) {
-              openImportModal('upload_kandidat');
-          }
+          buttons: [
+            {
+              text: '<i class="fa fa-user"></i> Import Header Pegawai',
+              className: 'btn btn-outline-success btn-sm',
+              action: function () {
+                $('#modalImportExcel').modal('show');
+              }
+            },
+            {
+              text: '<i class="fa fa-list"></i> Import Detail Pegawai',
+              className: 'btn btn-outline-primary btn-sm',
+              action: function () {
+                $('#modalImportDetailExcel').modal('show');
+              }
+            }
+          ]
         }
-      ],
+      ]
     },
     
   ];
@@ -1049,7 +1154,7 @@ function submitImportExcel() {
     };
 
     $.ajax({
-      url: `/api/data/${currentModel}`,
+      url: `/api/data/upload_kandidat`,
       method: "POST",
       contentType: "application/json",
       data: JSON.stringify(payload),
@@ -1144,6 +1249,105 @@ function submitImportExcel() {
   };
 
   reader.readAsDataURL(file);
+}
+
+function submitImportDetailExcel() {
+
+  const imports = [
+    { type: "keluarga", method: "importKeluarga", input: "#fileKeluarga", label: "Keluarga" },
+    { type: "pendidikan", method: "importPendidikan", input: "#filePendidikan", label: "Pendidikan" },
+    { type: "training", method: "importTraining", input: "#fileTraining", label: "Training" },
+    { type: "lisensi", method: "importLisensi", input: "#fileLisensi", label: "Lisensi" }
+  ];
+
+  const tasks = [];
+  const results = [];
+
+  imports.forEach(item => {
+    const fileInput = $(item.input)[0];
+    if (!fileInput || !fileInput.files.length) return; // ⛔ tidak diisi → skip
+
+    const file = fileInput.files[0];
+
+    tasks.push(new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = function (e) {
+        const base64 = e.target.result.split(",")[1];
+
+        $.ajax({
+          url: `/api/data/upload_kandidat`,
+          method: "POST",
+          contentType: "application/json",
+          data: JSON.stringify({
+            method: item.method,
+            file: base64
+          }),
+          success: function (res) {
+            results.push({
+              label: item.label,
+              success: res.data?.success,
+              inserted: res.data?.inserted || 0,
+              skipped: res.data?.skipped || 0,
+              error: res.data?.error || null
+            });
+            resolve();
+          },
+          error: function () {
+            results.push({
+              label: item.label,
+              success: false,
+              error: "Gagal import"
+            });
+            resolve(); // tetap resolve biar lanjut
+          }
+        });
+      };
+
+      reader.readAsDataURL(file);
+    }));
+  });
+
+  if (!tasks.length) {
+    Swal.fire("Peringatan", "Tidak ada file yang diimport", "warning");
+    return;
+  }
+
+  Swal.fire({
+    title: "Import data",
+    text: "Sedang memproses file...",
+    allowOutsideClick: false,
+    didOpen: () => Swal.showLoading()
+  });
+
+  Promise.all(tasks).then(() => {
+    Swal.close();
+
+    let html = "";
+
+    results.forEach(r => {
+      html += `
+        <div style="margin-bottom:8px">
+          <b>${r.label}</b> :
+          ${r.success ? "✅" : "❌"}
+          <br>
+          Inserted: ${r.inserted || 0}<br>
+          Skipped: ${r.skipped || 0}
+        </div>
+        <hr>
+      `;
+    });
+
+    Swal.fire({
+      icon: "success",
+      title: "Import selesai",
+      html: html,
+      width: 600
+    });
+
+    $('#m_karyawanTable').DataTable().ajax.reload(null, false);
+    $('#modalImportDetailExcel').modal('hide');
+  });
 }
 
   $(function () {
