@@ -1895,7 +1895,7 @@ function viewLog(id, table){
                 return `
                 <div style="border-left: 4px solid #4A90E2; padding-left:10px; margin-bottom:10px;">
                     <strong class="text-log">${icon} [${row.kode}]</strong><br>
-                    <small class="text-log"><b>${moment(row.created_on).format("DD MMM YYYY HH:mm")}</b> by <b>${row.username}</b></small><br>
+                    <small class="text-log"><b>${row.created_on}</b> by <b>${row.username}</b></small><br>
                     <textarea 
                         style="width:100%; height:auto; margin-top:5px; font-size:12px; white-space:pre; overflow:auto;" 
                         rows="7" 

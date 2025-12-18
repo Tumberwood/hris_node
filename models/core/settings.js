@@ -302,7 +302,7 @@ exports.getLog = async ({ id, table }) => {
           a.nama,
           a.kode,
           a.username,
-          a.created_on,
+          FORMAT(a.created_on, 'dd MMM yyyy HH:mm:ss') created_on,
           a.keterangan
       FROM activity_log a
       WHERE a.nama = ? AND a.id_transaksi = ?
