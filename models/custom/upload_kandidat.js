@@ -852,7 +852,11 @@ exports.importKeluarga = async ({ file, userId }) => {
         hubungan: row["hubungan"] || null,
         gender: row["jenis kelamin"] || null,
         pekerjaan: row["pekerjaan"] || null,
-        tgl_lahir: parseExcelDate(row['tanggal lahir']),
+        // tgl_lahir: parseExcelDate(row['tanggal lahir']),
+        
+        tgl_lahir: row["tanggal lahir"] 
+          ? moment(row["tanggal lahir"], "DD MMM YYYY").format("YYYY-MM-DD")
+          : null
       };
 
       // Cek duplikat: kd_karyawan + hubungan + nama
