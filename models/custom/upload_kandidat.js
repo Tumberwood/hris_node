@@ -806,12 +806,12 @@ exports.importKeluarga = async ({ file, userId }) => {
     if (!headers.includes("hubungan") || !headers.includes("ktp")) {
       return { 
         success: false, 
-        error: "File Excel tidak valid. Kolom 'hubungan' atau 'ktp' tidak ditemukan." 
+        error: "Template Excel salah. Kolom 'hubungan' atau 'ktp' tidak ditemukan." 
       };
     }
 
     let inserted = 0;
-    let skippedKK = [];
+    let skipped = [];
 
     for (let row of rows) {
       // Skip row kosong
@@ -824,10 +824,10 @@ exports.importKeluarga = async ({ file, userId }) => {
       );
 
       if (!karyawan.length) {
-        skippedKK.push({
-          no_ktp: row["ktp"],
+        skipped.push({
+          ktp: row["ktp"],
           nama_excel: row["nama"] || "",
-          konflik_dengan: "KTP tidak ditemukan"
+          alasan: "KTP tidak ditemukan"
         });
         continue;
       }
@@ -852,9 +852,7 @@ exports.importKeluarga = async ({ file, userId }) => {
         hubungan: row["hubungan"] || null,
         gender: row["jenis kelamin"] || null,
         pekerjaan: row["pekerjaan"] || null,
-        tgl_lahir: row["tanggal lahir"] 
-          ? moment(row["tanggal lahir"], "DD MMM YYYY").format("YYYY-MM-DD")
-          : null
+        tgl_lahir: parseExcelDate(row['tanggal lahir']),
       };
 
       // Cek duplikat: kd_karyawan + hubungan + nama
@@ -864,10 +862,10 @@ exports.importKeluarga = async ({ file, userId }) => {
       );
 
       if (exists.length) {
-        skippedKK.push({
-          no_ktp: row["ktp"],
-          nama_excel: insert_data.nama,
-          konflik_dengan: insert_data.nama
+        skipped.push({
+          ktp: row["ktp"],
+          title: insert_data.nama,
+          alasan: "Data sudah ada"
         });
         continue;
       }
@@ -885,12 +883,444 @@ exports.importKeluarga = async ({ file, userId }) => {
     return {
       success: true,
       inserted,
-      skipped_kk_count: skippedKK.length,
-      skipped_kk: skippedKK
+      skipped_count: skipped.length,
+      skipped: skipped
     };
 
   } catch (err) {
     console.error("❌ ERROR Import:", err);
+    return { success: false, error: err.message || err };
+  }
+};
+
+exports.importPendidikan = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    const buffer = Buffer.from(file, "base64");
+    const workbook = xlsx.read(buffer, { type: "buffer" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    // ================= VALIDASI TEMPLATE (POSISI KOLOM) =================
+
+    // Ambil nilai header langsung dari cell
+    const headerA1 = (sheet["A1"]?.v || "").toString().toLowerCase().trim();
+    const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
+
+    // Validasi posisi kolom
+    if (headerA1 !== "ktp" || headerB1 !== "pendidikan") {
+      return {
+        success: false,
+        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'pendidikan'."
+      };
+    }
+
+    // ================= END VALIDASI =================
+
+    const rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    if (!rows.length) {
+      return { success: false, error: "File kosong" };
+    }
+
+    // Validasi header
+    const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
+    const requiredHeaders = [
+      "ktp",
+      "pendidikan",
+      "lembaga",
+      "kota",
+      "tahun awal",
+      "tahun akhir"
+    ];
+
+    for (const h of requiredHeaders) {
+      if (!headers.includes(h)) {
+        return {
+          success: false,
+          error: `File Excel tidak valid. Kolom '${h}' tidak ditemukan.`
+        };
+      }
+    }
+
+    let inserted = 0;
+    let skipped = [];
+
+    for (const row of rows) {
+      if (!row["ktp"] && !row["pendidikan"] && !row["lembaga"]) continue;
+
+      // Cari kd_karyawan dari KTP
+      const karyawan = await queryAsync(
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
+        [row["ktp"]]
+      );
+
+      if (!karyawan.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          alasan: "KTP tidak ditemukan"
+        });
+        continue;
+      }
+
+      const kd_karyawan = karyawan[0].kd_karyawan;
+
+      // Ambil ID increment
+      const lastRow = await queryAsync(`
+        SELECT CAST(MAX(CAST(kd_karyawan_pendidikan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+        FROM m_karyawan_pendidikan
+      `);
+
+      const id_increment = lastRow[0].c_id || "1";
+
+      // Optional: cari kd_kota_sekolah dari nama kota
+      let kd_kota_sekolah = null;
+      if (row["kota"]) {
+        const kota = await queryAsync(
+          `SELECT kd_kota FROM m_kota WHERE nama_kota = ?`,
+          [row["kota"]]
+        );
+        if (kota.length) {
+          kd_kota_sekolah = kota[0].kd_kota;
+        }
+      }
+
+      const insert_data = {
+        kd_karyawan_pendidikan: id_increment,
+        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),
+        kd_karyawan: kd_karyawan,
+        pendidikan: row["pendidikan"] || null,
+        nama_sekolah: row["lembaga"] || null,
+        kd_kota_sekolah: kd_kota_sekolah,
+        jurusan: row["jurusan"] || null,
+        nilai: row["nilai"] || null,
+        tahun_awal: row["tahun awal"] || null,
+        tahun_akhir: row["tahun akhir"] || null
+      };
+
+      // Cek duplikat
+      const exists = await queryAsync(
+        `SELECT 1 
+         FROM m_karyawan_pendidikan 
+         WHERE kd_karyawan = ? 
+           AND pendidikan = ? 
+           AND nama_sekolah = ? 
+           AND tahun_awal = ? 
+           AND tahun_akhir = ?`,
+        [
+          insert_data.kd_karyawan,
+          insert_data.pendidikan,
+          insert_data.nama_sekolah,
+          insert_data.tahun_awal,
+          insert_data.tahun_akhir
+        ]
+      );
+
+      if (exists.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          pendidikan: row["pendidikan"],
+          title: row["lembaga"],
+          alasan: "Data sudah ada"
+        });
+        continue;
+      }
+
+      // Insert
+      const columns = Object.keys(insert_data).join(", ");
+      const placeholders = Object.keys(insert_data).map(() => "?").join(", ");
+      const values = Object.values(insert_data);
+
+      const sql = `
+        INSERT INTO m_karyawan_pendidikan (${columns})
+        VALUES (${placeholders})
+      `;
+
+      await queryAsync(sql, values);
+      inserted++;
+    }
+
+    return {
+      success: true,
+      inserted,
+      skipped_count: skipped.length,
+      skipped
+    };
+
+  } catch (err) {
+    console.error("❌ ERROR Import Pendidikan:", err);
+    return { success: false, error: err.message || err };
+  }
+};
+
+exports.importTraining = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    const buffer = Buffer.from(file, "base64");
+    const workbook = xlsx.read(buffer, { type: "buffer" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    // ================= VALIDASI TEMPLATE (POSISI KOLOM) =================
+    const headerA1 = (sheet["A1"]?.v || "").toString().toLowerCase().trim();
+    const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
+
+    if (headerA1 !== "ktp" || headerB1 !== "training") {
+      return {
+        success: false,
+        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'training'."
+      };
+    }
+    // ================= END VALIDASI =================
+
+    const rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    if (!rows.length) {
+      return { success: false, error: "File kosong" };
+    }
+
+    // Validasi header wajib
+    const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
+    const requiredHeaders = ["ktp", "training", "lembaga", "tanggal"];
+
+    for (const h of requiredHeaders) {
+      if (!headers.includes(h)) {
+        return {
+          success: false,
+          error: `File Excel tidak valid. Kolom '${h}' tidak ditemukan.`
+        };
+      }
+    }
+
+    let inserted = 0;
+    let skipped = [];
+
+    for (const row of rows) {
+      if (!row["ktp"] && !row["training"] && !row["lembaga"]) continue;
+
+      // Cari kd_karyawan dari KTP
+      const karyawan = await queryAsync(
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
+        [row["ktp"]]
+      );
+
+      if (!karyawan.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          alasan: "KTP tidak ditemukan"
+        });
+        continue;
+      }
+
+      const kd_karyawan = karyawan[0].kd_karyawan;
+
+      // Ambil ID increment
+      const lastRow = await queryAsync(`
+        SELECT CAST(MAX(CAST(kd_karyawan_training AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+        FROM m_karyawan_training
+      `);
+
+      const id_increment = lastRow[0].c_id || "1";
+
+      const insert_data = {
+        kd_karyawan_training: id_increment,
+        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),
+        kd_karyawan: kd_karyawan,
+        nama_training: row["training"] || null,
+        lembaga: row["lembaga"] || null,
+        tgl_training: parseExcelDate(row['tanggal']),
+      };
+
+      // Cek duplikat
+      const exists = await queryAsync(
+        `SELECT 1 
+         FROM m_karyawan_training 
+         WHERE kd_karyawan = ?
+           AND nama_training = ?
+           AND lembaga = ?
+           AND tgl_training = ?`,
+        [
+          insert_data.kd_karyawan,
+          insert_data.nama_training,
+          insert_data.lembaga,
+          insert_data.tgl_training
+        ]
+      );
+
+      if (exists.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          title: row["training"],
+          alasan: "Data sudah ada"
+        });
+        continue;
+      }
+
+      // Insert
+      const columns = Object.keys(insert_data).join(", ");
+      const placeholders = Object.keys(insert_data).map(() => "?").join(", ");
+      const values = Object.values(insert_data);
+
+      const sql = `
+        INSERT INTO m_karyawan_training (${columns})
+        VALUES (${placeholders})
+      `;
+
+      await queryAsync(sql, values);
+      inserted++;
+    }
+
+    return {
+      success: true,
+      inserted,
+      skipped_count: skipped.length,
+      skipped
+    };
+
+  } catch (err) {
+    console.error("❌ ERROR Import Training:", err);
+    return { success: false, error: err.message || err };
+  }
+};
+
+exports.importLisensi = async ({ file, userId }) => {
+  if (!file) return { success: false, error: "File tidak ditemukan" };
+
+  try {
+    const buffer = Buffer.from(file, "base64");
+    const workbook = xlsx.read(buffer, { type: "buffer" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    // ================= VALIDASI TEMPLATE (POSISI KOLOM) =================
+    const headerA1 = (sheet["A1"]?.v || "").toString().toLowerCase().trim();
+    const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
+
+    if (headerA1 !== "ktp" || headerB1 !== "lisensi") {
+      return {
+        success: false,
+        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'lisensi'."
+      };
+    }
+    // ================= END VALIDASI =================
+
+    const rows = xlsx.utils.sheet_to_json(sheet, { defval: null });
+
+    if (!rows.length) {
+      return { success: false, error: "File kosong" };
+    }
+
+    // Validasi header wajib
+    const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
+    const requiredHeaders = [
+      "ktp",
+      "lisensi",
+      "nomor lisensi",
+      "lembaga",
+      "tanggal"
+    ];
+
+    for (const h of requiredHeaders) {
+      if (!headers.includes(h)) {
+        return {
+          success: false,
+          error: `File Excel tidak valid. Kolom '${h}' tidak ditemukan.`
+        };
+      }
+    }
+
+    let inserted = 0;
+    let skipped = [];
+
+    for (const row of rows) {
+      if (!row["ktp"] && !row["lisensi"] && !row["nomor lisensi"]) continue;
+
+      // Cari kd_karyawan dari KTP
+      const karyawan = await queryAsync(
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
+        [row["ktp"]]
+      );
+
+      if (!karyawan.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          alasan: "KTP tidak ditemukan"
+        });
+        continue;
+      }
+
+      const kd_karyawan = karyawan[0].kd_karyawan;
+
+      // Ambil ID increment
+      const lastRow = await queryAsync(`
+        SELECT CAST(MAX(CAST(kd_karyawan_lisensi AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
+        FROM m_karyawan_lisensi
+      `);
+
+      const id_increment = lastRow[0].c_id || "1";
+
+      const insert_data = {
+        kd_karyawan_lisensi: id_increment,
+        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),
+        kd_karyawan: kd_karyawan,
+        nama_lisensi: row["lisensi"] || null,
+        kode_lisensi: row["nomor lisensi"] || null,
+        lembaga: row["lembaga"] || null,
+        tgl_lisensi: parseExcelDate(row['tanggal']),
+      };
+
+      // Cek duplikat
+      const exists = await queryAsync(
+        `SELECT 1
+         FROM m_karyawan_lisensi
+         WHERE kd_karyawan = ?
+           AND nama_lisensi = ?
+           AND kode_lisensi = ?
+           AND lembaga = ?
+           AND tgl_lisensi = ?`,
+        [
+          insert_data.kd_karyawan,
+          insert_data.nama_lisensi,
+          insert_data.kode_lisensi,
+          insert_data.lembaga,
+          insert_data.tgl_lisensi
+        ]
+      );
+
+      if (exists.length) {
+        skipped.push({
+          ktp: row["ktp"],
+          title: row["lisensi"],
+          alasan: "Data sudah ada"
+        });
+        continue;
+      }
+
+      // Insert
+      const columns = Object.keys(insert_data).join(", ");
+      const placeholders = Object.keys(insert_data).map(() => "?").join(", ");
+      const values = Object.values(insert_data);
+
+      const sql = `
+        INSERT INTO m_karyawan_lisensi (${columns})
+        VALUES (${placeholders})
+      `;
+
+      await queryAsync(sql, values);
+      inserted++;
+    }
+
+    return {
+      success: true,
+      inserted,
+      skipped_count: skipped.length,
+      skipped
+    };
+
+  } catch (err) {
+    console.error("❌ ERROR Import Lisensi:", err);
     return { success: false, error: err.message || err };
   }
 };

@@ -687,8 +687,6 @@
                             </div>
                             
                             <div class="tab-pane fade" id="tab-keluarga" role="tabpanel" aria-labelledby="tab-keluarga-tab">
-                              <button id="btnAddRow" class="btn btn-sm btn-primary mb-2">+ Tambah Baris</button>
-                              
                               <table id="table-m_karyawan_susunan_keluarga" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
@@ -894,18 +892,14 @@
                               </div>
                             </div>
 
-                            <div class="tab-pane fade" id="tab-pendidikan" role="tabpanel" aria-labelledby="tab-pendidikan-tab">                              
-                              <button id="btnAddpendidikan" class="btn btn-sm btn-primary mb-2">Add pendidikan</button>
-                              
+                            <div class="tab-pane fade" id="tab-pendidikan" role="tabpanel" aria-labelledby="tab-pendidikan-tab">                                                            
                               <table id="table-m_karyawan_pendidikan" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
                             </div>
 
                             <div class="tab-pane fade" id="tab-keahlian" role="tabpanel" aria-labelledby="tab-keahlian-tab">                                                              
-                              <h5>TRAINING</h5>
-                              <button id="btnAddTraining" class="btn btn-sm btn-primary mb-2">Add Training</button>
-                              
+                              <h5>TRAINING</h5>                              
                               <table id="table-m_karyawan_training" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
@@ -913,8 +907,6 @@
                               <br>
 
                               <h5>LISENSI</h5>
-                              <button id="btnAddLisensi" class="btn btn-sm btn-primary mb-2">Add Lisensi</button>
-                              
                               <table id="table-m_karyawan_lisensi" class="table table-bordered table-striped" style="width:100%">
                                 <thead></thead>
                               </table>
@@ -1251,6 +1243,15 @@ function submitImportExcel() {
   reader.readAsDataURL(file);
 }
 
+function resetFileInputs(imports) {
+  imports.forEach(item => {
+    const input = $(item.input);
+    if (input.length) {
+      input.val(""); // reset file
+    }
+  });
+}
+
 function submitImportDetailExcel() {
 
   const imports = [
@@ -1288,7 +1289,8 @@ function submitImportDetailExcel() {
               label: item.label,
               success: res.data?.success,
               inserted: res.data?.inserted || 0,
-              skipped: res.data?.skipped || 0,
+              skippedCount: res.data?.skipped_count || 0,
+              skippedDetail: res.data?.skipped || [],
               error: res.data?.error || null
             });
             resolve();
@@ -1327,12 +1329,45 @@ function submitImportDetailExcel() {
 
     results.forEach(r => {
       html += `
-        <div style="margin-bottom:8px">
+        <div style="margin-bottom:10px">
           <b>${r.label}</b> :
-          ${r.success ? "✅" : "❌"}
+          ${r.success ? "✅ Berhasil" : "❌ Gagal"}
           <br>
-          Inserted: ${r.inserted || 0}<br>
-          Skipped: ${r.skipped || 0}
+          Inserted: ${r.inserted}<br>
+          Skipped: ${r.skippedCount}
+      `;
+
+      if (r.skippedDetail.length) {
+        html += `
+          <div style="margin-top:6px">
+            <b>Detail Skipped:</b>
+            <ul style="margin:4px 0 0 18px">
+        `;
+
+        r.skippedDetail.forEach(s => {
+          html += `
+            <li>No. KTP: ${s.ktp || "-"} 
+              ${s.title ? `(${s.title})` : ""} 
+              – ${s.alasan || "Diskip"}
+            </li>
+          `;
+        });
+
+        html += `
+            </ul>
+          </div>
+        `;
+      }
+
+      if (r.success === false && r.error) {
+        html += `
+          <div style="color:#d33; margin-top:6px">
+            <b>Error:</b> ${r.error}
+          </div>
+        `;
+      }
+
+      html += `
         </div>
         <hr>
       `;
@@ -1344,6 +1379,9 @@ function submitImportDetailExcel() {
       html: html,
       width: 600
     });
+    
+    // 🔥 RESET FILE INPUT
+    resetFileInputs(imports);
 
     $('#m_karyawanTable').DataTable().ajax.reload(null, false);
     $('#modalImportDetailExcel').modal('hide');
@@ -1352,6 +1390,170 @@ function submitImportDetailExcel() {
 
   $(function () {
     masterHeader(configs)
+    
+    // Saat modal terbuka
+    $('#m_karyawanModal').on('shown.bs.modal', function () {
+
+      var id_header = $('#m_karyawanId').val() ? $('#m_karyawanId').val() : 0;
+      console.log(id_header);
+      
+      //TABLE KELUARGA
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_susunan_keluarga') ) {
+          $('#table-m_karyawan_susunan_keluarga').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_susunan_keluarga').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_susunan_keluarga`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_susunan_keluarga` // sesuai dengan struktur response JSON
+          },
+          columns: [
+              { title: 'Hubungan', data: 'hubungan' },
+              { title: 'Nama', data: 'nama' },
+              { title: 'Tanggal Lahir', data: 'tanggal_lahir' },
+              { title: 'Jenis Kelamin', data: 'gender' },
+              { title: 'Pendidikan', data: 'pendidikan' },
+              { title: 'Pekerjaan', data: 'pekerjaan' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE traning
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_training') ) {
+          $('#table-m_karyawan_training').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_training').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_training`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_training` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Training', data: 'nama_training' },
+            { title: 'Lembaga', data: 'lembaga' },
+            { title: 'Tanggal Training', data: 'tanggal_training' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE traning
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_lisensi') ) {
+          $('#table-m_karyawan_lisensi').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_lisensi').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_lisensi`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_lisensi` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Lisensi', data: 'nama_lisensi' },
+            { title: 'Nomor Lisensi', data: 'kode_lisensi' },
+            { title: 'Lembaga', data: 'lembaga' },
+            { title: 'Tanggal Lisensi', data: 'tanggal_lisensi' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE pendidikan
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_pendidikan') ) {
+          $('#table-m_karyawan_pendidikan').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_pendidikan').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_pendidikan`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_pendidikan` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Pendidikan', data: 'pendidikan' },
+            { title: 'Nama Sekolah', data: 'nama_sekolah' },
+            { title: 'Kota', data: 'kota' },
+            { title: 'Tahun Masuk', data: 'tahun_awal' },
+            { title: 'Tahun Lulus', data: 'tahun_akhir' },
+            { title: 'Jurusan', data: 'jurusan' },
+            { title: 'Nilai', data: 'nilai' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+      //TABLE pergerakan
+      if ( $.fn.DataTable.isDataTable('#table-m_karyawan_pergerakan') ) {
+          $('#table-m_karyawan_pergerakan').DataTable().clear().destroy();
+      }
+
+      $('#table-m_karyawan_pergerakan').DataTable({
+          ajax: {
+              url: `/api/data/m_karyawan_pergerakan`,
+              type: 'POST',
+              contentType: 'application/json',
+              data: function () {
+                  return JSON.stringify({
+                      method: 'getData',
+                      is_active: 1,
+                      id_header: id_header
+                  });
+              },
+              dataSrc: `data.m_karyawan_pergerakan` // sesuai dengan struktur response JSON
+          },
+          columns: [
+            { title: 'Tanggal Efektif', data: 'tgl' },
+            { title: 'Jabatan', data: 'jabatan' },
+            { title: 'Lokasi', data: 'cabang' },
+            { title: 'Golongan', data: 'golongan_karyawan' },
+            { title: 'Sub Golongan', data: 'sub_golongan_karyawan' },
+          ],
+          responsive: true,
+          processing: true,
+          serverSide: false
+      });
+
+    });
+
   });
 
 </script>
