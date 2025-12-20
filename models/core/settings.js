@@ -301,10 +301,11 @@ exports.getLog = async ({ id, table }) => {
           a.id_transaksi,
           a.nama,
           a.kode,
-          a.username,
+          ISNULL(a.username, b.username) username,
           FORMAT(a.created_on, 'dd MMM yyyy HH:mm:ss') created_on,
           a.keterangan
       FROM activity_log a
+      LEFT JOIN users b ON b.id = a.created_by
       WHERE a.nama = ? AND a.id_transaksi = ?
       ORDER BY a.created_on DESC
   `;
