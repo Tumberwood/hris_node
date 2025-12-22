@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    {{> navbar_admin}}
+    {{> sidebar_admin}}
+
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+
+                  <table id="hris_sign_kontrakTable" class="table table-striped table-hover table-bordered display" style="width:100%">
+                    <thead>
+                      <tr>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
+                        <th>ID</th>
+                        <th>Tanggal Efektif</th>
+                        <th>Cabang</th>
+                        <th>Karyawan</th>
+                        <th>Keterangan</th>
+                        <th>Aktif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                  </table>
+
+
+                  <!-- Modal Tunggal untuk View & Edit Hris_sign_kontrak -->
+                  <div
+                    class="modal fade"
+                    id="hris_sign_kontrakModal"
+                    tabindex="-1"
+                    role="dialog"
+                    data-backdrop="static" data-keyboard="false"
+                    aria-labelledby="hris_sign_kontrakModalLabel"
+                    aria-hidden="true"
+                  >
+                    <div class="modal-dialog modal-lg" role="document">
+                      <form method="POST" action="/hris_sign_kontrak" class="modal-content" id="hris_sign_kontrakForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="hris_sign_kontrakModalLabel">Hris_sign_kontrak</h5>
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                          </button>
+                        </div>
+
+                        <div class="modal-body">
+                          <input type="hidden" name="id" id="hris_sign_kontrakId" />
+
+                          <div class="form-group" hidden> {{!hidden !}}
+                            <label>start_at</label>
+                            <input
+                              type="text"
+                              name="start_at"
+                              id="hris_sign_kontrakstart_at"
+                              class="form-control"
+                            />
+                          </div>
+
+                          <div class="row">
+                              <div class="form-group col-md-6">
+                                <label for="tanggal">Tanggal</label>
+                                <input type="text" name="tanggal" id="hris_sign_kontrakTanggal"
+                                  class="form-control datePicker" required autocomplete="off" />
+                              </div>
+                          </div>
+                          
+                          <div class="row">
+                            <div class="form-group col-md-6">
+                              <label for="m_cabang">Cabang</label>
+                              <select name="kd_cabang" id="hris_sign_kontrakkd_cabang"
+                                class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_cabang}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            <div class="form-group col-md-6">
+                              <label for="m_karyawan">Karyawan</label>
+                              <select name="kd_karyawan" id="hris_sign_kontrakkd_karyawan"
+                                class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="row">
+                            {{!-- <Textarea> --}}
+                            <div class="form-group col-md-12">
+                              <label>Keterangan</label>
+                              <textarea
+                                name="keterangan"
+                                id="hris_sign_kontrakKeterangan"
+                                class="form-control"
+                                rows="3"
+                              ></textarea>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancelHris_sign_kontrak">Cancel</button>
+                          <button type="submit" class="btn btn-primary" id="btnSubmitHris_sign_kontrak">Update Hris_sign_kontrak</button>
+                          <button type="button" class="btn btn-secondary" id="btnCloseHris_sign_kontrak" data-dismiss="modal">Close</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{{body}}}
+
+    {{> footer}}
+  </div>
+
+  {{> template_js}}
+
+  {{!-- Script Core --}}
+  {{> general_script}}
+
+<script>
+  //Definisikan nama tabel dan field inputan
+  const configs = [
+    {
+      name: "hris_sign_kontrak", //table hris_sign_kontrak
+      fields: [
+        'kd_karyawan',
+        'kd_cabang',
+        'tanggal',
+        'keterangan',
+      ], //fieldnya
+      addUrl: "/hris_sign_kontrak",
+      nonaktifUrlPrefix: "/hris_sign_kontrak/nonaktif/",
+      set_focus: 'tanggal', //Set Focus Form
+      columns: 
+      [
+        { data: 'id', visible: false },
+        { data: "tgl" },
+        { data: "nama_cabang" },
+        { data: "nama_karyawan" },
+        { data: "keterangan" },
+        {
+            data: 'is_active',
+            render: d => d ? 'Ya' : 'Tidak'
+        }
+      ],
+    }
+  ];
+
+  $(function () {
+    //Set Value harus saat modal show
+    $('#hris_sign_kontrakModal').on('shown.bs.modal', function () {
+      let val = $('#hris_sign_kontrakTanggal').val();
+      if (!val || val.trim() === "") {
+        $('#hris_sign_kontrakTanggal').val(today_dmy);
+      }
+    });
+    
+    masterHeader(configs)
+    
+  });
+</script>
+
+</body>
+</html>
