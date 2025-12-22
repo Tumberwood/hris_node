@@ -1282,7 +1282,7 @@ exports.generatePDF = async (res, filter = {}) => {
         <td style="border:1px solid #000; height:100px;"></td>
     </tr>
     <tr>
-        <td style="border:1px solid #000; padding:10px;"><strong>${nama_sign}</strong></td>
+        <td style="border:1px solid #000; padding:10px;"><strong>${data.nama_sign}</strong></td>
         <td style="border:1px solid #000; padding:10px;"><strong>${data.nama_karyawan}</strong></td>
     </tr>
 </table>
