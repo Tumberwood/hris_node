@@ -234,7 +234,7 @@ exports.select2_m_karyawan = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.kd_karyawan as id,
-      CONCAT(a.no_karyawan, " - ", a.nama_karyawan) nama
+      CONCAT(a.no_karyawan, ' - ', a.nama_karyawan) nama
     FROM m_karyawan a
     WHERE a.is_active = 1 AND a.is_karyawan = 1
     ORDER BY a.nama_karyawan ASC
