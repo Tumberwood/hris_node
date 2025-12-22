@@ -398,10 +398,12 @@ exports.generatePDF = async (res, filter = {}) => {
       ` SELECT
             k.kode kode_kontrak,
             k.jenis,
+            sign_karyawan.nama_karyawan nama_sign,
+            jab_sign.nama_jabatan jabatan_sign,
             a.*,
-            nama_status_karyawan,
-            nama_status_pajak,
-            nama_cabang,
+            b.nama_status_karyawan,
+            c.nama_status_pajak,
+            d.nama_cabang,
             nama_departement departemen,
             m_jabatan.nama_jabatan jabatan,
             poh.nama_kota poh,
@@ -428,8 +430,11 @@ exports.generatePDF = async (res, filter = {}) => {
         LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
         LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = k.kd_karyawan_atasan_l
         LEFT JOIN m_jabatan jab_al ON jab_al.kd_jabatan = atasan_l.kd_jabatan
+        LEFT JOIN hris_sign_kontrak sign ON sign.id = k.id_hris_sign_kontrak
+        LEFT JOIN m_karyawan sign_karyawan on sign_karyawan.kd_karyawan = sign.kd_karyawan
+        LEFT JOIN m_jabatan jab_sign ON jab_sign.kd_jabatan = sign_karyawan.kd_jabatan
         WHERE k.id = ?`,
-      [filter.id]
+        [filter.id]
     );
 
     if (!rows || rows.length === 0) {
@@ -640,8 +645,8 @@ exports.generatePDF = async (res, filter = {}) => {
 </div>
 
 <table class="info">
-    <tr><td width="110">Nama</td><td>:</td><td>XXX [Nama Project Manager].[Lokasi Kerja (m)]</td></tr>
-    <tr><td>Jabatan</td><td>:</td><td>XXX [Jabatan].[Nama]</td></tr>
+    <tr><td width="110">Nama</td><td>:${data.nama_sign}</td></tr>
+    <tr><td>Jabatan</td><td>:</td><td>${data.jabatan_sign}</td></tr>
 </table>
 
 <div class="content">
@@ -1277,7 +1282,7 @@ exports.generatePDF = async (res, filter = {}) => {
         <td style="border:1px solid #000; height:100px;"></td>
     </tr>
     <tr>
-        <td style="border:1px solid #000; padding:10px;"><strong>XXX [Data Karyawan].[Project Manager]</strong></td>
+        <td style="border:1px solid #000; padding:10px;"><strong>${nama_sign}</strong></td>
         <td style="border:1px solid #000; padding:10px;"><strong>${data.nama_karyawan}</strong></td>
     </tr>
 </table>
