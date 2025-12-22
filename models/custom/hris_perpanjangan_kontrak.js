@@ -85,10 +85,26 @@ exports.getDataById = async (id) => {
 exports.insertData = async (data, userId) => {
   var { start_at} = data;
 
+  //SELECT yg bertanda tangan
+  const sign_kontrak = await queryAsync(`
+    SELECT TOP 1
+      a.id,
+      a.kd_karyawan,
+      a.tanggal
+    FROM hris_sign_kontrak a
+    WHERE a.kd_cabang = ?
+    ORDER BY a.tanggal DESC
+  `, [
+    data.kd_cabang
+  ]);
+
+  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
+
   // 1. Insert data dulu
   const insert_data = {
     created_by: userId,
     start_at: start_at,
+    id_hris_sign_kontrak: id_hris_sign_kontrak,
     
     id_hris_kontrak_kerja: data.id_hris_kontrak_kerja,
     kd_karyawan: data.kd_karyawan,
@@ -130,9 +146,25 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at} = data;
 
+  //SELECT yg bertanda tangan
+  const sign_kontrak = await queryAsync(`
+    SELECT TOP 1
+      a.id,
+      a.kd_karyawan,
+      a.tanggal
+    FROM hris_sign_kontrak a
+    WHERE a.kd_cabang = ?
+    ORDER BY a.tanggal DESC
+  `, [
+    data.kd_cabang
+  ]);
+
+  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
+
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
+    id_hris_sign_kontrak: id_hris_sign_kontrak,
     
     id_hris_kontrak_kerja: data.id_hris_kontrak_kerja,
     kd_karyawan: data.kd_karyawan,
