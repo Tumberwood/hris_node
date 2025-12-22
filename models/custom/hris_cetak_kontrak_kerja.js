@@ -645,8 +645,8 @@ exports.generatePDF = async (res, filter = {}) => {
 </div>
 
 <table class="info">
-    <tr><td width="110">Nama</td><td>:${data.nama_sign}</td></tr>
-    <tr><td>Jabatan</td><td>:</td><td>${data.jabatan_sign}</td></tr>
+    <tr><td width="110">Nama</td><td>: ${data.nama_sign}</td></tr>
+    <tr><td>Jabatan</td><td>: ${data.jabatan_sign}</td></tr>
 </table>
 
 <div class="content">
