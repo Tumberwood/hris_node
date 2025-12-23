@@ -674,7 +674,11 @@ app.post('/:page', isLoggedIn, upload.any(), async (req, res) => {
 
   } catch (err) {
     console.error(`POST error on /${page}:`, err);
-    res.status(500).send('Gagal menyimpan data.');
+    res.status(500).json({
+      success: false,
+      message: err.message,
+      code: err.code
+    });
   }
 });
 
