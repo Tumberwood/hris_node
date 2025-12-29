@@ -813,7 +813,11 @@ app.post('/api/data/:modelName', async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: ' Error Bro' });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+      code: err.code
+    });
   }
 });
 
