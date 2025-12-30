@@ -829,8 +829,7 @@ exports.importKeluarga = async ({ file, userId }) => {
 
       // Cari kd_karyawan dari nomor KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
-        [row["nik"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -961,8 +960,7 @@ exports.importPendidikan = async ({ file, userId }) => {
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
-        [row["nik"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -1111,8 +1109,7 @@ exports.importTraining = async ({ file, userId }) => {
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
-        [row["nik"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -1248,8 +1245,7 @@ exports.importLisensi = async ({ file, userId }) => {
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
-        [row["nik"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
