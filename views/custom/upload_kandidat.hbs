@@ -1370,7 +1370,7 @@ function submitImportDetailExcel() {
     results.forEach(r => {
       html += `
         <div style="margin-bottom:10px">
-          <b>${r.label}</b> :
+          <b>Detail ${r.label}</b> :
           ${r.success ? "✅ Berhasil" : "❌ Gagal"}
           <br>
           Inserted: ${r.inserted}<br>

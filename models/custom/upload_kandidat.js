@@ -935,7 +935,7 @@ exports.importPendidikan = async ({ file, userId }) => {
     // Validasi header
     const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
     const requiredHeaders = [
-      "ktp",
+      "nip",
       "pendidikan",
       "lembaga",
       "kota",
@@ -1090,7 +1090,7 @@ exports.importTraining = async ({ file, userId }) => {
 
     // Validasi header wajib
     const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
-    const requiredHeaders = ["ktp", "training", "lembaga", "tanggal"];
+    const requiredHeaders = ["nip", "training", "lembaga", "tanggal"];
 
     for (const h of requiredHeaders) {
       if (!headers.includes(h)) {
@@ -1221,7 +1221,7 @@ exports.importLisensi = async ({ file, userId }) => {
     // Validasi header wajib
     const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
     const requiredHeaders = [
-      "ktp",
+      "nip",
       "lisensi",
       "nomor lisensi",
       "lembaga",
