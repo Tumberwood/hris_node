@@ -1540,6 +1540,9 @@ function validateForm($form) {
     let firstInvalid = null;
     let isValid = true;
 
+    // 🔥 TAMBAHAN: penampung tab yang kena error
+    let invalidTabs = new Set();
+
     $form.find(':input[required]').each(function() {
         const $input = $(this);
         let hasValue = false;
@@ -1552,13 +1555,25 @@ function validateForm($form) {
         // Tentukan value sesuai tipe
         if ($input.is(':checkbox, :radio')) {
             hasValue = $(`input[name="${$input.attr('name')}"]:checked`).length > 0;
+
         } else if ($input.is('select')) {
-            //hasValue = val !== null && val.length > 0;
-             if ($input.hasClass('select2-hidden-accessible')) {
+            if ($input.hasClass('select2-hidden-accessible')) {
                 hasValue = val !== null && val.length > 0 && val !== '0';
             } else {
                 hasValue = val !== null && val.length > 0;
             }
+
+        } else if ($input.attr('type') === 'file') {
+            // 🔥 KHUSUS DROPZONE FILE
+            const previewId = $input
+                .closest('.drop-zone')
+                .find('img[id^="previewImg"]');
+
+            const hasPreview = previewId.length && previewId.is(':visible');
+            const hasFile = $input[0].files.length > 0;
+
+            hasValue = hasFile || hasPreview;
+
         } else if (typeof val === 'string') {
             val = val.trim();
             hasValue = val !== '';
@@ -1570,9 +1585,36 @@ function validateForm($form) {
         if (!hasValue) {
             isValid = false;
             $input.addClass('is-invalid');
-            $input.after('<div class="invalid-feedback">Wajib diisi</div>');
+
+            let $target;
+
+            // 🔥 SELECT2
+            if ($input.hasClass('select2-hidden-accessible')) {
+                $target = $input.next('.select2-container');
+            }
+            // 🔥 INPUT-GROUP
+            else if ($input.closest('.input-group').length) {
+                $target = $input.closest('.input-group');
+            }
+            // 🔥 INPUT BIASA
+            else {
+                $target = $input;
+            }
+
+            // hapus error lama di area yg sama
+            $target.next('.invalid-feedback').remove();
+
+            // tampilkan error
+            $target.after('<div class="invalid-feedback d-block">Wajib diisi</div>');
+
+            // 🔥 TAMBAHAN: simpan tab-pane yang kena error
+            const $tabPane = $input.closest('.tab-pane');
+            if ($tabPane.length) {
+                invalidTabs.add($tabPane.attr('id'));
+            }
+
             if (!firstInvalid) firstInvalid = $input;
-            return; // skip validasi lain
+            return;
         }
 
         // ✅ Number check
@@ -1585,20 +1627,34 @@ function validateForm($form) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after('<div class="invalid-feedback">Inputan harus berupa angka</div>');
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+
             if (min !== null && numVal < min) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after(`<div class="invalid-feedback">Inputan minimal ${min}</div>`);
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+
             if (max !== null && numVal > max) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after(`<div class="invalid-feedback">Inputan maksimal ${max}</div>`);
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
@@ -1612,9 +1668,28 @@ function validateForm($form) {
                 isValid = false;
                 $input.addClass('is-invalid');
                 $input.after('<div class="invalid-feedback">Format input tidak sesuai</div>');
+
+                const $tabPane = $input.closest('.tab-pane');
+                if ($tabPane.length) invalidTabs.add($tabPane.attr('id'));
+
                 if (!firstInvalid) firstInvalid = $input;
                 return;
             }
+        }
+    });
+
+    // 🔥 TAMBAHAN: reset semua warna tab
+    $('#tabFormNav .nav-link')
+        .removeClass('text-danger border-danger font-weight-bold')
+        .removeAttr('title');
+
+    // 🔥 TAMBAHAN: warnai tab yang mengandung error
+    invalidTabs.forEach(tabId => {
+        const $tabLink = $(`#tabFormNav a[href="#${tabId}"]`);
+        if ($tabLink.length) {
+            $tabLink
+                .addClass('text-danger border-danger font-weight-bold')
+                .attr('title', 'Ada field wajib diisi');
         }
     });
 
@@ -1623,7 +1698,7 @@ function validateForm($form) {
         const $tabPane = firstInvalid.closest('.tab-pane');
         if ($tabPane.length) {
             const tabId = $tabPane.attr('id');
-            $(`#${$tabPane.closest('.tab-content').attr('id').replace('Content','Tab')} a[href="#${tabId}"]`).tab('show');
+            $(`#tabFormNav a[href="#${tabId}"]`).tab('show');
         }
 
         $('html, body').animate({ scrollTop: firstInvalid.offset().top - 100 }, 300);
