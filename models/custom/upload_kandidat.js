@@ -391,9 +391,9 @@ exports.importExcel = async ({ file, userId }) => {
         const cekKK = await queryAsync(`
           SELECT TOP 1 kd_karyawan, nama_karyawan
           FROM m_karyawan
-          WHERE no_karyawan = ?
+          WHERE no_karyawan = '${row['NIK']}'
             AND is_active = 1
-        `, [row['NIK']]);
+        `);
 
         if (cekKK.length > 0) {
 
