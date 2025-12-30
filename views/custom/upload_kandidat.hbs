@@ -1221,7 +1221,7 @@ function submitImportExcel() {
 
         let html = `
           <p><b>Berhasil insert:</b> ${inserted}</p>
-          <p><b>Duplikat KTP:</b> ${skippedCount}</p>
+          <p><b>Duplikat NIK:</b> ${skippedCount}</p>
         `;
 
         if (skippedCount > 0) {
@@ -1230,7 +1230,7 @@ function submitImportExcel() {
             <table style="width:100%; text-align:left" border="1" cellpadding="5">
               <thead>
                 <tr>
-                  <th>No KTP</th>
+                  <th>NIK</th>
                   <th>Nama Excel</th>
                   <th>Sudah Ada</th>
                 </tr>
@@ -1386,7 +1386,7 @@ function submitImportDetailExcel() {
 
         r.skippedDetail.forEach(s => {
           html += `
-            <li>No. KTP: ${s.ktp || "-"} 
+            <li>NIK: ${s.ktp || "-"} 
               ${s.title ? `(${s.title})` : ""} 
               – ${s.alasan || "Diskip"}
             </li>

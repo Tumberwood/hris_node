@@ -387,18 +387,18 @@ exports.importExcel = async ({ file, userId }) => {
       // ===============================
       // CEK DUPLIKASI KK (is_active = 1)
       // ===============================
-      if (row['KTP']) {
+      if (row['NIK']) {
         const cekKK = await queryAsync(`
           SELECT TOP 1 kd_karyawan, nama_karyawan
           FROM m_karyawan
-          WHERE no_ktp = ?
+          WHERE no_karyawan = ?
             AND is_active = 1
-        `, [row['KTP']]);
+        `, [row['NIK']]);
 
         if (cekKK.length > 0) {
 
           skippedKK.push({
-            no_ktp: row['KTP'],
+            no_ktp: row['NIK'],
             nama_excel: row['NAMA'],
             konflik_dengan: cekKK[0].nama_karyawan,
           });
@@ -813,10 +813,10 @@ exports.importKeluarga = async ({ file, userId }) => {
 
     // Validasi kolom header (harus ada 'hubungan' dan 'ktp')
     const headers = Object.keys(rows[0]).map(h => h.toLowerCase());
-    if (!headers.includes("hubungan") || !headers.includes("ktp")) {
+    if (!headers.includes("hubungan") || !headers.includes("nik")) {
       return { 
         success: false, 
-        error: "Template Excel salah. Kolom 'hubungan' atau 'ktp' tidak ditemukan." 
+        error: "Template Excel salah. Kolom 'hubungan' dan 'nik' tidak ditemukan." 
       };
     }
 
@@ -825,17 +825,17 @@ exports.importKeluarga = async ({ file, userId }) => {
 
     for (let row of rows) {
       // Skip row kosong
-      if (!row["hubungan"] && !row["nama"] && !row["ktp"]) continue;
+      if (!row["hubungan"] && !row["nama"] && !row["nik"]) continue;
 
       // Cari kd_karyawan dari nomor KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
-        [row["ktp"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
+        [row["nik"]]
       );
 
       if (!karyawan.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           nama_excel: row["nama"] || "",
           alasan: "KTP tidak ditemukan"
         });
@@ -873,7 +873,7 @@ exports.importKeluarga = async ({ file, userId }) => {
 
       if (exists.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           title: insert_data.nama,
           alasan: "Data sudah ada"
         });
@@ -918,10 +918,10 @@ exports.importPendidikan = async ({ file, userId }) => {
     const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
 
     // Validasi posisi kolom
-    if (headerA1 !== "ktp" || headerB1 !== "pendidikan") {
+    if (headerA1 !== "nik" || headerB1 !== "pendidikan") {
       return {
         success: false,
-        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'pendidikan'."
+        error: "Template Excel salah. Kolom A harus 'nik' dan kolom B harus 'pendidikan'."
       };
     }
 
@@ -957,17 +957,17 @@ exports.importPendidikan = async ({ file, userId }) => {
     let skipped = [];
 
     for (const row of rows) {
-      if (!row["ktp"] && !row["pendidikan"] && !row["lembaga"]) continue;
+      if (!row["nik"] && !row["pendidikan"] && !row["lembaga"]) continue;
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
-        [row["ktp"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
+        [row["nik"]]
       );
 
       if (!karyawan.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           alasan: "KTP tidak ditemukan"
         });
         continue;
@@ -1029,7 +1029,7 @@ exports.importPendidikan = async ({ file, userId }) => {
 
       if (exists.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           pendidikan: row["pendidikan"],
           title: row["lembaga"],
           alasan: "Data sudah ada"
@@ -1076,10 +1076,10 @@ exports.importTraining = async ({ file, userId }) => {
     const headerA1 = (sheet["A1"]?.v || "").toString().toLowerCase().trim();
     const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
 
-    if (headerA1 !== "ktp" || headerB1 !== "training") {
+    if (headerA1 !== "nik" || headerB1 !== "training") {
       return {
         success: false,
-        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'training'."
+        error: "Template Excel salah. Kolom A harus 'nik' dan kolom B harus 'training'."
       };
     }
     // ================= END VALIDASI =================
@@ -1107,17 +1107,17 @@ exports.importTraining = async ({ file, userId }) => {
     let skipped = [];
 
     for (const row of rows) {
-      if (!row["ktp"] && !row["training"] && !row["lembaga"]) continue;
+      if (!row["nik"] && !row["training"] && !row["lembaga"]) continue;
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
-        [row["ktp"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
+        [row["nik"]]
       );
 
       if (!karyawan.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           alasan: "KTP tidak ditemukan"
         });
         continue;
@@ -1161,7 +1161,7 @@ exports.importTraining = async ({ file, userId }) => {
 
       if (exists.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           title: row["training"],
           alasan: "Data sudah ada"
         });
@@ -1207,10 +1207,10 @@ exports.importLisensi = async ({ file, userId }) => {
     const headerA1 = (sheet["A1"]?.v || "").toString().toLowerCase().trim();
     const headerB1 = (sheet["B1"]?.v || "").toString().toLowerCase().trim();
 
-    if (headerA1 !== "ktp" || headerB1 !== "lisensi") {
+    if (headerA1 !== "nik" || headerB1 !== "lisensi") {
       return {
         success: false,
-        error: "Template Excel salah. Kolom A harus 'ktp' dan kolom B harus 'lisensi'."
+        error: "Template Excel salah. Kolom A harus 'nik' dan kolom B harus 'lisensi'."
       };
     }
     // ================= END VALIDASI =================
@@ -1244,17 +1244,17 @@ exports.importLisensi = async ({ file, userId }) => {
     let skipped = [];
 
     for (const row of rows) {
-      if (!row["ktp"] && !row["lisensi"] && !row["nomor lisensi"]) continue;
+      if (!row["nik"] && !row["lisensi"] && !row["nomor lisensi"]) continue;
 
       // Cari kd_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_ktp = ?`,
-        [row["ktp"]]
+        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = ?`,
+        [row["nik"]]
       );
 
       if (!karyawan.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           alasan: "KTP tidak ditemukan"
         });
         continue;
@@ -1301,7 +1301,7 @@ exports.importLisensi = async ({ file, userId }) => {
 
       if (exists.length) {
         skipped.push({
-          ktp: row["ktp"],
+          ktp: row["nik"],
           title: row["lisensi"],
           alasan: "Data sudah ada"
         });
