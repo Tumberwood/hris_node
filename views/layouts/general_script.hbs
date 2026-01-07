@@ -1783,12 +1783,23 @@ $(document).on('input change', '.modal form :input', function() {
     }
 });
 
-// Hapus semua error ketika modal ditutup
-$(document).on('hidden.bs.modal', '.modal', function() {
-    $(this).find('form').each(function() {
+// 🔥 Hapus semua error & reset state saat modal ditutup
+$(document).on('hidden.bs.modal', '.modal', function () {
+    const $modal = $(this);
+
+    // 1️⃣ Reset error input
+    $modal.find('form').each(function () {
         $(this).find(':input').removeClass('is-invalid');
         $(this).find('.invalid-feedback').remove();
     });
+
+    // 2️⃣ Reset warna tab (danger)
+    $modal.find('#tabFormNav .nav-link')
+        .removeClass('text-danger border-danger font-weight-bold')
+        .removeAttr('title');
+
+    // 3️⃣ (Opsional) Balik ke tab pertama
+    $modal.find('#tabFormNav .nav-link').first().tab('show');
 });
 
 var autofillData = {}; // global atau di scope yang sesuai
