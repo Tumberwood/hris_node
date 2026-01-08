@@ -531,6 +531,9 @@ function hitungTanggalSelesai() {
 
           if($(this).val() == 3) {
             $('#hris_kontrak_kerjaJenis').val("0").trigger('change');
+            $('#hris_kontrak_kerjaJenis').disable();
+          } else {
+            $('#hris_kontrak_kerjaJenis').enable();
           }
       });
 

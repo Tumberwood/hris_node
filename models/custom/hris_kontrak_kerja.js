@@ -120,7 +120,11 @@ exports.insertData = async (data, userId) => {
     kd_status_karyawan: data.kd_status_karyawan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+
+    tanggal_selesai: data.tanggal_selesai
+    ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+    : null,
+
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
     kd_kota_poh: data.kd_kota_poh,
@@ -179,7 +183,11 @@ exports.updateData = async (id, data) => {
     kd_status_karyawan: data.kd_status_karyawan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    
+    tanggal_selesai: data.tanggal_selesai
+    ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+    : null,
+
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
     kd_kota_poh: data.kd_kota_poh,
