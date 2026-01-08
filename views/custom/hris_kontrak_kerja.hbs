@@ -529,10 +529,7 @@ function hitungTanggalSelesai() {
         .off('change.dependent') // hindari double binding
         .on('change.dependent', function () {
 
-          var kd_status_karyawan = $(this).val();
-
-          console.log('kd_status_karyawan: '+kd_status_karyawan);
-          if(val == 3) {
+          if($(this).val() == 3) {
             $('#hris_kontrak_kerjaJenis').val("0").trigger('change');
           }
       });
