@@ -529,7 +529,7 @@ function hitungTanggalSelesai() {
         .off('change.dependent') // hindari double binding
         .on('change.dependent', function () {
 
-          val kd_status_karyawan = $(this).val();
+          var kd_status_karyawan = $(this).val();
 
           console.log('kd_status_karyawan: '+kd_status_karyawan);
           if(val == 3) {
