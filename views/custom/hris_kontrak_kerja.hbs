@@ -450,16 +450,20 @@ function hitungTanggalSelesai() {
     let jenis = $('#hris_kontrak_kerjaJenis').val();
     let tanggalMulai = $('#hris_kontrak_kerjaTanggal_mulai').val();
 
-
-    // Jika jenis bukan angka → stop
-    if (isNaN(jenis)) {
+    // Jika jenis bukan angka atau kosong
+    if (jenis === '' || isNaN(jenis)) {
         $('#hris_kontrak_kerjaTanggal_selesai').val(null);
         return;
     }
 
     let bulan = Number(jenis);
 
-    // Moment auto-detect (bisa parse "12-12-2025" atau "12 Dec 2025")
+    // Jika jenis = 0 → tanggal selesai null
+    if (bulan === 0) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
+        return;
+    }
+
     let start = moment(tanggalMulai, [
         "DD-MM-YYYY",
         "DD/MM/YYYY",
@@ -468,10 +472,10 @@ function hitungTanggalSelesai() {
     ]);
 
     if (!start.isValid()) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
         return;
     }
 
-    // Tambah bulan
     let end = start.clone().add(bulan, 'months');
     $('#hris_kontrak_kerjaTanggal_selesai').val(end.format("DD MMM YYYY"));
 }
