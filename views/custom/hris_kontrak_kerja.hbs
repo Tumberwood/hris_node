@@ -223,7 +223,7 @@
                             <div class="form-group col-md-4">
                               <label for="tanggal_selesai">Tanggal Selesai</label>
                               <input type="text" name="tanggal_selesai" id="hris_kontrak_kerjaTanggal_selesai"
-                                class="form-control datePicker readonly" required autocomplete="off" />
+                                class="form-control datePicker readonly" autocomplete="off" />
                             </div>
                           </div>
 
@@ -439,8 +439,8 @@ function hitungTanggalSelesai() {
 
 
     // Jika jenis bukan angka → stop
-    if (isNaN(jenis)) {
-        $('#hris_kontrak_kerjaTanggal_selesai').val(tanggalMulai);
+    if (isNaN(jenis) || jenis == 0) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
         return;
     }
 
