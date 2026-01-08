@@ -140,7 +140,7 @@ exports.select2_hris_sign_kontrak = async () => {
     FROM hris_sign_kontrak a
     LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
     WHERE a.is_active = 1
-    ORDER BY a.nama_karyawan ASC
+    ORDER BY b.nama_karyawan ASC
   `);
   return { select2_hris_sign_kontrak: rows };
 };
