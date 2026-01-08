@@ -136,7 +136,7 @@ exports.select2_hris_sign_kontrak = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.id as id,
-      a.nama_karyawan nama
+      nama_karyawan nama
     FROM hris_sign_kontrak a
     LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
     WHERE a.is_active = 1
