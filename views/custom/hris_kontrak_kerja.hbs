@@ -525,6 +525,16 @@ function hitungTanggalSelesai() {
           }
       });
       
+      $('#hris_kontrak_kerjaKd_status_karyawan')
+        .off('change.dependent') // hindari double binding
+        .on('change.dependent', function () {
+
+          const kd_status_karyawan = $(this).val();
+          if(val == 3) {
+            $('#hris_kontrak_kerjaJenis').val(0).trigger('change');
+          }
+      });
+
       // EVENT: Jenis berubah → hitung tanggal selesai
       $('#hris_kontrak_kerjaJenis').on('change', function () {
           hitungTanggalSelesai();
