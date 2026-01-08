@@ -91,6 +91,7 @@ exports.getCRUD = async (params = {}) => {
     LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
     GROUP BY c.id_hris_menus, d.title
+    ORDER BY d.urutan ASC
   `, [id_users, id_hris_menus_pages]);
 
   return { getCRUD: rows };
