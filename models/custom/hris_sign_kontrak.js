@@ -135,12 +135,12 @@ exports.aktifkanData = async (id) => {
 exports.select2_hris_sign_kontrak = async () => {
   const rows = await queryAsync(`
     SELECT 
-      a.kd_cabang as id,
+      a.id as id,
       a.nama_karyawan nama
     FROM hris_sign_kontrak a
     LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
     WHERE a.is_active = 1
-    ORDER BY a.nama_cabang ASC
+    ORDER BY a.nama_karyawan ASC
   `);
   return { select2_hris_sign_kontrak: rows };
 };
