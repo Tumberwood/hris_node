@@ -63,7 +63,7 @@ exports.getData = async (data = {}) => {
     ttd.nama_karyawan tanda_tangan,
     b.nama_jabatan jabatan,
     d.nama_cabang cabang,
-    d.nama_status_karyawan status_karyawan,
+    nama_status_karyawan status_karyawan,
     m_karyawan.nama_karyawan kandidat
   FROM hris_kontrak_kerja a
   LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
@@ -71,7 +71,7 @@ exports.getData = async (data = {}) => {
   LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
   LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
   LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-  LEFT JOIN m_status_karyawan d ON d.kd_status_karyawan = a.kd_status_karyawan
+  LEFT JOIN m_status_karyawan  ON m_status_karyawan.kd_status_karyawan = a.kd_status_karyawan
   
   LEFT JOIN hris_sign_kontrak ON hris_sign_kontrak.id = a.id_hris_sign_kontrak
   LEFT JOIN m_karyawan ttd ON ttd.kd_karyawan = hris_sign_kontrak.kd_karyawan
