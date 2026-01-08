@@ -76,6 +76,7 @@ exports.getCRUD = async (params = {}) => {
     SELECT
         c.id_hris_menus,
         d.title,
+        MAX(d.urutan) AS urutan,
         CASE WHEN SUM(hak_create) > 0 THEN 1 ELSE 0 END AS hak_create,
         CASE WHEN SUM(hak_update) > 0 THEN 1 ELSE 0 END AS hak_update,
         CASE WHEN SUM(hak_delete) > 0 THEN 1 ELSE 0 END AS hak_delete,
@@ -91,6 +92,7 @@ exports.getCRUD = async (params = {}) => {
     LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
     GROUP BY c.id_hris_menus, d.title
+    ORDER BY urutan ASC
   `, [id_users, id_hris_menus_pages]);
 
   return { getCRUD: rows };
