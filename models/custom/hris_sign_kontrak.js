@@ -131,30 +131,16 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE hris_sign_kontrak SET is_active = 1 WHERE id = ?', [id]);
 };
 
-exports.updateAtasan = async ({ id}) => {
-  var row = await queryAsync(`
-    SELECT
-      kd_karyawan,
-      kd_cabang
+// select2_hris_sign_kontrak
+exports.select2_hris_sign_kontrak = async () => {
+  const rows = await queryAsync(`
+    SELECT 
+      a.kd_cabang as id,
+      a.nama_karyawan nama
     FROM hris_sign_kontrak a
-    WHERE a.id = ${id} AND a.is_active = 1 
+    LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+    WHERE a.is_active = 1
+    ORDER BY a.nama_cabang ASC
   `);
-  // console.log(row);
-  console.log(row.recordset);
-  
-
-  try {
-      await queryAsync(
-          `UPDATE m_karyawan
-          SET kd_karyawan_atasan_l = ${row.recordset[0].kd_cabang}
-          WHERE kd_karyawan_atasan_l = ${row.recordset[0].kd_karyawan}
-          `
-      );
-
-      // selalu return object, mirip getData
-      return { success: true };
-  } catch (error) {
-      console.error('Error update permission:', error);
-      return { success: false, error: error.message };
-  }
+  return { select2_hris_sign_kontrak: rows };
 };

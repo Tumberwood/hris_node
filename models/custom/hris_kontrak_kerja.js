@@ -60,6 +60,7 @@ exports.getData = async (data = {}) => {
     FORMAT(a.tanggal_selesai, 'dd MMM yyyy') tgl_selesai,
     atasan_l.nama_karyawan atasan_l,
     atasan_tl.nama_karyawan atasan_tl,
+    ttd.nama_karyawan tanda_tangan,
     b.nama_jabatan jabatan,
     d.nama_cabang cabang,
     m_karyawan.nama_karyawan kandidat
@@ -69,6 +70,9 @@ exports.getData = async (data = {}) => {
   LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
   LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
   LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+  
+  LEFT JOIN hris_sign_kontrak ON hris_sign_kontrak.id = a.id_hris_sign_kontrak
+  LEFT JOIN m_karyawan ttd ON ttd.kd_karyawan = hris_sign_kontrak.kd_karyawan
   ${where}
   ORDER BY a.id ASC
   `);
@@ -86,25 +90,25 @@ exports.insertData = async (data, userId) => {
   var { start_at} = data;
 
   //SELECT yg bertanda tangan
-  const sign_kontrak = await queryAsync(`
-    SELECT TOP 1
-      a.id,
-      a.kd_karyawan,
-      a.tanggal
-    FROM hris_sign_kontrak a
-    WHERE a.kd_cabang = ?
-    ORDER BY a.tanggal DESC
-  `, [
-    data.kd_cabang
-  ]);
+  // const sign_kontrak = await queryAsync(`
+  //   SELECT TOP 1
+  //     a.id,
+  //     a.kd_karyawan,
+  //     a.tanggal
+  //   FROM hris_sign_kontrak a
+  //   WHERE a.kd_cabang = ?
+  //   ORDER BY a.tanggal DESC
+  // `, [
+  //   data.kd_cabang
+  // ]);
 
-  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
+  // const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
 
   // 1. Insert data dulu
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    id_hris_sign_kontrak: id_hris_sign_kontrak,
+    id_hris_sign_kontrak: data.id_hris_sign_kontrak,
 
     is_kandidat: 1,
     kd_karyawan: data.kd_karyawan,
@@ -147,24 +151,24 @@ exports.updateData = async (id, data) => {
   var { start_at} = data;
 
   //SELECT yg bertanda tangan
-  const sign_kontrak = await queryAsync(`
-    SELECT TOP 1
-      a.id,
-      a.kd_karyawan,
-      a.tanggal
-    FROM hris_sign_kontrak a
-    WHERE a.kd_cabang = ?
-    ORDER BY a.tanggal DESC
-  `, [
-    data.kd_cabang
-  ]);
+  // const sign_kontrak = await queryAsync(`
+  //   SELECT TOP 1
+  //     a.id,
+  //     a.kd_karyawan,
+  //     a.tanggal
+  //   FROM hris_sign_kontrak a
+  //   WHERE a.kd_cabang = ?
+  //   ORDER BY a.tanggal DESC
+  // `, [
+  //   data.kd_cabang
+  // ]);
 
-  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
+  // const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
 
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    id_hris_sign_kontrak: id_hris_sign_kontrak,
+    id_hris_sign_kontrak: data.id_hris_sign_kontrak,
 
     kd_karyawan: data.kd_karyawan,
     kd_divisi: data.kd_divisi,
