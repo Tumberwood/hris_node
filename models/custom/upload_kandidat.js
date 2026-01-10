@@ -432,7 +432,7 @@ exports.importExcel = async ({ file, userId }) => {
         SELECT 
           COALESCE(kd_roster_kerja, 0) AS id
         FROM m_roster_kerja
-        WHERE nama_roster_kerja = '${row['Status Karyawan']}'
+        WHERE nama_roster_kerja = '${row['Roster Cuti Lapangan']}'
       `);
 
       var kd_roster_kerja = roster_kerja[0]?.id ?? 0;
