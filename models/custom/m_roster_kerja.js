@@ -83,7 +83,7 @@ exports.insertData = async (data, userId) => {
   // 1. Insert data dulu
   const result = await queryAsync(
     'INSERT INTO m_roster_kerja (kd_roster_kerja, created_by, start_at, keterangan, roster_kerja, roster_cuti, nama_roster_kerja) VALUES (?,?,?,?,?,?,?)',
-    [id_increment, userId, start_at, keterangan, roster_kerja, roster_cuti, roster_kerja + ' - ' + roster_cuti]
+    [id_increment, userId, start_at, keterangan, roster_kerja, roster_cuti, roster_kerja + '-' + roster_cuti]
   );
   const insertId = result.insertId;
 
@@ -95,7 +95,7 @@ exports.updateData = async (id, data) => {
   var { start_at, keterangan, roster_kerja, roster_cuti, roster_kerja, roster_cuti, nama_roster_kerja } = data;
   await queryAsync(
     'UPDATE m_roster_kerja SET start_at = ?, keterangan = ?, roster_kerja, roster_cuti, roster_kerja, roster_cuti, nama_roster_kerja = ? WHERE kd_roster_kerja = ?',
-    [start_at, keterangan, roster_kerja, roster_cuti, roster_kerja, roster_cuti, roster_kerja + ' - ' + roster_cuti, id]
+    [start_at, keterangan, roster_kerja, roster_cuti, roster_kerja, roster_cuti, roster_kerja + '-' + roster_cuti, id]
   );
   return { id, table: 'm_roster_kerja' };
 };
