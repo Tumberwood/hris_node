@@ -180,6 +180,19 @@
                           <div class="row">
                             
                             <div class="form-group col-md-4">
+                              <label>Status Karyawan</label>
+                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_m_status_karyawan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                              <span class="form-text text-info">
+                                <i class="fas fa-info-circle"></i> Pemilihan Status Karyawan menentukan jenis
+                              </span>
+                            </div>
+                            
+                            <div class="form-group col-md-4">
                               <label>POSISI</label>
                               <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -202,15 +215,6 @@
                               </span>
                             </div>
                             
-                            <div class="form-group col-md-4">
-                              <label>Status Karyawan</label>
-                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
-                                <option value="0"></option>
-                                {{#each select2_m_status_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
-                              </select>
-                            </div>
                           </div>
 
                           <div class="row">
