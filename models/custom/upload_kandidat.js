@@ -426,6 +426,17 @@ exports.importExcel = async ({ file, userId }) => {
 
       var kd_status_karyawan = status_karyawan[0]?.id ?? 0;
           
+          
+      // STATUS KARYAWAN
+      var roster_kerja = await queryAsync(`
+        SELECT 
+          COALESCE(kd_roster_kerja, 0) AS id
+        FROM m_roster_kerja
+        WHERE nama_roster_kerja = '${row['Status Karyawan']}'
+      `);
+
+      var kd_roster_kerja = roster_kerja[0]?.id ?? 0;
+          
       // bank_group
       var bank_group = await queryAsync(`
         SELECT 
@@ -655,6 +666,7 @@ exports.importExcel = async ({ file, userId }) => {
         no_karyawan: row['NIK'] ?? null,
         nama_karyawan: row['NAMA'] ?? null,
         kd_status_karyawan: kd_status_karyawan || '0',
+        kd_roster_kerja: kd_roster_kerja || '0',
         tgl_group: parseExcelDate(row['Tanggal Group']),
         tgl_masuk: parseExcelDate(row['Tanggal Masuk']),
         tgl_awal_kontrak: parseExcelDate(row['Tanggal Awal Kontrak']),
