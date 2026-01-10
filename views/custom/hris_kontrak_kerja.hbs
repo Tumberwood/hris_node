@@ -191,7 +191,7 @@
                                 <i class="fas fa-info-circle"></i> Pemilihan Status Karyawan menentukan jenis
                               </span>
                             </div>
-                            
+
                             <div class="form-group col-md-4">
                               <label>POSISI</label>
                               <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
@@ -564,14 +564,30 @@ function hitungTanggalSelesai() {
     hris_kontrak_kerjaFilterSubmit.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      status = $('#status').val();
+      const status = $('#status').val();
 
-      //Update parameter filter
+      // Update parameter filter
       configs[0].param_data.status = status;
-      console.log(status);
 
+      // Tutup modal
       $('#hris_kontrak_kerjaFilterModal').modal('hide');
-      hris_kontrak_kerjaTable.ajax.reload(null, false);
+
+      // Tampilkan loading Swal
+      Swal.fire({
+        title: 'Memuat data...',
+        text: 'Mohon tunggu',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      // Reload datatable
+      hris_kontrak_kerjaTable.ajax.reload(function () {
+        // Tutup Swal setelah data selesai
+        Swal.close();
+      }, false);
     });
 
     // Reset filter tanggal
