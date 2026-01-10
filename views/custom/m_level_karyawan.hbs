@@ -36,6 +36,7 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Level</th>
+                        <th>Keterangan</th>
                         <th>Aktif</th>
                       </tr>
                     </thead>
@@ -88,6 +89,17 @@
                             />
                           </div>
 
+                          <div class="form-group">
+                            <label for="keterangan">Keterangan</label>
+                            <textarea
+                              name="keterangan"
+                              id="m_level_karyawanKeterangan"
+                              class="form-control"
+                              rows="3"
+                              required
+                            ></textarea>
+                          </div>
+
                         </div>
 
                         <div class="modal-footer">
@@ -122,7 +134,7 @@
   const configs = [
     {
       name: "m_level_karyawan", //table m_level_karyawan
-      fields: ['nama_level_karyawan'], //fieldnya
+      fields: ['nama_level_karyawan', 'keterangan'], //fieldnya
       addUrl: "/m_level_karyawan",
       nonaktifUrlPrefix: "/m_level_karyawan/nonaktif/",
       set_focus: 'nama_level_karyawan', //Set Focus Form
@@ -130,6 +142,7 @@
       [
         { data: 'kd_level_karyawan', visible: false },
         { data: 'nama_level_karyawan' },
+        { data: 'keterangan' },
         {
             data: 'is_active',
             render: d => d ? 'Ya' : 'Tidak'

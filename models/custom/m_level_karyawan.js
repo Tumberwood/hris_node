@@ -68,7 +68,7 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, nama_level_karyawan } = data;
+  var { start_at, keterangan, nama_level_karyawan } = data;
   console.log('start_at: '+start_at);
   
   const row = await queryAsync(`
@@ -83,8 +83,8 @@ exports.insertData = async (data, userId) => {
   
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_level_karyawan (kd_level_karyawan, created_by, start_at, nama_level_karyawan) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_level_karyawan]
+    'INSERT INTO m_level_karyawan (kd_level_karyawan, created_by, start_at, keterangan, nama_level_karyawan) VALUES (?,?,?,?,?)',
+    [id_increment, userId, start_at, keterangan, nama_level_karyawan]
   );
   const insertId = result.insertId;
 
@@ -93,10 +93,10 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, nama_level_karyawan } = data;
+  var { start_at, keterangan, nama_level_karyawan } = data;
   await queryAsync(
-    'UPDATE m_level_karyawan SET start_at = ?, nama_level_karyawan = ? WHERE kd_level_karyawan = ?',
-    [start_at, nama_level_karyawan, id]
+    'UPDATE m_level_karyawan SET start_at = ?, keterangan = ?, nama_level_karyawan = ? WHERE kd_level_karyawan = ?',
+    [start_at, keterangan, nama_level_karyawan, id]
   );
   return { id, table: 'm_level_karyawan' };
 };
