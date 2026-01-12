@@ -551,6 +551,8 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
     
     //Set Value harus saat modal show
     $('#hris_kontrak_kerjaModal').on('shown.bs.modal', function () {
+      let dataAll = $(this).data('data-all');
+      
       let val = $('#hris_kontrak_kerjaTanggal_mulai').val();
       if (!val || val.trim() === "") {
         $('#hris_kontrak_kerjaTanggal_mulai').val(today_dmy);
@@ -558,7 +560,6 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
       
       //Dependent
       $('#hris_kontrak_kerjaId_hris_kontrak_kerja').on('change', async function () {
-          let dataAll = $(this).data('data-all');
           let id_kontrak = $(this).val();
 
           if (!id_kontrak) return;
