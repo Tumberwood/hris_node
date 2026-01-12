@@ -584,11 +584,27 @@ function select_tahap(id_self) {
         .off('change.dependent') // hindari double binding
         .on('change.dependent', function () {
 
-          if($(this).val() == 3) {
-            $('#hris_kontrak_kerjaJenis').val("0").trigger('change');
-            $('#hris_kontrak_kerjaJenis').addClass('readonly');
-          } else {
-            $('#hris_kontrak_kerjaJenis').removeClass('readonly');
+          const $jenis = $('#hris_kontrak_kerjaJenis');
+          const $opt0  = $jenis.find('option[value="0"]');
+
+          $jenis.val(dataAll.jenis || "").trigger('change');
+          console.log('val: '+$jenis.val() );
+
+          if ($(this).val() == 3) {
+            $jenis.val("0").trigger('change');
+            $jenis.addClass('readonly');
+            $opt0.prop('disabled', false).show();
+          }
+          else if ($(this).val() == 2) {
+            // hide option 0
+            $opt0.prop('disabled', true).hide();
+
+            $jenis.removeClass('readonly');
+          }
+          else {
+            // tampilkan lagi option 0
+            $opt0.prop('disabled', false).show();
+            $jenis.removeClass('readonly');
           }
       });
 

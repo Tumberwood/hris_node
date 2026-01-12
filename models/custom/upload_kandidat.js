@@ -338,7 +338,7 @@ exports.select2_m_kandidat = async (data) => {
       a.kd_karyawan as id,
       CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
     FROM m_karyawan a
-    WHERE a.kd_karyawan = ${data.id}
+    WHERE a.kd_karyawan = '${data.id}'
 
     UNION ALL
 
