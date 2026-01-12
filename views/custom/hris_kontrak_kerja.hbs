@@ -498,7 +498,7 @@ function select_tahap(id_self) {
     success: function (res) {
       if (!res.data || !res.data.select2_m_kandidat) return;
 
-      const select = $('#kland_m_desainId_kland_m_tahap');
+      const select = $('#hris_kontrak_kerjakd_karyawan');
       const data = res.data.select2_m_kandidat.recordset;
 
       select.empty();
