@@ -72,7 +72,7 @@ exports.getData = async (data = {}) => {
   AND a.kd_status_karyawan = 3
   ORDER BY a.id ASC
   `);
-  return { hris_cetak_kontrak_kerja_table: rows };
+  return { hris_cetak_kontrak_kerja_pkwtt_table: rows };
 };
 
 // Ambil satu data untuk edit
