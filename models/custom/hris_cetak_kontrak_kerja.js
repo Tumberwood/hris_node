@@ -393,10 +393,70 @@ exports.confirm = async (data = {}) => {
 //PRINT
 exports.generatePDF = async (res, filter = {}) => {
   try {
+    const words = {
+        0: '',
+        1: 'satu',
+        2: 'dua',
+        3: 'tiga',
+        4: 'empat',
+        5: 'lima',
+        6: 'enam',
+        7: 'tujuh',
+        8: 'delapan',
+        9: 'sembilan',
+        10: 'sepuluh',
+        11: 'sebelas'
+        }
+    ;
+
+    function spellIndonesian(number) {
+        number = Math.floor(number);
+
+        if (number < 12) {
+            return words[number];
+        } 
+        else if (number < 20) {
+            return words[number - 10] + ' belas';
+        } 
+        else if (number < 100) {
+            return words[Math.floor(number / 10)] + ' puluh ' + spellIndonesian(number % 10);
+        } 
+        else if (number < 200) {
+            return 'seratus ' + spellIndonesian(number - 100);
+        } 
+        else if (number < 1000) {
+            return words[Math.floor(number / 100)] + ' ratus ' + spellIndonesian(number % 100);
+        } 
+        else if (number < 2000) {
+            return 'seribu ' + spellIndonesian(number - 1000);
+        } 
+        else if (number < 1_000_000) {
+            return spellIndonesian(Math.floor(number / 1000)) + ' ribu ' + spellIndonesian(number % 1000);
+        } 
+        else if (number < 1_000_000_000) {
+            return spellIndonesian(Math.floor(number / 1_000_000)) + ' juta ' + spellIndonesian(number % 1_000_000);
+        } 
+        else if (number < 1_000_000_000_000) {
+            return spellIndonesian(Math.floor(number / 1_000_000_000)) + ' miliar ' + spellIndonesian(number % 1_000_000_000);
+        } 
+        else if (number < 1_000_000_000_000_000) {
+            return spellIndonesian(Math.floor(number / 1_000_000_000_000)) + ' triliun ' + spellIndonesian(number % 1_000_000_000_000);
+        } 
+        else {
+            return 'Angka terlalu besar';
+        }
+    }
+
+    function formatNumberID(val) {
+        if (val == null || val === '') return '0';
+        return Number(val).toLocaleString('id-ID');
+    }
+
     // Ambil data dari DB
     var rows = await queryAsync(
       ` SELECT
             k.kode kode_kontrak,
+            gaji.gaji,
             k.jenis,
             sign_karyawan.nama_karyawan nama_sign,
             jab_sign.nama_jabatan jabatan_sign,
@@ -418,13 +478,17 @@ exports.generatePDF = async (res, filter = {}) => {
                 WHEN 'Saturday'  THEN 'Sabtu'
                 WHEN 'Sunday'    THEN 'Minggu'
             END AS day,
-            FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date
+            FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date,
+            m_roster_kerja.roster_cuti,
+            m_roster_kerja.roster_kerja,
+            m_roster_kerja.nama_roster_kerja
 
         FROM hris_kontrak_kerja k
         LEFT JOIN m_karyawan a on a.kd_karyawan = k.kd_karyawan
         LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = k.kd_status_karyawan
         LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
         LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+        LEFT JOIN m_roster_kerja ON m_roster_kerja.kd_roster_kerja = a.kd_roster_kerja
         LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
         LEFT JOIN m_departement ON m_departement.kd_departement = k.kd_departement
         LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
@@ -433,6 +497,13 @@ exports.generatePDF = async (res, filter = {}) => {
         LEFT JOIN hris_sign_kontrak sign ON sign.id = k.id_hris_sign_kontrak
         LEFT JOIN m_karyawan sign_karyawan on sign_karyawan.kd_karyawan = sign.kd_karyawan
         LEFT JOIN m_jabatan jab_sign ON jab_sign.kd_jabatan = sign_karyawan.kd_jabatan
+        OUTER APPLY (
+            SELECT TOP (1)
+                g.gaji
+            FROM m_gaji_pkwt g
+            WHERE g.tanggal <= k.tanggal_mulai
+            ORDER BY g.tanggal DESC
+        ) gaji
         WHERE k.id = ?`,
         [filter.id]
     );
@@ -442,6 +513,14 @@ exports.generatePDF = async (res, filter = {}) => {
     }
 
     var data = rows.recordset[0];
+    
+    // contoh pemakaian
+    const number = data.gaji;
+    let terbilang = spellIndonesian(number);
+
+    // PHP ucwords(strtolower())
+    terbilang = terbilang.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+
     const imgpsg = path.join(__dirname, '../../public/print/psg.png');
     const psgBase64 = fs.readFileSync(imgpsg).toString('base64');
     const imgpsgUrl = `data:image/png;base64,${psgBase64}`;
@@ -790,9 +869,9 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="subjudul-pasal">Waktu Libur</div>
 <ol>
     <li>
-        Setelah bekerja selama XXX [Roster Kerja (m)] minggu berturut-turut, karyawan
-        berhak mendapat libur roster selama XXX [Roster Cuti (m)] minggu /
-        (XXX [Roster Kerja (m)]: XXX [Roster Cuti (m)]).
+        Setelah bekerja selama ${data.roster_kerja} minggu berturut-turut, karyawan
+        berhak mendapat libur roster selama ${data.roster_cuti} minggu /
+        (${data.roster_kerja}: ${data.roster_cuti}).
     </li>
     <li>
         Karyawan harus tetap mengikuti prosedur tentang tata cara pelaksanaan
@@ -822,7 +901,7 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>
         Perusahaan akan memberikan upah bulanan yang akan dibayarkan satu (1) kali 
         dalam satu (1) bulan kepada Karyawan dengan rincian sebagai berikut:
-        <br>a. Upah pokok sebesar: XXX [Nominal] ([Terbilang])
+        <br>a. Upah pokok sebesar: ${formatNumberID(number)} (${terbilang})
     </li>
     <li>
         Upah dibayarkan sebulan sekali pada tiap tanggal 28, dimajukan akhir bulan 
@@ -1268,7 +1347,7 @@ exports.generatePDF = async (res, filter = {}) => {
 </ol>
 
 <p>
-    Demikian Perjanjian ini, setelah dibaca dan diteliti dan dimengerti, dalam keadaan sadar, sehat jasmani dan rohani, tanpa paksaan maupun tekanan dari pihak manapun, ditandatangani oleh kedua pihak pada hari dan tanggal yang tertera pada permulaan perjanjian kerja ini.
+    Demikian Perjanjian ini, setelah terbilang dan diteliti dan dimengerti, dalam keadaan sadar, sehat jasmani dan rohani, tanpa paksaan maupun tekanan dari pihak manapun, ditandatangani oleh kedua pihak pada hari dan tanggal yang tertera pada permulaan perjanjian kerja ini.
 </p>
 
 <!-- Tabel tanda tangan dengan kotak -->
