@@ -331,14 +331,22 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_kandidat
-exports.select2_m_kandidat = async () => {
+exports.select2_m_kandidat = async (data) => {
   const rows = await queryAsync(`
+     -- SELF
+    SELECT
+      a.kd_karyawan as id,
+      CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
+    FROM m_karyawan a
+    WHERE a.kd_karyawan = ${data.id}
+
+    UNION ALL
+
     SELECT 
       a.kd_karyawan as id,
       CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
     FROM m_karyawan a
     WHERE a.is_active = 1 AND a.is_karyawan IS NULL
-    ORDER BY a.nama_karyawan ASC
   `);
   return { select2_m_kandidat: rows };
 };

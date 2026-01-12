@@ -46,9 +46,9 @@
                             <div class="form-group">
                               <label for="status">Status Confirm:</label>
                               <select id="status" name="status" class="form-control form-control-sm">
-                                <option value="0" selected>Open</option>
+                                <option value="0" >Open</option>
                                 <option value="1">Confirmed</option>
-                                <option value="0,1">All</option>
+                                <option value="0,1" selected>All</option>
                               </select>
                             </div>
                           </form>
@@ -486,11 +486,60 @@ function hitungTanggalSelesai() {
     $('#hris_kontrak_kerjaTanggal_selesai').val(end.format("DD MMM YYYY"));
 }
 
+function select_tahap(id_self) {
+  $.ajax({
+    url: '/api/data/upload_kandidat',
+    method: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify({
+      method: 'select2_m_kandidat',
+      id: id_self ?? 0
+    }),
+    success: function (res) {
+      if (!res.data || !res.data.select2_m_kandidat) return;
+
+      const select = $('#kland_m_desainId_kland_m_tahap');
+      const data = res.data.select2_m_kandidat.recordset;
+
+      select.empty();
+
+      var hasIdSelf = id_self > 0;
+
+      // Tambahkan option dari data (tanpa auto select)
+      data.forEach(item => {
+        const opt = new Option(item.nama, item.id, false, false);
+        select.append(opt);
+      });
+
+
+      if (hasIdSelf) {
+        // set langsung ke id_self
+        select.val(String(id_self));
+      } else {
+        // id_self = 0 / tidak ada → pakai default option
+        const defaultOption = new Option('', '0', true, true);
+        select.prepend(defaultOption);
+      }
+
+      // trigger change setelah value diset
+      select.trigger('change');
+    },
+    error: function (err) {
+      console.error('AJAX error:', err);
+    }
+  });
+}
+
   $(function () {
     masterHeader(configs)
     
     //Set Value harus saat modal show
     $('#hris_kontrak_kerjaModal').on('shown.bs.modal', function () {
+      let dataAll = $(this).data('data-all');
+      console.log('dataAll.kd_karyawan: '+dataAll.kd_karyawan);
+      
+      select_tahap(dataAll.kd_karyawan);
+
       let val = $('#hris_kontrak_kerjaTanggal_mulai').val();
       if (!val || val.trim() === "") {
         $('#hris_kontrak_kerjaTanggal_mulai').val(today_dmy);

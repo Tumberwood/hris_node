@@ -330,19 +330,6 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
 };
 
-// select2_m_kandidat
-exports.select2_m_kandidat = async () => {
-  const rows = await queryAsync(`
-    SELECT 
-      a.kd_karyawan as id,
-      CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
-    FROM m_karyawan a
-    WHERE a.is_active = 1 AND a.is_karyawan IS NULL
-    ORDER BY a.nama_karyawan ASC
-  `);
-  return { select2_m_kandidat: rows };
-};
-
 // konversi Excel date (number) atau string ke MySQL YYYY-MM-DD
 function parseExcelDate(value) {
   if (!value) return null;
