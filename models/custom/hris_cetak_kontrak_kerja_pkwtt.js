@@ -69,6 +69,7 @@ exports.getData = async (data = {}) => {
   LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
   LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
   ${where}
+  AND a.kd_status_karyawan = 3
   ORDER BY a.id ASC
   `);
   return { hris_cetak_kontrak_kerja_table: rows };
