@@ -534,7 +534,7 @@ function select_tahap(id_self) {
     masterHeader(configs)
     
     //Set Value harus saat modal show
-    $('#hris_kontrak_kerjaModal').on('show.bs.modal', function () {
+    $('#hris_kontrak_kerjaModal').on('shown.bs.modal', function () {
       let dataAll = $(this).data('data-all');
       console.log('dataAll.kd_karyawan: '+dataAll.kd_karyawan);
       
