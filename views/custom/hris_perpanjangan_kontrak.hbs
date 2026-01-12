@@ -46,9 +46,9 @@
                             <div class="form-group">
                               <label for="status">Status Confirm:</label>
                               <select id="status" name="status" class="form-control form-control-sm">
-                                <option value="0">Open</option>
+                                <option value="0" selected>Open</option>
                                 <option value="1">Confirmed</option>
-                                <option value="0,1" selected>All</option>
+                                <option value="0,1">All</option>
                               </select>
                             </div>
                           </form>
@@ -414,6 +414,7 @@
       nonaktifUrlPrefix: "/hris_perpanjangan_kontrak/nonaktif/",
       set_focus: 'kd_karyawan', //Set Focus Form
       filter: ['SP','SB', 'Filter'],
+      order: [['1', 'desc']],
       param_data: { status: status},
       columns: 
       [
