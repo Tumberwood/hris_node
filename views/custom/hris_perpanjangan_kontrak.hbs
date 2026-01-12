@@ -70,7 +70,7 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Kode</th>
-                        <th>Kandidat</th>
+                        <th>Karyawan</th>
                         <th>Cabang</th>
                         <th>Jabatan</th>
                         <th>Jenis</th>
@@ -139,6 +139,16 @@
                                 {{/each}}
                               </select>
                             </div>
+                            <div class="form-group col-md-4">
+                              <label for="hris_sign_kontrak">Penanda Tangan Kontrak</label>
+                              <select name="id_hris_sign_kontrak" id="hris_kontrak_kerjaId_hris_sign_kontrak"
+                                class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
+                                <option value="0"></option>
+                                {{#each select2_hris_sign_kontrak}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
                           </div>
                       
                           <div class="form-row">
@@ -178,13 +188,16 @@
                           <div class="row">
                             
                             <div class="form-group col-md-4">
-                              <label>POSISI</label>
-                              <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <label>Status Karyawan</label>
+                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_jabatan}}
+                                {{#each select2_m_status_karyawan}}
                                   <option value="{{this.id}}">{{this.nama}}</option>
                                 {{/each}}
                               </select>
+                              <span class="form-text text-info">
+                                <i class="fas fa-info-circle"></i> Pemilihan Status Karyawan menentukan jenis
+                              </span>
                             </div>
                             
                             <div class="form-group col-md-4">
@@ -216,6 +229,7 @@
                               <label for="jenis">Jenis</label>
                               <select name="jenis" id="hris_kontrak_kerjaJenis" class="form-control" style="width: 100%;" required>
                                 <option value=""></option>
+                                <option value="0">0</option>
                                 <option value="2">2</option>
                                 <option value="3">3</option>
                                 <option value="5">5</option>
@@ -381,6 +395,7 @@
       fields: [
         'id_hris_kontrak_kerja',
         'kd_karyawan',
+        'id_hris_sign_kontrak',
         'kd_divisi',
         'kd_departement',
         'kd_level_karyawan',
@@ -448,16 +463,20 @@ function hitungTanggalSelesai() {
     let jenis = $('#hris_kontrak_kerjaJenis').val();
     let tanggalMulai = $('#hris_kontrak_kerjaTanggal_mulai').val();
 
-
-    // Jika jenis bukan angka → stop
-    if (isNaN(jenis)) {
-        $('#hris_kontrak_kerjaTanggal_selesai').val(tanggalMulai);
+    // Jika jenis bukan angka atau kosong
+    if (jenis === '' || isNaN(jenis)) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
         return;
     }
 
     let bulan = Number(jenis);
 
-    // Moment auto-detect (bisa parse "12-12-2025" atau "12 Dec 2025")
+    // Jika jenis = 0 → tanggal selesai null
+    if (bulan === 0) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
+        return;
+    }
+
     let start = moment(tanggalMulai, [
         "DD-MM-YYYY",
         "DD/MM/YYYY",
@@ -466,10 +485,10 @@ function hitungTanggalSelesai() {
     ]);
 
     if (!start.isValid()) {
+        $('#hris_kontrak_kerjaTanggal_selesai').val(null);
         return;
     }
 
-    // Tambah bulan
     let end = start.clone().add(bulan, 'months');
     $('#hris_kontrak_kerjaTanggal_selesai').val(end.format("DD MMM YYYY"));
 }
@@ -536,10 +555,10 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
       if (!val || val.trim() === "") {
         $('#hris_kontrak_kerjaTanggal_mulai').val(today_dmy);
       }
-
       
-      //Dependent Kandidat
+      //Dependent
       $('#hris_kontrak_kerjaId_hris_kontrak_kerja').on('change', async function () {
+          let dataAll = $(this).data('data-all');
           let id_kontrak = $(this).val();
 
           if (!id_kontrak) return;
@@ -629,6 +648,34 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
 
       $('#hris_kontrak_kerjaTanggal_mulai_next').on('change', function () {
           hitungTanggalSelesai();
+      });
+
+      $('#hris_kontrak_kerjaKd_status_karyawan')
+        .off('change.dependent') // hindari double binding
+        .on('change.dependent', function () {
+
+          const $jenis = $('#hris_kontrak_kerjaJenis');
+          const $opt0  = $jenis.find('option[value="0"]');
+
+          $jenis.val(dataAll.jenis || "").trigger('change');
+          console.log('val: '+$jenis.val() );
+
+          if ($(this).val() == 3) {
+            $jenis.val("0").trigger('change');
+            $jenis.addClass('readonly');
+            $opt0.prop('disabled', false).show();
+          }
+          else if ($(this).val() == 2) {
+            // hide option 0
+            $opt0.prop('disabled', true).hide();
+
+            $jenis.removeClass('readonly');
+          }
+          else {
+            // tampilkan lagi option 0
+            $opt0.prop('disabled', false).show();
+            $jenis.removeClass('readonly');
+          }
       });
     });
     

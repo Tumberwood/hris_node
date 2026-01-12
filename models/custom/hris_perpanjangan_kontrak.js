@@ -85,26 +85,11 @@ exports.getDataById = async (id) => {
 exports.insertData = async (data, userId) => {
   var { start_at} = data;
 
-  //SELECT yg bertanda tangan
-  const sign_kontrak = await queryAsync(`
-    SELECT TOP 1
-      a.id,
-      a.kd_karyawan,
-      a.tanggal
-    FROM hris_sign_kontrak a
-    WHERE a.kd_cabang = ?
-    ORDER BY a.tanggal DESC
-  `, [
-    data.kd_cabang
-  ]);
-
-  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
-
   // 1. Insert data dulu
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    id_hris_sign_kontrak: id_hris_sign_kontrak,
+    id_hris_sign_kontrak: data.id_hris_sign_kontrak,
     
     id_hris_kontrak_kerja: data.id_hris_kontrak_kerja,
     kd_karyawan: data.kd_karyawan,
@@ -116,7 +101,9 @@ exports.insertData = async (data, userId) => {
     kd_status_karyawan: data.kd_status_karyawan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: data.tanggal_selesai
+        ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+        : null,
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
     kd_kota_poh: data.kd_kota_poh,
@@ -146,25 +133,10 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at} = data;
 
-  //SELECT yg bertanda tangan
-  const sign_kontrak = await queryAsync(`
-    SELECT TOP 1
-      a.id,
-      a.kd_karyawan,
-      a.tanggal
-    FROM hris_sign_kontrak a
-    WHERE a.kd_cabang = ?
-    ORDER BY a.tanggal DESC
-  `, [
-    data.kd_cabang
-  ]);
-
-  const id_hris_sign_kontrak = sign_kontrak[0]?.id ?? 0;
-
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    id_hris_sign_kontrak: id_hris_sign_kontrak,
+    id_hris_sign_kontrak: data.id_hris_sign_kontrak,
     
     id_hris_kontrak_kerja: data.id_hris_kontrak_kerja,
     kd_karyawan: data.kd_karyawan,
@@ -176,7 +148,9 @@ exports.updateData = async (id, data) => {
     kd_status_karyawan: data.kd_status_karyawan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    tanggal_selesai: data.tanggal_selesai
+        ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+        : null,
     kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
     kd_kota_poh: data.kd_kota_poh,
