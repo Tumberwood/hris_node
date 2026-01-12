@@ -638,8 +638,17 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
                 console.error("AJAX error:", err);
               }
             });
-
-            
+          } else {
+            $('#hris_kontrak_kerjaKd_karyawan').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_divisi').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_departement').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_jabatan').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_cabang').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_level_karyawan').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_status_karyawan').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_karyawan_atasan_l').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_karyawan_atasan_tl').val('0').trigger('change.select2');
+            $('#hris_kontrak_kerjaKd_kota_poh').val('0').trigger('change.select2');
           }
       });
       // EVENT: Jenis berubah → hitung tanggal selesai
