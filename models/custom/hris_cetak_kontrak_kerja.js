@@ -869,8 +869,8 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="subjudul-pasal">Waktu Libur</div>
 <ol>
     <li>
-        Setelah bekerja selama ${data.roster_kerja} minggu berturut-turut, karyawan
-        berhak mendapat libur roster selama ${data.roster_cuti} minggu /
+        Setelah bekerja selama <b>${data.roster_kerja}</b> minggu berturut-turut, karyawan
+        berhak mendapat libur roster selama <b>${data.roster_cuti}</b> minggu /
         (${data.roster_kerja}: ${data.roster_cuti}).
     </li>
     <li>
