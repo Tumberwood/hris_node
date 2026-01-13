@@ -419,10 +419,41 @@ exports.generatePDF = async (res, filter = {}) => {
                 WHEN 'Saturday'  THEN 'Sabtu'
                 WHEN 'Sunday'    THEN 'Minggu'
             END AS day,
+            
+            /* TANGGAL */
+            DAY(GETDATE()) AS tanggal,
+
+            /* BULAN (INDONESIA) */
+            CASE MONTH(GETDATE())
+                WHEN 1  THEN 'Januari'
+                WHEN 2  THEN 'Februari'
+                WHEN 3  THEN 'Maret'
+                WHEN 4  THEN 'April'
+                WHEN 5  THEN 'Mei'
+                WHEN 6  THEN 'Juni'
+                WHEN 7  THEN 'Juli'
+                WHEN 8  THEN 'Agustus'
+                WHEN 9  THEN 'September'
+                WHEN 10 THEN 'Oktober'
+                WHEN 11 THEN 'November'
+                WHEN 12 THEN 'Desember'
+            END AS bulan,
+
+            /* TAHUN */
+            YEAR(GETDATE()) AS tahun,
+
             FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date,
             m_roster_kerja.roster_cuti,
             m_roster_kerja.roster_kerja,
-            m_roster_kerja.nama_roster_kerja
+            m_roster_kerja.nama_roster_kerja,
+            nama_golongan_karyawan,
+            CASE
+                WHEN nama_sub_golongan_karyawan IS NULL
+                    OR nama_sub_golongan_karyawan = ''
+                THEN ''
+                ELSE CONCAT(', ', nama_sub_golongan_karyawan)
+            END
+            AS nama_sub_golongan_karyawan
 
         FROM hris_kontrak_kerja k
         LEFT JOIN m_karyawan a on a.kd_karyawan = k.kd_karyawan
@@ -430,6 +461,8 @@ exports.generatePDF = async (res, filter = {}) => {
         LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
         LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
         LEFT JOIN m_roster_kerja ON m_roster_kerja.kd_roster_kerja = a.kd_roster_kerja
+        LEFT JOIN m_golongan_karyawan ON m_golongan_karyawan.kd_golongan_karyawan = a.kd_golongan_karyawan
+        LEFT JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
         LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
         LEFT JOIN m_departement ON m_departement.kd_departement = k.kd_departement
         LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
@@ -592,6 +625,24 @@ exports.generatePDF = async (res, filter = {}) => {
         padding-left: 10px;
         position: relative;
     }
+        
+    .list-huruf-awal li {
+        display: grid;
+        grid-template-columns: 180px 10px auto;
+        align-items: start;
+    }
+
+    .list-huruf-awal .label {
+        white-space: nowrap;
+    }
+
+    .list-huruf-awal .colon {
+        text-align: center;
+    }
+
+    .list-huruf-awal .value {
+        text-align: left;
+    }
 
     .hari {
         float: right;
@@ -642,7 +693,6 @@ exports.generatePDF = async (res, filter = {}) => {
     <tr><td width="110">Hari</td><td>:</td><td>${data.day}</td></tr>
     <tr><td>Tanggal</td><td>:</td><td>${data.date}</td></tr>
     <tr><td>Tempat</td><td>:</td><td>Kantor PT. Prima Sarana Gemilang</td></tr>
-    <tr><td></td><td></td><td>[Alamat Site (m)]</td></tr>
 </table>
 
 <div class="content">
@@ -688,70 +738,45 @@ exports.generatePDF = async (res, filter = {}) => {
 </div>
 
 <div class="content">
-    Pertama – tama Kedua Belah Pihak Menerangkan hal – hal sebagai berikut:
-</div>
-
-<ol>
-    <li>
-        Bahwa PIHAK PERTAMA mengerjakan proyek tambang mineral dengan lokasi site 
-        ${data.nama_cabang}.
-    </li>
-    <li>
-        Bahwa untuk melaksanakan Proyek sebagaimana dimaksud dalam butir 1 (satu) di atas, 
-        PIHAK PERTAMA membutuhkan <b>Pekerja Waktu Tertentu</b>.
-    </li>
-    <li>
-        Bahwa PIHAK KEDUA mampu dan bersedia bekerja pada PIHAK PERTAMA untuk 
-        melaksanakan Proyek dimaksud.
-    </li>
-</ol>
-
-<div class="content">
-    Berdasarkan hal – hal tersebut di atas, Kedua Belah Pihak sepakat untuk mengadakan 
-    Perjanjian Kerja untuk Waktu Tertentu, dimana PIHAK PERTAMA memberi pekerjaan kepada 
-    PIHAK KEDUA dan PIHAK KEDUA menerima pekerjaan dari PIHAK PERTAMA, untuk 
-    melakukan pekerjaan di Perusahaan PIHAK PERTAMA, dengan syarat dan ketentuan sebagai berikut:
+    Pada hari ini ${data.day}, tanggal ${data.tanggal} bulan ${data.bulan} tahun ${data.tahun}, dengan memilih dan mengambil tempat di kantor PT Prima Sarana Gemilang, 
+    PIHAK PERTAMA dan PIHAK KEDUA setuju dan sepakat untuk mengikatkan diri dalam satu perjanjian kerja dengan ketentuan-ketentuan sebagai berikut :
 </div>
 
 <!-- PASAL 1 -->
 <div class="section-pasal">Pasal 1</div>
 <div class="subjudul-pasal">Status Hubungan Kerja Dan Posisi Jabatan</div>
 <ol>
-    <li>Status PIHAK KEDUA adalah Pekerja Waktu Tertentu.</li>
     <li>
-        PIHAK KEDUA ditugaskan di Departemen ${data.departemen}
-        sebagai ${data.jabatan}.
+        Perjanjian kerja ini adalah <b>Perjanjian Kerja untuk Waktu Tidak Tertentu (PKWTT)</b> dengan masa percobaan 3 (tiga) bulan yang dihitung sejak penandatanganan surat perjanjian ini.
     </li>
     <li>
-        Atasan langsung PIHAK KEDUA adalah ${data.atasan} - ${data.jabatan_atasan}.
-    </li>
-    <li>
-        Atasan tidak langsung PIHAK KEDUA adalah semua jabatan Supervisor
-        sampai ke Project Manager.
+        Selama masa percobaan <b>PIHAK PERTAMA</b> dan <b>PIHAK KEDUA</b> dapat mengakhiri secara sepihak hubungan kerja tanpa ada tuntutan imbalan dalam bentuk apa pun juga dari pihak lainnya.
     </li>
 </ol>
 
 <!-- PASAL 2 -->
 <div class="section-pasal">Pasal 2</div>
-<div class="subjudul-pasal">Jangka Waktu</div>
-<ol>
+<div class="subjudul-pasal">Bentuk Hubungan Kerja</div>
+
+<div class="content">
+    <b>PIHAK PERTAMA</b> setuju memperkerjakan <b>PIHAK KEDUA</b>, sebagaimana <b>PIHAK KEDUA</b> setuju bekerja pada <b>PIHAK PERTAMA</b> dengan syarat dan kondisi sebagai berikut:
+</div>
+
+<ol class="list-huruf-awal">
     <li>
-        Perjanjian Kerja ini berlangsung untuk jangka waktu ${data.jenis} bulan, yaitu terhitung mulai tanggal  ${moment(data.tgl_awal_kontrak).format('DD MMM YYYY')}
-        sampai dengan tanggal
-        ${moment(data.tgl_akhir_kontrak).format('DD MMM YYYY')}
+        <span class="label">Jabatan / Pangkat</span>
+        <span class="colon">:</span>
+        <span class="value">${data.jabatan}</span>
     </li>
     <li>
-        Apabila pada saat berakhirnya Perjanjian Kerja ini ternyata
-        Proyek tersebut belum selesai, maka atas kesepakatan Kedua Belah
-        Pihak, Perjanjian Kerja ini dapat diperpanjang.
+        <span class="label">Golongan</span>
+        <span class="colon">:</span>
+        <span class="value">${data.nama_golongan_karyawan} ${data.nama_sub_golongan_karyawan}</span>
     </li>
     <li>
-        Dalam hal perjanjian kerja ini tidak diperpanjang oleh PIHAK PERTAMA,
-        maka perjanjian ini akan berakhir dengan sendirinya.
-    </li>
-    <li>
-        Ketentuan mengenai jangka waktu perjanjian kerja berdasarkan pada
-        ketentuan perundangan ketenagakerjaan.
+        <span class="label">Penempatan / Lokasi Kerja</span>
+        <span class="colon">:</span>
+        <span class="value">${data.nama_cabang}</span>
     </li>
 </ol>
 
@@ -767,22 +792,9 @@ exports.generatePDF = async (res, filter = {}) => {
         ${data.nama_cabang}.
     </li>
     <li>
-        Apabila menurut Perusahaan dan atau atasan langsung/tidak langsung Karyawan,
-        terdapat pekerjaan dan tugas yang mendesak yang wajib diselesaikan,
-        Karyawan wajib menyelesaikan pekerjaan dan tugas tersebut pada hari dan jam
-        kerja sesuai permintaan Perusahaan, dan perhitungan lembur akan disesuaikan
-        dengan ketentuan yang berlaku.
-    </li>
-    <li>Kerja Lembur akan dilakukan sesuai kebutuhan Perusahaan.</li>
-    <li>
-        Perusahaan akan meniadakan kerja lembur apabila kondisi lingkungan kerja sudah
-        tidak memungkinkan atau dianggap membahayakan karyawan maupun kelangsungan hidup
-        perusahaan.
-    </li>
-    <li>
-        Jam Kerja lembur sah apabila telah menggunakan Surat Perintah Kerja Lembur (SPKL)
-        yang ditandatangani oleh atasan yang ditetapkan oleh perusahaan. SPKL yang dilakukan
-        tanpa prosedur dianggap tidak sah dan kerja lembur tersebut tidak dibayar.
+        Apabila menurut Perusahaan dan atau atasan langsung/tidak langsung Karyawan, 
+        terdapat pekerjaan dan tugas yang mendesak yang wajib diselesaikan, 
+        Karyawan wajib menyelesaikan pekerjaan dan tugas tersebut pada hari dan jam kerja sesuai permintaan Perusahaan dan atau atasan langsung Karyawan.
     </li>
     <li>
         Ketentuan mengenai waktu kerja berdasarkan pada ketentuan perundangan
@@ -812,6 +824,9 @@ exports.generatePDF = async (res, filter = {}) => {
         Penetapan Point of Hire adalah kewenangan sepenuhnya pihak perusahaan.
     </li>
     <li>
+        Penetapan Point of Origin adalah berdasarkan alamat KTP Karyawan yang terdapat dalam dokumen rekrutmen awal.
+    </li>
+    <li>
         Tidak ada hari libur lain selain yang telah ditetapkan pada ayat (1) di atas,
         kecuali ditetapkan lain oleh Perusahaan.
     </li>
@@ -825,9 +840,7 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="subjudul-pasal">Upah Dan Kompensasi Lainnya</div>
 <ol>
     <li>
-        Perusahaan akan memberikan upah bulanan yang akan dibayarkan satu (1) kali 
-        dalam satu (1) bulan kepada Karyawan dengan rincian sebagai berikut:
-        <br>a. Upah pokok sebesar: XXX [Nominal] ([Terbilang])
+        Perusahaan akan memberikan upah bulanan kepada Karyawan yang dibayarkan satu (1) kali dalam setiap bulan, sesuai dengan ketentuan yang tercantum dalam dokumen <i>Offering Letter</i> yang telah disepakati sebelumnya.
     </li>
     <li>
         Upah dibayarkan sebulan sekali pada tiap tanggal 28, dimajukan akhir bulan 
@@ -841,133 +854,24 @@ exports.generatePDF = async (res, filter = {}) => {
         Perundangan Ketenagakerjaan.
     </li>
     <li>
-        Perusahaan akan mendaftarkan Karyawan sebagai peserta BPJS Ketenagakerjaan 
-        (JHT, JKK, JKM, JP). Sebagai konsekuensinya, Perusahaan akan memotong Upah 
-        Karyawan sebesar 3% sesuai ketentuan BPJS Ketenagakerjaan.
+        Perusahaan akan mendaftarkan Karyawan sebagai peserta BPJS Ketenagakerjaan, 
+        untuk program Jaminan Hari Tua (JHT), Jaminan Kecelakaan Kerja (JKK), 
+        Jaminan Kematian (JKM), dan Jaminan Pensiun (JP). 
+        Sebagai konsekwensinya Perusahaan akan memotong Upah Karyawan dengan besar potongan 3% (tiga persen) sebagaimana diatur oleh ketentuan BPJS Ketenagakerjaan.
     </li>
     <li>
-        Perusahaan akan mendaftarkan Karyawan sebagai peserta BPJS Kesehatan dengan 
-        menanggung 1 orang istri dan maksimal 3 orang anak. Sebagai konsekuensinya, 
-        Perusahaan akan memotong Upah Karyawan sebesar 1% sesuai ketentuan BPJS 
-        Kesehatan.
+        Perusahaan akan mendaftarkan Karyawan sebagai peserta BPJS Kesehatan dengan menanggung 1 orang istri dan maksimal 3 orang anak, untuk program Jaminan Kesehatan. Sebagai konsekwensinya Perusahaan akan memotong Upah Karyawan dengan besar potongan 1% (satu persen) sebagaimana diatur oleh ketentuan BPJS Kesehatan.
     </li>
     <li>
-        Pajak Penghasilan pasal 21 (PPh 21) akan ditanggung oleh perusahaan dengan 
-        besaran sesuai ketentuan yang berlaku.
+        Pajak Penghasilan pasal 21 (PPh 21) akan ditanggung oleh perusahaan dengan besaran sesuai ketentuan yang berlaku. 
     </li>
     <li>
-        Bila terjadi kecelakaan kerja, pembayaran/ganti rugi dan santunannya akan 
-        dibayarkan kepada yang bersangkutan/ahli waris sesuai aturan BPJS 
-        Ketenagakerjaan. Perusahaan tidak memberikan santunan tambahan dalam bentuk 
-        apapun.
-    </li>
-    <li>
-        Upah akan disesuaikan dengan kenaikan upah sektor yang ditetapkan oleh 
-        Dinas Tenaga Kerja dan Transmigrasi Kabupaten Berau setiap tahunnya.
+        Bilamana terjadi kecelakaan kerja pembayaran/ganti rugi akibat kecelakaan kerja tersebut dan santunannya dibayarkan kepada yang bersangkutan/ahli warisnya sesuai peraturan BPJS Ketenagakerjaan dan Perusahaan tidak lagi memberikan santunan/ganti rugi dalam bentuk apapun.
     </li>
 </ol>
-
 
 <!-- PASAL 6 -->
 <div class="section-pasal">Pasal 6</div>
-<div class="subjudul-pasal">Ijin Meninggalkan Pekerjaan</div>
-<ol>
-  <li>
-      Menurut keperluan dan keadaan yang sangat khusus, Karyawan dapat diberikan 
-      ijin meninggalkan kerja dengan tetap menerima upah penuh. Keperluan/keadaan 
-      khusus tersebut adalah:
-
-      <ol class="list-huruf">
-        <li>Memenuhi panggilan hak dan kewajibannya sebagai warga negara: <span class="hari">seperlunya</span></li>
-        <li>Pernikahan sah Karyawan sendiri: <span class="hari">3 (tiga) hari</span></li>
-        <li>Karyawan menikahkan/mengkhitankan/membaptiskan anaknya: <span class="hari">2 (dua) hari</span></li>
-        <li>Istri Karyawan yang sah melahirkan/keguguran: <span class="hari">2 (dua) hari</span></li>
-        <li>Istri/suami/anak/orang tua/mertua Karyawan yang sah meninggal dunia: <span class="hari">2 (dua) hari</span></li>
-        <li>Saudara kandung Karyawan yang sah meninggal dunia: <span class="hari">1 (satu) hari</span></li>
-        <li>
-            Mendapat musibah (kebakaran, kebanjiran atau hal-hal lain) lamanya akan 
-            ditetapkan berdasarkan pertimbangan Perusahaan.
-        </li>
-        <li>
-            Memenuhi panggilan instansi pemerintah yang dibuktikan dengan surat resmi 
-            dari instansi yang bersangkutan sesuai isi surat.
-        </li>
-    </ol>
-  </li>
-
-    <li>
-        Permintaan ijin diajukan secara tertulis dan harus mendapatkan persetujuan 
-        Atasan selambat-lambatnya 1 (satu) minggu sebelumnya, kecuali untuk kondisi pada 
-        ayat 1 huruf d, e, f, g dan h, atau bila terjadi musibah, maka pemberitahuan 
-        dapat dilakukan secara lisan melalui telepon atau rekan kerja pada hari yang 
-        bersangkutan tidak masuk.
-    </li>
-
-    <li>
-        Jika peristiwa pada ayat 1 terjadi pada Karyawan yang bertugas di project site, 
-        maka akan diberikan tambahan untuk perjalanan pulang-pergi.
-    </li>
-
-    <li>
-        Jika membutuhkan waktu lebih lama dari ketentuan ayat 1, kelebihannya 
-        diperhitungkan sebagai pengurangan hak cuti tahunan.
-    </li>
-
-    <li>
-        Karyawan yang menjalankan ijin meninggalkan pekerjaan sesuai ayat 1 wajib 
-        melampirkan bukti tertulis yang menjelaskan bahwa peristiwa tersebut benar-benar 
-        terjadi setelah Karyawan kembali bekerja.
-    </li>
-</ol>
-<br>
-<br>
-<br>
-
-<!-- PASAL 7 -->
-<div class="section-pasal" style="margin-top: 13px">Pasal 7</div>
-<div class="subjudul-pasal">Ijin Meninggalkan Pekerjaan pada Waktu Jam Kerja</div>
-
-<ol class="list-angka">
-    <li>
-        Atasan dapat memberikan ijin kepada Karyawan yang terlambat datang atau meninggalkan pekerjaan 
-        pada waktu jam kerja untuk suatu urusan atau kepentingan pribadi dengan alasan yang dapat 
-        diterima oleh Perusahaan dengan terlebih dahulu mengisi formulir surat ijin yang diajukan kepada 
-        Atasan dan diketahui oleh Departemen HRD.
-    </li>
-
-    <li>
-        Karyawan yang mengajukan ijin karena terlambat datang atau meninggalkan pekerjaan pada waktu 
-        jam kerja dengan alasan yang tidak dapat diterima oleh Perusahaan, dapat dikenakan sanksi 
-        pelanggaran tata tertib kerja.
-    </li>
-</ol>
-
-<!-- PASAL 8 -->
-<div class="section-pasal">Pasal 8</div>
-<div class="subjudul-pasal">Ijin Meninggalkan Pekerjaan Tanpa Upah</div>
-
-<p>
-    Perusahaan dapat memberikan ijin karyawan meninggalkan pekerjaan tanpa mendapatkan upah dengan syarat:
-</p>
-
-<ol class="list-angka">
-    <li>Karyawan tetap dengan masa kerja minimal 3 tahun.</li>
-    <li>
-        Alasan yang diberikan karyawan untuk menyelesaikan program pendidikan (skripsi) atau 
-        urusan keluarga yang membutuhkan waktu khusus.
-    </li>
-    <li>
-        Diketahui dan mendapat persetujuan dari Atasan/Pimpinan Departemennya dan tidak mengganggu 
-        kelancaran kerja/produktivitas.
-    </li>
-    <li>
-        Terhadap ijin ini pengajuan harus dilakukan minimal 2 (dua) minggu / 14 (empat belas) hari 
-        sebelum pelaksanaan, kecuali dalam hal mendesak atau darurat.
-    </li>
-</ol>
-
-<!-- PASAL 9 -->
-<div class="section-pasal">Pasal 9</div>
 <div class="subjudul-pasal">Hak dan Kewajiban Karyawan</div>
 
 <ol class="list-angka">
@@ -1038,7 +942,7 @@ exports.generatePDF = async (res, filter = {}) => {
     </li>
 </ol>
 
-<div class="section-pasal">Pasal 10</div>
+<div class="section-pasal">Pasal 7</div>
 <div class="subjudul-pasal">Hak dan Kewajiban Perusahaan</div>
 
 <ol class="list-angka">
@@ -1057,8 +961,8 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>Memperhatikan kesejahteraan serta memelihara keselamatan Karyawan sesuai dengan yang ditetapkan oleh Peraturan Perusahaan.</li>
 </ol>
 
-<div class="section-pasal">Pasal 11</div>
-<div class="subjudul-pasal">Kesalahan atau Pelanggaran Dengan Sanksi Surat Peringatan Pertama (SP I)</div>
+<div class="section-pasal">Pasal 8</div>
+<div class="subjudul-pasal">Kesalahan atau Pelanggaran <br>Dengan Sanksi Surat Peringatan Pertama (SP I)</div>
 
 <p>
     Kesalahan atau pelanggaran yang dilakukan Karyawan yang dapat diberikan Surat Peringatan Pertama (SP I) adalah sebagai berikut:
@@ -1082,9 +986,9 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>Tidak memakai tanda pengenal diri (ID Card) atau simper pada saat mengoperasikan kendaraan/alat angkut/alat berat/sarana lainnya.</li>
     <li>Tidak segera melaporkan kecelakaan kerja yang terjadi di area kerjanya.</li>
 </ol>
-
-<div class="section-pasal">Pasal 12</div>
-<div class="subjudul-pasal">Kesalahan atau Pelanggaran Dengan Sanksi Surat Peringatan Kedua (SP II)</div>
+<br>
+<div class="section-pasal">Pasal 9</div>
+<div class="subjudul-pasal">Kesalahan atau Pelanggaran <br>Dengan Sanksi Surat Peringatan Kedua (SP II)</div>
 
 <p>
     Kesalahan atau pelanggaran yang dilakukan Karyawan yang dapat diberikan Surat Peringatan Kedua (SP II) adalah sebagai berikut:
@@ -1103,7 +1007,7 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>Berpindah shift kerja tanpa pemberitahuan dan ijin Atasan.</li>
 </ol>
 
-<div class="section-pasal">Pasal 13</div>
+<div class="section-pasal">Pasal 10</div>
 <div class="subjudul-pasal">Kesalahan atau Pelanggaran<br>Dengan Sanksi Surat Peringatan Ketiga (SP III)</div>
 
 <p>Kesalahan atau pelanggaran yang dilakukan Karyawan yang dapat diberikan Surat Peringatan Ketiga (SP III) adalah sebagai berikut:</p>
@@ -1185,8 +1089,8 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>Mencoret-coret ruangan atau gedung di dalam lingkungan perusahaan.</li>
 </ol>
 
-<!-- PASAL 14 -->
-<div class="section-pasal">Pasal 14</div>
+<!-- PASAL 11 -->
+<div class="section-pasal">Pasal 11</div>
 <div class="subjudul-pasal">Kesalahan atau Pelanggaran dengan Sanksi PHK</div>
 
 <ol>
@@ -1230,10 +1134,8 @@ exports.generatePDF = async (res, filter = {}) => {
     </li>
 </ol>
 
-<div class="page-break"></div>
-
-<!-- PASAL 15 -->
-<div class="section-pasal">Pasal 15</div>
+<!-- PASAL 12 -->
+<div class="section-pasal">Pasal 12</div>
 <div class="subjudul-pasal">Pengakhiran Perjanjian</div>
 
 <p>
@@ -1250,8 +1152,8 @@ exports.generatePDF = async (res, filter = {}) => {
     <li>Terhadap ketentuan butir 4 (empat) pada ayat ini maka kepada karyawan diwajibkan membayar ganti rugi terhadap segala biaya kerugian yang timbul atas keputusan tersebut sebesar sisa kontrak kerja dan biaya lainnya.</li>
 </ol>
 
-<!-- PASAL 16 -->
-<div class="section-pasal">Pasal 16</div>
+<!-- PASAL 13 -->
+<div class="section-pasal" style="margin-top: -5px">Pasal 13</div>
 <div class="subjudul-pasal">Pilihan Hukum</div>
 
 <ol>
@@ -1262,8 +1164,8 @@ exports.generatePDF = async (res, filter = {}) => {
 
 <div class="page-break"></div>
 
-<!-- PASAL 17 -->
-<div class="section-pasal">Pasal 17</div>
+<!-- PASAL 14 -->
+<div class="section-pasal">Pasal 14</div>
 <div class="subjudul-pasal">Lain-Lain</div>
 
 <ol>
@@ -1276,8 +1178,11 @@ exports.generatePDF = async (res, filter = {}) => {
     Demikian Perjanjian ini, setelah dibaca dan diteliti dan dimengerti, dalam keadaan sadar, sehat jasmani dan rohani, tanpa paksaan maupun tekanan dari pihak manapun, ditandatangani oleh kedua pihak pada hari dan tanggal yang tertera pada permulaan perjanjian kerja ini.
 </p>
 
+<p style="margin-top:50px;">
+    Jakarta, ${data.date}
+</p>
 <!-- Tabel tanda tangan dengan kotak -->
-<table style="width:100%; margin-top:50px; text-align:center; border-collapse:collapse;">
+<table style="width:100%; text-align:center; border-collapse:collapse;">
     <tr>
         <td style="border:1px solid #000; width:50%; padding:10px;"><b>PIHAK PERTAMA</b></td>
         <td style="border:1px solid #000; width:50%; padding:10px;"><b>PIHAK KEDUA/KARYAWAN</b></td>
@@ -1291,11 +1196,6 @@ exports.generatePDF = async (res, filter = {}) => {
         <td style="border:1px solid #000; padding:10px;"><strong>${data.nama_karyawan}</strong></td>
     </tr>
 </table>
-
-<p style="text-align:center; margin-top:50px;">
-    Taliabu, ${data.date}<br>
-    Mengetahui/Mengesahkan,
-</p>
 
 </body>
 </html>

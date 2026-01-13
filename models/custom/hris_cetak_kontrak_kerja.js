@@ -717,7 +717,6 @@ exports.generatePDF = async (res, filter = {}) => {
     <tr><td width="110">Hari</td><td>:</td><td>${data.day}</td></tr>
     <tr><td>Tanggal</td><td>:</td><td>${data.date}</td></tr>
     <tr><td>Tempat</td><td>:</td><td>Kantor PT. Prima Sarana Gemilang</td></tr>
-    <tr><td></td><td></td><td>[Alamat Site (m)]</td></tr>
 </table>
 
 <div class="content">
@@ -1133,7 +1132,7 @@ exports.generatePDF = async (res, filter = {}) => {
 </ol>
 
 <div class="section-pasal">Pasal 11</div>
-<div class="subjudul-pasal">Kesalahan atau Pelanggaran Dengan Sanksi Surat Peringatan Pertama (SP I)</div>
+<div class="subjudul-pasal">Kesalahan atau Pelanggaran <br>Dengan Sanksi Surat Peringatan Pertama (SP I)</div>
 
 <p>
     Kesalahan atau pelanggaran yang dilakukan Karyawan yang dapat diberikan Surat Peringatan Pertama (SP I) adalah sebagai berikut:
@@ -1159,7 +1158,7 @@ exports.generatePDF = async (res, filter = {}) => {
 </ol>
 
 <div class="section-pasal">Pasal 12</div>
-<div class="subjudul-pasal">Kesalahan atau Pelanggaran Dengan Sanksi Surat Peringatan Kedua (SP II)</div>
+<div class="subjudul-pasal">Kesalahan atau Pelanggaran <br>Dengan Sanksi Surat Peringatan Kedua (SP II)</div>
 
 <p>
     Kesalahan atau pelanggaran yang dilakukan Karyawan yang dapat diberikan Surat Peringatan Kedua (SP II) adalah sebagai berikut:
