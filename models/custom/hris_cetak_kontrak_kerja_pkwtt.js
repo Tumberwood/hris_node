@@ -665,7 +665,7 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="line-bold"></div>
 
 <div class="contract-box">
-    PERJANJIAN KERJA WAKTU TERTENTU [I/II/III]
+    PERJANJIAN KERJA WAKTU TIDAK TERTENTU
     <div class="sub">NO. ${data.kode_kontrak}</div>
 </div>
 
@@ -673,15 +673,14 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="section-title">MUKADIMAH</div>
 
 <div class="content">
-    Perjanjian Kerja Waktu Tertentu, yang selanjutnya disebut Perjanjian Kerja adalah surat kesepakatan 
-    yang mengatur hak dan kewajiban masing-masing Pihak (Perusahaan dan Karyawan) yang saling mengikat diri 
-    untuk berbuat sesuatu atau tidak berbuat sesuatu.
+    Perjanjian Kerja Waktu Tidak Tertentu, 
+    yang selanjutnya disebut Perjanjian Kerja adalah 
+    surat kesepakatan yang mengatur hak dan kewajiban masing-masing Pihak 
+    (Perusahaan dan Karyawan) yang saling mengikat diri untuk berbuat sesuatu atau tidak berbuat sesuatu.
 </div>
 
 <div class="content">
-    Tujuan utama dibuatnya Surat Perjanjian Kerja ini untuk menjamin keterikatan masing-masing Pihak 
-    (Perusahaan dan Karyawan) agar hal-hal yang dapat merugikan salah satu Pihak tidak terjadi dan secara 
-    bersama tetap menjunjung tinggi hubungan kerja yang harmonis.
+    Tujuan utama dibuatnya Surat Perjanjian Kerja ini untuk menjamin keterikatan masing-masing Pihak (Perusahaan dan Karyawan) agar hal-hal yang dapat merugikan salah satu Pihak tidak terjadi dan secara bersama tetap menjunjung tinggi hubungan kerja yang harmonis.
 </div>
 
 <!-- PARA PIHAK -->
