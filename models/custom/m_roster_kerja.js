@@ -120,11 +120,12 @@ exports.aktifkanData = async (id) => {
 exports.select2_m_roster_kerja = async () => {
   const rows = await queryAsync(`
     SELECT 
-      a.kd_roster_kerja as id,
-      a.nama_roster_kerja nama
+      a.kd_roster_kerja AS id,
+      a.nama_roster_kerja AS nama
     FROM m_roster_kerja a
     WHERE a.is_active = 1
-    ORDER BY a.nama_roster_kerja ASC
+    ORDER BY
+      CAST(LEFT(a.nama_roster_kerja, CHARINDEX('-', a.nama_roster_kerja) - 1) AS INT)
   `);
   return { select2_m_roster_kerja: rows };
 };
