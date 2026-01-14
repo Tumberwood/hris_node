@@ -146,10 +146,14 @@
   const configs = [
     {
       name: "m_roster_kerja", //table m_roster_kerja
-      fields: ['nama_roster_kerja', 'keterangan'], //fieldnya
+      fields: [
+        'roster_kerja', 
+        'roster_cuti', 
+        'keterangan',
+      ],
       addUrl: "/m_roster_kerja",
       nonaktifUrlPrefix: "/m_roster_kerja/nonaktif/",
-      set_focus: 'nama_roster_kerja', //Set Focus Form
+      set_focus: 'roster_kerja', //Set Focus Form
       columns: 
       [
         { data: 'kd_roster_kerja', visible: false },
