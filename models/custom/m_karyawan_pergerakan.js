@@ -58,6 +58,8 @@ exports.getData = async ({ id_header, is_active }) => {
         kd_karyawan_pergerakan as id,
         b.nama_jabatan jabatan,
         nama_status_karyawan status_karyawan,
+        nama_golongan_karyawan golongan_karyawan,
+        nama_sub_golongan_karyawan sub_golongan_karyawan,
         nama_cabang cabang,
         nama_divisi divisi,
         nama_departement departemen
@@ -67,6 +69,8 @@ exports.getData = async ({ id_header, is_active }) => {
       LEFT JOIN m_divisi ON m_divisi.kd_divisi = a.kd_divisi
       LEFT JOIN m_departement ON m_departement.kd_departement = a.kd_departement
       LEFT JOIN m_status_karyawan h ON h.kd_status_karyawan = a.kd_status_karyawan
+      LEFT JOIN m_golongan_karyawan ON m_golongan_karyawan.kd_golongan_karyawan = a.kd_golongan_karyawan
+      LEFT JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
       ${where} AND kd_karyawan = ? 
       ORDER BY a.kd_karyawan_pergerakan ASC
     `;

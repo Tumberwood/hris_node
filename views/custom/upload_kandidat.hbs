@@ -24,7 +24,7 @@
 
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="fa fa-video"></i> Video Panduan Import Header Pegawai
+          <i class="fa fa-video"></i> Video Panduan Import Header Kandidat
         </h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
@@ -72,7 +72,7 @@
                       Download Template
                     </a>
                 </label>
-                <input type="file" class="form-control" name="file" accept=".xlsx,.xls,.csv" required>
+                <input type="file" class="form-control" id="input_kandidat" name="file" accept=".xlsx,.xls,.csv" required>
             </div>
             </form>
 
@@ -95,7 +95,7 @@
 
           <div class="modal-header bg-info text-white">
             <h5 class="modal-title" id="modalImportDetailExcelLabel">
-              <i class="fa fa-upload"></i> Import Detail Pegawai
+              <i class="fa fa-upload"></i> Import Detail Kandidat
             </h5>
             <button type="button" class="close text-white" data-dismiss="modal">
               <span>&times;</span>
@@ -1137,14 +1137,14 @@
           className: 'btn btn-success btn-sm',
           buttons: [
             {
-              text: '<i class="fa fa-user"></i> Import Header Pegawai',
+              text: '<i class="fa fa-user"></i> Import Header Kandidat',
               className: 'btn btn-outline-success btn-sm',
               action: function () {
                 $('#modalImportExcel').modal('show');
               }
             },
             {
-              text: '<i class="fa fa-list"></i> Import Detail Pegawai',
+              text: '<i class="fa fa-list"></i> Import Detail Kandidat',
               className: 'btn btn-outline-primary btn-sm',
               action: function () {
                 $('#modalImportDetailExcel').modal('show');
@@ -1155,7 +1155,7 @@
         {
           text: '<i class="fa-solid fa-video"></i> ',
           className: 'btn btn-info btn-sm',
-          titleAttr: "Video Panduan Import Header Pegawai",
+          titleAttr: "Video Panduan Import Header Kandidat",
           action: function () {
             $('#modalVideoImport').modal('show');
           }
@@ -1277,6 +1277,9 @@ function submitImportExcel() {
         if (typeof importModal !== "undefined") {
           importModal.hide();
         }
+                
+        // RESET FILE INPUT
+        $("#input_kandidat").val("");
       },
 
       error: function (xhr) {
