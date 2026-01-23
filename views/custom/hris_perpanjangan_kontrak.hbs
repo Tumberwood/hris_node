@@ -701,14 +701,30 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
     hris_kontrak_kerjaFilterSubmit.addEventListener('submit', function(e) {
       e.preventDefault();
 
-      status = $('#status').val();
+      const status = $('#status').val();
 
-      //Update parameter filter
+      // Update parameter filter
       configs[0].param_data.status = status;
-      console.log(status);
 
+      // Tutup modal
       $('#hris_kontrak_kerjaFilterModal').modal('hide');
-      hris_kontrak_kerjaTable.ajax.reload(null, false);
+
+      // Tampilkan loading Swal
+      Swal.fire({
+        title: 'Memuat data Filter',
+        text: 'Mohon tunggu',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      // Reload datatable
+      hris_kontrak_kerjaTable.ajax.reload(function () {
+        // Tutup Swal setelah data selesai
+        Swal.close();
+      }, false);
     });
 
     // Reset filter tanggal
