@@ -8,10 +8,10 @@ const config = {
   password: process.env.DATABASE_PASSWORD,
   server: process.env.DATABASE_HOST,
   database: process.env.DATABASE,
-  port: parseInt(process.env.DATABASE_PORT, 10) || 1433,
+  port: parseInt(process.env.DATABASE_PORT, 10) || 11433,
   options: {
     encrypt: false, // true kalau server pakai SSL
-    trustServerCertificate: false // false SSL revisi DB SQL Server Pak Haryo - 6 Nov 2025
+    trustServerCertificate: true // false SSL revisi DB SQL Server Pak Haryo - 6 Nov 2025
   },
   pool: {
     max: 10,
