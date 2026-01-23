@@ -11,7 +11,7 @@ const config = {
   port: parseInt(process.env.DATABASE_PORT, 10) || 11433,
   options: {
     encrypt: false,
-    trustServerCertificate: true
+    trustServerCertificate: false
   },
   pool: {
     max: 20,
