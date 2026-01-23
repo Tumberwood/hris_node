@@ -64,13 +64,13 @@ exports.getData = async ({ id_header, is_active }) => {
         nama_divisi divisi,
         nama_departement departemen
       FROM m_karyawan_pergerakan as a
-      LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-      LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-      LEFT JOIN m_divisi ON m_divisi.kd_divisi = a.kd_divisi
-      LEFT JOIN m_departement ON m_departement.kd_departement = a.kd_departement
-      LEFT JOIN m_status_karyawan h ON h.kd_status_karyawan = a.kd_status_karyawan
-      LEFT JOIN m_golongan_karyawan ON m_golongan_karyawan.kd_golongan_karyawan = a.kd_golongan_karyawan
-      LEFT JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
+      JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+      JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+      JOIN m_divisi ON m_divisi.kd_divisi = a.kd_divisi
+      JOIN m_departement ON m_departement.kd_departement = a.kd_departement
+      JOIN m_status_karyawan h ON h.kd_status_karyawan = a.kd_status_karyawan
+      JOIN m_golongan_karyawan ON m_golongan_karyawan.kd_golongan_karyawan = a.kd_golongan_karyawan
+      JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
       ${where} AND kd_karyawan = ? 
       ORDER BY a.kd_karyawan_pergerakan ASC
     `;

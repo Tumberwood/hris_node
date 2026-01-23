@@ -55,7 +55,7 @@ exports.getData = async (data = {}) => {
       a.kd_kota as id,
       e.nama_provinsi provinsi
     FROM m_kota as a
-    LEFT JOIN m_provinsi e ON e.kd_provinsi = a.kd_provinsi
+    JOIN m_provinsi e ON e.kd_provinsi = a.kd_provinsi
     ${where}
     ORDER BY a.kd_kota ASC
   `);

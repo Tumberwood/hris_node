@@ -56,8 +56,8 @@ exports.getData = async (data = {}) => {
     nama_karyawan,
     nama_cabang
   FROM hris_sign_kontrak a
-  LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  LEFT JOIN m_cabang ON m_cabang.kd_cabang = a.kd_cabang
+  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+  JOIN m_cabang ON m_cabang.kd_cabang = a.kd_cabang
   ${where}
   ORDER BY a.id ASC
   `);
@@ -138,7 +138,7 @@ exports.select2_hris_sign_kontrak = async () => {
       a.id as id,
       nama_karyawan nama
     FROM hris_sign_kontrak a
-    LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+    JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
     WHERE a.is_active = 1
   `);
   return { select2_hris_sign_kontrak: rows };

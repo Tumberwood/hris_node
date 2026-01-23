@@ -66,10 +66,10 @@ exports.getData = async (data = {}) => {
     d.nama_cabang cabang,
     m_karyawan.nama_karyawan kandidat
   FROM hris_rekomendasi_kontrak a
-  LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  LEFT JOIN hris_kontrak_kerja ON hris_kontrak_kerja.id = a.id_hris_kontrak_kerja
-  LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-  LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+  JOIN hris_kontrak_kerja ON hris_kontrak_kerja.id = a.id_hris_kontrak_kerja
+  JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+  JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
   ${where}
   ORDER BY a.id ASC
   `);

@@ -65,15 +65,15 @@ exports.getData = async (data = {}) => {
       atasan_l.nama_karyawan atasan_l,
       atasan_tl.nama_karyawan atasan_tl
     FROM m_karyawan as a
-    LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-    LEFT JOIN m_company c ON c.kd_company = a.kd_company
-    LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-    LEFT JOIN m_departement e ON e.kd_departement = a.kd_departement
-    LEFT JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
-    LEFT JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
+    JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+    JOIN m_company c ON c.kd_company = a.kd_company
+    JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+    JOIN m_departement e ON e.kd_departement = a.kd_departement
+    JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
+    JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
 
-    LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-    LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
+    JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
+    JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
     ${where} AND a.is_karyawan = 1
     ORDER BY a.kd_karyawan ASC
   `);
@@ -454,12 +454,12 @@ exports.generatePDF = async (res, filter = {}) => {
           FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date
 
         FROM m_karyawan a
-        LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = a.kd_status_karyawan
-        LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
-        LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-        LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = a.kd_jabatan
-        LEFT JOIN m_departement ON m_departement.kd_departement = a.kd_departement
-        LEFT JOIN m_kota poh ON poh.kd_kota = a.kd_kota_poh
+        JOIN m_status_karyawan b on b.kd_status_karyawan = a.kd_status_karyawan
+        JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
+        JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+        JOIN m_jabatan ON m_jabatan.kd_jabatan = a.kd_jabatan
+        JOIN m_departement ON m_departement.kd_departement = a.kd_departement
+        JOIN m_kota poh ON poh.kd_kota = a.kd_kota_poh
         WHERE a.kd_karyawan = ?`,
       [filter.id]
     );

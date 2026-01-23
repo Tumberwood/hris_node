@@ -87,7 +87,7 @@ class CodeGenerator {
     const sql = `
       SELECT TOP 1 a.*, b.link
       FROM hris_menus_dokumen a
-      LEFT JOIN hris_menus b ON b.id = a.id_hris_menus
+      JOIN hris_menus b ON b.id = a.id_hris_menus
       ${where}
     `;
 

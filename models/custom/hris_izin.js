@@ -64,8 +64,8 @@ exports.getData = async (data = {}) => {
     karyawan.no_karyawan,
     jenis_izin.nama_jenis_izin
   FROM hris_izin a
-  LEFT JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
-  LEFT JOIN m_jenis_izin jenis_izin ON jenis_izin.kd_jenis_izin = a.kd_jenis_izin
+  JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
+  JOIN m_jenis_izin jenis_izin ON jenis_izin.kd_jenis_izin = a.kd_jenis_izin
   ${where}
   ORDER BY a.id ASC
   `);

@@ -519,10 +519,10 @@ function getAccessibleHris_menusLinks(userId, callback) {
       AND a.id IN (
         SELECT DISTINCT c.id_hris_menus
         FROM users e
-        LEFT JOIN users_permissions a ON a.id_users = e.id
-        LEFT JOIN permissions b ON b.id = a.id_permissions
-        LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
-        LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
+        JOIN users_permissions a ON a.id_users = e.id
+        JOIN permissions b ON b.id = a.id_permissions
+        JOIN hris_menus_permissions c ON c.id_permissions = b.id
+        JOIN hris_menus d ON d.id = c.id_hris_menus
         WHERE e.id = ?
 
         UNION ALL

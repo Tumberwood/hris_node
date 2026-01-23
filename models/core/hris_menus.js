@@ -11,10 +11,10 @@ exports.getHris_menus = (callback) => {
       AND a.id IN (
         SELECT DISTINCT c.id_hris_menus
         FROM users e
-        LEFT JOIN users_permissions a ON a.id_users = e.id
-        LEFT JOIN permissions b ON b.id = a.id_permissions
-        LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
-        LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
+        JOIN users_permissions a ON a.id_users = e.id
+        JOIN permissions b ON b.id = a.id_permissions
+        JOIN hris_menus_permissions c ON c.id_permissions = b.id
+        JOIN hris_menus d ON d.id = c.id_hris_menus
         WHERE e.id = ?
 
         UNION ALL
@@ -68,8 +68,8 @@ exports.getData = async () => {
   const hris_menus = await queryAsync(`
     SELECT a.*, b.title parent_name, p.permissions_nama
     FROM hris_menus a
-    LEFT JOIN hris_menus b ON b.id = a.parent
-    LEFT JOIN (
+    JOIN hris_menus b ON b.id = a.parent
+    JOIN (
       SELECT c.id_hris_menus, STRING_AGG(d.nama, ', ') AS permissions_nama
       FROM hris_menus_permissions c
       JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
@@ -105,10 +105,10 @@ exports.menu_navbar = async ({ userId }) => {
       AND a.id IN (
         SELECT DISTINCT c.id_hris_menus
         FROM users e
-        LEFT JOIN users_permissions a ON a.id_users = e.id
-        LEFT JOIN permissions b ON b.id = a.id_permissions
-        LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
-        LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
+        JOIN users_permissions a ON a.id_users = e.id
+        JOIN permissions b ON b.id = a.id_permissions
+        JOIN hris_menus_permissions c ON c.id_permissions = b.id
+        JOIN hris_menus d ON d.id = c.id_hris_menus
         WHERE e.id = ?
 
         UNION ALL

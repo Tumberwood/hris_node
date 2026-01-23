@@ -46,13 +46,13 @@ async function hakakses_user() {
           STRING_AGG(DISTINCT CAST(ISNULL(f.id_jabatan_m, 0) AS VARCHAR), ',') AS hak_jabatan_m,
           STRING_AGG(DISTINCT CAST(ISNULL(g.id_level_m, 0) AS VARCHAR), ',') AS hak_level_m
       FROM users a
-      LEFT JOIN users_permissions h ON h.id_users = a.id
-      LEFT JOIN users_company_m b ON b.id_users = a.id AND b.is_active = 1
-      LEFT JOIN users_cabang_m c ON c.id_users = a.id AND c.is_active = 1
-      LEFT JOIN users_divisi_m d ON d.id_users = a.id AND d.is_active = 1
-      LEFT JOIN users_departemen_m e ON e.id_users = a.id AND e.is_active = 1
-      LEFT JOIN users_jabatan_m f ON f.id_users = a.id AND f.is_active = 1
-      LEFT JOIN users_level_m g ON g.id_users = a.id AND g.is_active = 1
+      JOIN users_permissions h ON h.id_users = a.id
+      JOIN users_company_m b ON b.id_users = a.id AND b.is_active = 1
+      JOIN users_cabang_m c ON c.id_users = a.id AND c.is_active = 1
+      JOIN users_divisi_m d ON d.id_users = a.id AND d.is_active = 1
+      JOIN users_departemen_m e ON e.id_users = a.id AND e.is_active = 1
+      JOIN users_jabatan_m f ON f.id_users = a.id AND f.is_active = 1
+      JOIN users_level_m g ON g.id_users = a.id AND g.is_active = 1
       GROUP BY a.id
     )
     SELECT *,

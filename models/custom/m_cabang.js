@@ -55,7 +55,7 @@ exports.getData = async (data = {}) => {
       kd_cabang as id,
       b.nama_company company
     FROM m_cabang as a
-    LEFT JOIN m_company as b on b.kd_company = a.kd_company
+    JOIN m_company as b on b.kd_company = a.kd_company
     ${where}
     ORDER BY a.kd_cabang ASC
   `);

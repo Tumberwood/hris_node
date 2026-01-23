@@ -86,10 +86,10 @@ exports.getCRUD = async (params = {}) => {
         CASE WHEN SUM(hak_unreject) > 0 THEN 1 ELSE 0 END AS hak_unreject,
         CASE WHEN SUM(hak_print) > 0 THEN 1 ELSE 0 END AS hak_print
     FROM users e
-    LEFT JOIN users_permissions a ON a.id_users = e.id
-    LEFT JOIN permissions b ON b.id = a.id_permissions
-    LEFT JOIN hris_menus_permissions c ON c.id_permissions = b.id
-    LEFT JOIN hris_menus d ON d.id = c.id_hris_menus
+    JOIN users_permissions a ON a.id_users = e.id
+    JOIN permissions b ON b.id = a.id_permissions
+    JOIN hris_menus_permissions c ON c.id_permissions = b.id
+    JOIN hris_menus d ON d.id = c.id_hris_menus
     WHERE e.id = ? AND d.id = ?
     GROUP BY c.id_hris_menus, d.title
     ORDER BY urutan ASC

@@ -47,7 +47,7 @@ exports.getData = async () => {
         a.*,
         m.hris_menus_nama
     FROM permissions a
-    LEFT JOIN (
+    JOIN (
         SELECT c.id_permissions, STRING_AGG(d.title, ', ') AS hris_menus_nama
         FROM hris_menus_permissions c
         JOIN hris_menus d ON d.id = c.id_hris_menus AND d.is_active = 1

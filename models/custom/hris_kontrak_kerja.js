@@ -66,15 +66,15 @@ exports.getData = async (data = {}) => {
     nama_status_karyawan status_karyawan,
     m_karyawan.nama_karyawan kandidat
   FROM hris_kontrak_kerja a
-  LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-  LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
-  LEFT JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  LEFT JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-  LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-  LEFT JOIN m_status_karyawan  ON m_status_karyawan.kd_status_karyawan = a.kd_status_karyawan
+  JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
+  JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
+  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
+  JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
+  JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+  JOIN m_status_karyawan  ON m_status_karyawan.kd_status_karyawan = a.kd_status_karyawan
   
-  LEFT JOIN hris_sign_kontrak ON hris_sign_kontrak.id = a.id_hris_sign_kontrak
-  LEFT JOIN m_karyawan ttd ON ttd.kd_karyawan = hris_sign_kontrak.kd_karyawan
+  JOIN hris_sign_kontrak ON hris_sign_kontrak.id = a.id_hris_sign_kontrak
+  JOIN m_karyawan ttd ON ttd.kd_karyawan = hris_sign_kontrak.kd_karyawan
   ${where}
   ORDER BY a.id ASC
   `);
@@ -507,7 +507,7 @@ exports.select2_m_rekomendasi_kontrak = async (data) => {
         b.id AS id,
         b.kode AS nama
       FROM hris_rekomendasi_kontrak a
-      LEFT JOIN hris_kontrak_kerja b 
+      JOIN hris_kontrak_kerja b 
         ON b.id = a.id_hris_kontrak_kerja
       WHERE a.is_active = 1
       AND a.id_hris_kontrak_kerja NOT IN (

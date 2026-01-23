@@ -473,10 +473,10 @@ function getAccessibleMenusLinks(userId, callback) {
       AND a.id IN (
         SELECT DISTINCT c.id_menus
         FROM users e
-        LEFT JOIN users_permissions a ON a.id_users = e.id
-        LEFT JOIN permissions b ON b.id = a.id_permissions
-        LEFT JOIN menus_permissions c ON c.id_permissions = b.id
-        LEFT JOIN menus d ON d.id = c.id_menus
+        JOIN users_permissions a ON a.id_users = e.id
+        JOIN permissions b ON b.id = a.id_permissions
+        JOIN menus_permissions c ON c.id_permissions = b.id
+        JOIN menus d ON d.id = c.id_menus
         WHERE e.id = ?
 
         UNION ALL

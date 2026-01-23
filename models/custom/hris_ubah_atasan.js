@@ -56,8 +56,8 @@ exports.getData = async (data = {}) => {
     lama.nama_karyawan atasan_lama,
     baru.nama_karyawan atasan_baru
   FROM hris_ubah_atasan a
-  LEFT JOIN m_karyawan lama ON lama.kd_karyawan = a.kd_karyawan_lama
-  LEFT JOIN m_karyawan baru ON baru.kd_karyawan = a.kd_karyawan_baru
+  JOIN m_karyawan lama ON lama.kd_karyawan = a.kd_karyawan_lama
+  JOIN m_karyawan baru ON baru.kd_karyawan = a.kd_karyawan_baru
   ${where}
   ORDER BY a.id ASC
   `);

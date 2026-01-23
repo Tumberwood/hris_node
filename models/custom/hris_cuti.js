@@ -64,9 +64,9 @@ exports.getData = async (data = {}) => {
     karyawan.no_karyawan,
     jenis_cuti.nama_jenis_cuti
   FROM hris_cuti a
-  LEFT JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
-  LEFT JOIN m_karyawan pengganti ON pengganti.kd_karyawan = a.kd_karyawan_pengganti
-  LEFT JOIN m_jenis_cuti jenis_cuti ON jenis_cuti.kd_jenis_cuti = a.kd_jenis_cuti
+  JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
+  JOIN m_karyawan pengganti ON pengganti.kd_karyawan = a.kd_karyawan_pengganti
+  JOIN m_jenis_cuti jenis_cuti ON jenis_cuti.kd_jenis_cuti = a.kd_jenis_cuti
   ${where}
   ORDER BY a.id ASC
   `);

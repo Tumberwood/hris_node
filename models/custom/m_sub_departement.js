@@ -56,8 +56,8 @@ exports.getData = async (data = {}) => {
       e.nama_departement departemen,
       f.nama_divisi divisi
     FROM m_sub_departement as a
-    LEFT JOIN m_departement e ON e.kd_departement = a.kd_departement
-    LEFT JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
+    JOIN m_departement e ON e.kd_departement = a.kd_departement
+    JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
     ${where}
     ORDER BY a.kd_sub_departement ASC
   `);

@@ -49,7 +49,7 @@ exports.getData = async ({ id_header, is_active }) => {
       a.* ,
       b.nama divisi
     FROM users_divisi_m  a
-    Left join divisi_m b on b.id = a.id_divisi_m
+    JOIN divisi_m b on b.id = a.id_divisi_m
     ${where} AND id_users = ? 
     ORDER BY a.id ASC
   `;
