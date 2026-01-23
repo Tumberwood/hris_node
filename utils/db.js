@@ -10,37 +10,42 @@ const config = {
   database: process.env.DATABASE,
   port: parseInt(process.env.DATABASE_PORT, 10) || 11433,
   options: {
-    encrypt: false, // true kalau server pakai SSL
-    trustServerCertificate: true // false SSL revisi DB SQL Server Pak Haryo - 6 Nov 2025
+    encrypt: false,
+    trustServerCertificate: true
   },
   pool: {
-    max: 10,
-    min: 0,
-    idleTimeoutMillis: 30000
+    max: 20,
+    min: 5,               // 🔥 KEEP CONNECTION ALIVE
+    idleTimeoutMillis: 60000
   }
 };
 
-let poolPromise;
+let pool;
 
+/**
+ * Singleton pool (AMAN dari race condition)
+ */
 async function getPool() {
-  if (!poolPromise) {
-    try {
-      poolPromise = await sql.connect(config);
-      console.log('✅ SQL Server connected!');
-    } catch (err) {
-      console.error('❌ SQL Server connection error:', err);
-    }
-  }
-  return poolPromise;
+  if (pool) return pool;
+
+  pool = new sql.ConnectionPool(config);
+
+  pool.on('error', err => {
+    console.error('❌ SQL Pool Error:', err);
+    pool = null;
+  });
+
+  await pool.connect();
+  console.log('✅ SQL Server connected (pool ready)');
+
+  return pool;
 }
 
 /**
- * Wrapper biar mirip MySQL style:
- * db.query('SELECT * FROM users WHERE email = ?', [email])
+ * MySQL-like query wrapper
  */
-async function query(queryText, params, callback) {
+async function query(queryText, params = [], callback) {
   try {
-    // deteksi otomatis: kalau param ke-2 bukan array tapi function
     if (typeof params === 'function') {
       callback = params;
       params = [];
@@ -49,36 +54,34 @@ async function query(queryText, params, callback) {
     const pool = await getPool();
     const request = pool.request();
 
-    // pasang parameter satu-satu (kalau ada)
     if (Array.isArray(params)) {
       params.forEach((val, i) => {
-        request.input(`param${i}`, val);
+        if (typeof val === 'number') {
+          request.input(`param${i}`, sql.Int, val);
+        } else if (val instanceof Date) {
+          request.input(`param${i}`, sql.DateTime, val);
+        } else {
+          request.input(`param${i}`, sql.NVarChar, val);
+        }
       });
     }
 
-    // ganti tanda ? jadi @param0, @param1, dst
     let index = 0;
     const parsedQuery = queryText.replace(/\?/g, () => `@param${index++}`);
 
     const result = await request.query(parsedQuery);
     const data = result.recordset || [];
 
-    // kalau pakai callback
     if (typeof callback === 'function') {
       return callback(null, data);
     }
 
-    // kalau pakai Promise/await
     return data;
   } catch (err) {
     console.error('❌ SQL Query Error:', err);
-
-    // callback-style
     if (typeof callback === 'function') {
       return callback(err, null);
     }
-
-    // promise-style
     throw err;
   }
 }
@@ -86,5 +89,5 @@ async function query(queryText, params, callback) {
 module.exports = {
   sql,
   getPool,
-  query // biar bisa dipanggil langsung db.query()
+  query
 };
