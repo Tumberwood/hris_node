@@ -70,7 +70,7 @@ exports.getDataById = async (id) => {
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  var { start_at, nama_cabang, kd_company } = data;
+  var { start_at, nama_cabang, kode, alamat, kd_company } = data;
   console.log('start_at: '+start_at);
   
   const row = await queryAsync(`
@@ -85,8 +85,8 @@ exports.insertData = async (data, userId) => {
   
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_cabang (kd_cabang, created_by, start_at, nama_cabang, kd_company) VALUES (?,?,?,?,?)',
-    [id_increment, userId, start_at, nama_cabang, kd_company]
+    'INSERT INTO m_cabang (kd_cabang, created_by, start_at, nama_cabang, kode, alamat, kd_company) VALUES (?,?,?,?,?,?,?)',
+    [id_increment, userId, start_at, nama_cabang, kode, alamat, kd_company]
   );
   const insertId = result.insertId;
 
@@ -95,10 +95,10 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
-  var { start_at, nama_cabang, kd_company } = data;
+  var { start_at, nama_cabang, kode, alamat, kd_company } = data;
   await queryAsync(
-    'UPDATE m_cabang SET start_at = ?, nama_cabang = ?, kd_company = ? WHERE kd_cabang = ?',
-    [start_at, nama_cabang, kd_company, id]
+    'UPDATE m_cabang SET start_at = ?, nama_cabang = ?, kode = ?, alamat = ?, kd_company = ? WHERE kd_cabang = ?',
+    [start_at, nama_cabang, kode, alamat, kd_company, id]
   );
   return { id, table: 'm_cabang' };
 };
