@@ -139,16 +139,6 @@
                                 {{/each}}
                               </select>
                             </div>
-                            <div class="form-group col-md-4">
-                              <label for="hris_sign_kontrak">Penanda Tangan Kontrak</label>
-                              <select name="id_hris_sign_kontrak" id="hris_kontrak_kerjaId_hris_sign_kontrak"
-                                class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
-                                <option value="0"></option>
-                                {{#each select2_hris_sign_kontrak}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
-                              </select>
-                            </div>
                           </div>
                       
                           <div class="form-row">
@@ -214,14 +204,16 @@
                             </div>
                             
                             <div class="form-group col-md-4">
-                              <label>Status Karyawan</label>
-                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                              <label for="hris_sign_kontrak">Penanda Tangan Kontrak</label>
+                              <select name="id_hris_sign_kontrak" id="hris_kontrak_kerjaId_hris_sign_kontrak"
+                                class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
                                 <option value="0"></option>
-                                {{#each select2_m_status_karyawan}}
+                                {{#each select2_hris_sign_kontrak}}
                                   <option value="{{this.id}}">{{this.nama}}</option>
                                 {{/each}}
                               </select>
                             </div>
+                            
                           </div>
 
                           <div class="row">
