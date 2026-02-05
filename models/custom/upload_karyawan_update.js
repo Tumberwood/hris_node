@@ -71,7 +71,7 @@ exports.getData = async (data = {}) => {
     JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
 
     JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-    JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
+    LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
     ${where} AND a.is_karyawan = 1
     ORDER BY a.kd_karyawan ASC
   `);
