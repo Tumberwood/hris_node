@@ -139,6 +139,16 @@
                                 {{/each}}
                               </select>
                             </div>
+                            <div class="form-group col-md-4">
+                              <label for="hris_sign_kontrak">Penanda Tangan Kontrak</label>
+                              <select name="id_hris_sign_kontrak" id="hris_kontrak_kerjaId_hris_sign_kontrak"
+                                class="form-control select2bs4" style="width: 100%;" required>
+                                <option value="0"></option>
+                                {{#each select2_hris_sign_kontrak}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
                           </div>
                       
                           <div class="form-row">
@@ -191,6 +201,16 @@
                             </div>
                             
                             <div class="form-group col-md-4">
+                              <label>POSISI</label>
+                              <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
+                                <option value="0"></option>
+                                {{#each select2_m_jabatan}}
+                                  <option value="{{this.id}}">{{this.nama}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+                            
+                            <div class="form-group col-md-4">
                               <label>Cabang</label>
                               <select name="kd_cabang" id="hris_kontrak_kerjaKd_cabang" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -201,17 +221,6 @@
                               <span class="form-text text-info">
                                 <i class="fas fa-info-circle"></i> Lokasi Aktual
                               </span>
-                            </div>
-                            
-                            <div class="form-group col-md-4">
-                              <label for="hris_sign_kontrak">Penanda Tangan Kontrak</label>
-                              <select name="id_hris_sign_kontrak" id="hris_kontrak_kerjaId_hris_sign_kontrak"
-                                class="form-control select2bs4" style="width: 100%;" required>
-                                <option value="0"></option>
-                                {{#each select2_hris_sign_kontrak}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
-                              </select>
                             </div>
 
                           </div>
