@@ -399,6 +399,8 @@ exports.generatePDF = async (res, filter = {}) => {
       ` SELECT
             k.kode kode_kontrak,
             k.jenis,
+            FORMAT(k.tanggal_mulai, 'dd MMM yyyy', 'id-ID') AS tanggal_mulai_kontrak,
+            FORMAT(k.tanggal_selesai, 'dd MMM yyyy', 'id-ID') AS tanggal_selesai_kontrak,
             sign_karyawan.nama_karyawan nama_sign,
             jab_sign.nama_jabatan jabatan_sign,
             a.*,

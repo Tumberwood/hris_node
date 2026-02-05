@@ -459,6 +459,8 @@ exports.generatePDF = async (res, filter = {}) => {
             k.kode kode_kontrak,
             gaji.gaji,
             k.jenis,
+            FORMAT(k.tanggal_mulai, 'dd MMM yyyy', 'id-ID') AS tanggal_mulai_kontrak,
+            FORMAT(k.tanggal_selesai, 'dd MMM yyyy', 'id-ID') AS tanggal_selesai_kontrak,
             sign_karyawan.nama_karyawan nama_sign,
             jab_sign.nama_jabatan jabatan_sign,
             a.*,
@@ -810,9 +812,9 @@ exports.generatePDF = async (res, filter = {}) => {
 <div class="subjudul-pasal">Jangka Waktu</div>
 <ol>
     <li>
-        Perjanjian Kerja ini berlangsung untuk jangka waktu ${data.jenis} bulan, yaitu terhitung mulai tanggal  ${moment(data.tgl_awal_kontrak).format('DD MMM YYYY')}
+        Perjanjian Kerja ini berlangsung untuk jangka waktu ${data.jenis} bulan, yaitu terhitung mulai tanggal  ${data.tanggal_mulai_kontrak}
         sampai dengan tanggal
-        ${moment(data.tgl_akhir_kontrak).format('DD MMM YYYY')}
+        ${data.tanggal_selesai_kontrak}
     </li>
     <li>
         Apabila pada saat berakhirnya Perjanjian Kerja ini ternyata
