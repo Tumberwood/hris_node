@@ -417,8 +417,40 @@
         { data: "jabatan" },
         { data: "status_karyawan" },
         { data: "jenis" },
-        { data: "tgl_mulai" },
-        { data: "tgl_selesai" },
+        {
+          data: 'tgl_mulai',
+          render: function (data, type) {
+            if (!data) return '';
+        
+            if (type === 'sort' || type === 'type') {
+              const d = new Date(data);
+              if (isNaN(d)) return 0;
+        
+              return d.getFullYear() +
+                String(d.getMonth() + 1).padStart(2, '0') +
+                String(d.getDate()).padStart(2, '0');
+            }
+        
+            return data;
+          }
+        },
+        {
+          data: 'tgl_selesai',
+          render: function (data, type) {
+            if (!data) return '';
+        
+            if (type === 'sort' || type === 'type') {
+              const d = new Date(data);
+              if (isNaN(d)) return 0;
+        
+              return d.getFullYear() +
+                String(d.getMonth() + 1).padStart(2, '0') +
+                String(d.getDate()).padStart(2, '0');
+            }
+        
+            return data;
+          }
+        },
         { data: "keterangan" },
         {
             data: 'is_active',
@@ -427,10 +459,24 @@
         {
           data: 'is_confirm',
           className: 'text-center',
-          render: d => d == 1
-            ? `<i class="fa-solid fa-circle-check text-success"></i>`
-            : `<i class="fa-regular fa-circle text-muted"></i>`
-        }
+          render: function (data, type) {
+
+            // untuk sorting & type detection
+            if (type === 'sort' || type === 'type') {
+              return parseInt(data) || 0; // tetap 0 / 1
+            }
+
+            // untuk search/filter
+            if (type === 'filter') {
+              return (parseInt(data) || 0).toString(); // "0" / "1"
+            }
+
+            // untuk display
+            return data == 1
+              ? `<i class="fa-solid fa-circle-check text-success"></i>`
+              : `<i class="fa-regular fa-circle text-muted"></i>`;
+          }
+        },
       ],
       custom_button_row: function(row) {
           return `
