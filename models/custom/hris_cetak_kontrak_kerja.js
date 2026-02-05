@@ -488,18 +488,18 @@ exports.generatePDF = async (res, filter = {}) => {
 
         FROM hris_kontrak_kerja k
         JOIN m_karyawan a on a.kd_karyawan = k.kd_karyawan
-        JOIN m_status_karyawan b on b.kd_status_karyawan = k.kd_status_karyawan
-        JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
-        JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-        JOIN m_roster_kerja ON m_roster_kerja.kd_roster_kerja = a.kd_roster_kerja
-        JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
-        JOIN m_departement ON m_departement.kd_departement = k.kd_departement
-        JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
-        JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = k.kd_karyawan_atasan_l
-        JOIN m_jabatan jab_al ON jab_al.kd_jabatan = atasan_l.kd_jabatan
-        JOIN hris_sign_kontrak sign ON sign.id = k.id_hris_sign_kontrak
-        JOIN m_karyawan sign_karyawan on sign_karyawan.kd_karyawan = sign.kd_karyawan
-        JOIN m_jabatan jab_sign ON jab_sign.kd_jabatan = sign_karyawan.kd_jabatan
+        LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = k.kd_status_karyawan
+        LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
+        LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+        LEFT JOIN m_roster_kerja ON m_roster_kerja.kd_roster_kerja = a.kd_roster_kerja
+        LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
+        LEFT JOIN m_departement ON m_departement.kd_departement = k.kd_departement
+        LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
+        LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = k.kd_karyawan_atasan_l
+        LEFT JOIN m_jabatan jab_al ON jab_al.kd_jabatan = atasan_l.kd_jabatan
+        LEFT JOIN hris_sign_kontrak sign ON sign.id = k.id_hris_sign_kontrak
+        LEFT JOIN m_karyawan sign_karyawan on sign_karyawan.kd_karyawan = sign.kd_karyawan
+        LEFT JOIN m_jabatan jab_sign ON jab_sign.kd_jabatan = sign_karyawan.kd_jabatan
         OUTER APPLY (
             SELECT TOP (1)
                 g.gaji
