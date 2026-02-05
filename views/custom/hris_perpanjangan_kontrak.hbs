@@ -725,15 +725,15 @@ function select_hris_kontrak_kerja(id_hris_kontrak_kerja) {
             $jenis.addClass('readonly');
             $opt0.prop('disabled', false).show();
           }
-          else if ($(this).val() == 2) {
-            // hide option 0
-            $opt0.prop('disabled', true).hide();
-
+          else if ($(this).val() == 1) {
+            // tampilkan lagi option 0
+            $opt0.prop('disabled', false).show();
             $jenis.removeClass('readonly');
           }
           else {
-            // tampilkan lagi option 0
-            $opt0.prop('disabled', false).show();
+            // hide option 0
+            $opt0.prop('disabled', true).hide();
+
             $jenis.removeClass('readonly');
           }
       });
