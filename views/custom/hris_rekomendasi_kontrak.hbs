@@ -386,23 +386,6 @@
         { data: "kode" },
         { data: "tgl" },
         { data: "kode_kontrak" },
-        {
-          data: 'tgl_mulai',
-          render: function (data, type) {
-            if (!data) return '';
-        
-            if (type === 'sort' || type === 'type') {
-              const d = new Date(data);
-              if (isNaN(d)) return 0;
-        
-              return d.getFullYear() +
-                String(d.getMonth() + 1).padStart(2, '0') +
-                String(d.getDate()).padStart(2, '0');
-            }
-        
-            return data;
-          }
-        },
         { 
           data: "tgl_mulai",
           render: function (data, type) {
