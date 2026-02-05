@@ -221,10 +221,19 @@ exports.aktifkanData = async (id) => {
 };
 
 exports.confirm = async (data = {}) => {
+  // 🚫 dicegah agar tidak dipanggil loadAllModelFunctions
+  if (!data || Object.keys(data).length === 0) {
+    return {
+      success: false,
+      message: 'Data kosong'
+    };
+  }
+
   const {
     id,
     kd_karyawan,
     kd_kota_poh,
+    kd_cabang,
     kd_status_karyawan,
     kd_karyawan_atasan_l,
     kd_karyawan_atasan_tl,
@@ -238,7 +247,9 @@ exports.confirm = async (data = {}) => {
     // =====================
     const qu_kontrak = `
       UPDATE hris_kontrak_kerja
-      SET is_confirm = 1
+      SET 
+        tanggal_confirm = GETDATE(),
+        is_confirm = 1
       WHERE id = ?
     `;
     const params_kontrak = [id];
@@ -251,6 +262,61 @@ exports.confirm = async (data = {}) => {
         debug: { sql: qu_kontrak, params: params_kontrak }
       };
     }
+    
+    var qs_kode_kontrak = `
+      SELECT
+        o.kd_cabang,
+        o.kd_status_karyawan,
+
+        CONCAT(
+            RIGHT('0000' + CAST(COUNT(o.id) AS VARCHAR(10)), 4),
+            '/PSG/HRD-',
+            c.kode COLLATE DATABASE_DEFAULT,
+            '/',
+            b.nama_status_karyawan COLLATE DATABASE_DEFAULT,
+            '/',
+            CASE MONTH(GETDATE())
+                WHEN 1 THEN 'I'
+                WHEN 2 THEN 'II'
+                WHEN 3 THEN 'III'
+                WHEN 4 THEN 'IV'
+                WHEN 5 THEN 'V'
+                WHEN 6 THEN 'VI'
+                WHEN 7 THEN 'VII'
+                WHEN 8 THEN 'VIII'
+                WHEN 9 THEN 'IX'
+                WHEN 10 THEN 'X'
+                WHEN 11 THEN 'XI'
+                WHEN 12 THEN 'XII'
+            END,
+            '/',
+            YEAR(GETDATE())
+        ) AS kode_kontrak
+    FROM hris_kontrak_kerja o
+    JOIN m_status_karyawan b ON b.kd_status_karyawan = o.kd_status_karyawan
+    JOIN m_cabang c ON c.kd_cabang = o.kd_cabang
+    WHERE
+        YEAR(o.tanggal_confirm) = YEAR(GETDATE())
+        AND MONTH(o.tanggal_confirm) = MONTH(GETDATE())
+        AND o.kd_cabang = '${kd_cabang}'
+        AND o.kd_status_karyawan = '${kd_status_karyawan}'
+    GROUP BY
+        o.kd_cabang,
+        o.kd_status_karyawan,
+        c.kode,
+        b.nama_status_karyawan
+    `;
+    const rs_kode_kontrak = await queryAsync(qs_kode_kontrak);
+
+    const kode_kontrak = rs_kode_kontrak.recordset[0].kode_kontrak;
+    
+    const qu_kode_kontrak = await queryAsync(
+      `UPDATE hris_kontrak_kerja
+      SET 
+        kode = ?
+      WHERE id = ?`
+      , [kode_kontrak, id]
+    );
 
     // ==================================
     // ACTIVITY LOG CONFIRM KONTRAK KERJA
@@ -489,7 +555,7 @@ exports.qs_kontrak = async ({ id}) => {
       WHERE a.id = ${id} AND a.is_active = 1 
     `);
     // console.log(row);
-    console.log(row.recordset);
+    // console.log(row.recordset);
     
     return { success: true, data: row.recordset['0'] };
   }
@@ -498,8 +564,8 @@ exports.qs_kontrak = async ({ id}) => {
 // select2_m_rekomendasi_kontrak
 exports.select2_m_rekomendasi_kontrak = async (data) => {
   try {
-    console.log('select2_m_rekomendasi_kontrak | incoming data:', data);
-    console.log('select2_m_rekomendasi_kontrak | data.id:', data?.id);
+    // console.log('select2_m_rekomendasi_kontrak | incoming data:', data);
+    // console.log('select2_m_rekomendasi_kontrak | data.id:', data?.id);
 
     const result = await queryAsync(
       `
@@ -531,15 +597,15 @@ exports.select2_m_rekomendasi_kontrak = async (data) => {
 
     const rows = result.recordset; // 🔥 INI KUNCINYA
 
-    console.log(
-      'select2_m_rekomendasi_kontrak | rows:',
-      JSON.stringify(rows, null, 2)
-    );
+    // console.log(
+    //   'select2_m_rekomendasi_kontrak | rows:',
+    //   JSON.stringify(rows, null, 2)
+    // );
 
-    console.log(
-      'select2_m_rekomendasi_kontrak | rows length:',
-      rows.length
-    );
+    // console.log(
+    //   'select2_m_rekomendasi_kontrak | rows length:',
+    //   rows.length
+    // );
 
     return { select2_m_rekomendasi_kontrak: rows };
 

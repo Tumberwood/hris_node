@@ -324,7 +324,7 @@
   var status = $('#status').val();
   console.log(status);
 
-  function fnConfirm(id, kd_karyawan, kd_kota_poh, kd_status_karyawan, kd_karyawan_atasan_l, kd_karyawan_atasan_tl, tgl_awal_kontrak, tgl_akhir_kontrak) {
+  function fnConfirm(id, kd_karyawan, kd_kota_poh, kd_cabang, kd_status_karyawan, kd_karyawan_atasan_l, kd_karyawan_atasan_tl, tgl_awal_kontrak, tgl_akhir_kontrak) {
     Swal.fire({
       title: 'Are you sure?',
       text: "Confirm this data?",
@@ -355,6 +355,7 @@
             id: id,
             kd_karyawan: kd_karyawan,
             kd_kota_poh: kd_kota_poh,
+            kd_cabang: kd_cabang,
             kd_status_karyawan: kd_status_karyawan,
             kd_karyawan_atasan_l: kd_karyawan_atasan_l,
             kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
@@ -486,7 +487,8 @@
               ${row.id},
               '${row.kd_karyawan || ''}',
               '${row.kd_kota_poh || ''}',
-              '${row.kd_status_karyawan || ''}',
+              '${row.kd_cabang || ''}',
+              '${(row.kd_status_karyawan || '').trim()}',
               '${row.kd_karyawan_atasan_l || ''}',
               '${row.kd_karyawan_atasan_tl || ''}',
               '${row.tanggal_mulai || ''}',
