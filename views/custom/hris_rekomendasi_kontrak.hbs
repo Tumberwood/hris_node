@@ -555,7 +555,8 @@ function hitungTanggalSelesai() {
 
     //Set Value harus saat modal show
     $('#hris_rekomendasi_kontrakModal').on('shown.bs.modal', function () {
-
+      let dataAll = $(this).data('data-all');
+      
       let val = $('#hris_rekomendasi_kontrakTanggal_mulai_next').val();
       if (!val || val.trim() === "") {
         $('#hris_rekomendasi_kontrakTanggal_mulai_next').val(today_dmy);
