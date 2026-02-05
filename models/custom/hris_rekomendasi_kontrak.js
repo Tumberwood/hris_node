@@ -102,7 +102,11 @@ exports.insertData = async (data, userId) => {
     jenis: data.jenis,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+
+    tanggal_selesai: data.tanggal_selesai
+    ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+    : null,
+    
     tanggal_mulai_next: moment(data.tanggal_mulai_next, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai_next: moment(data.tanggal_selesai_next, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
@@ -146,7 +150,11 @@ exports.updateData = async (id, data) => {
     jenis: data.jenis,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
+    
+    tanggal_selesai: data.tanggal_selesai
+    ? moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD')
+    : null,
+    
     tanggal_mulai_next: moment(data.tanggal_mulai_next, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai_next: moment(data.tanggal_selesai_next, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
