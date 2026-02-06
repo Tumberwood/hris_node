@@ -40,8 +40,8 @@ exports.getData = async () => {
           p.permissions_nama,
           k.nama_karyawan
       FROM users a
-      JOIN m_karyawan k on k.kd_karyawan = a.kd_karyawan
-      JOIN (
+      LEFT JOIN m_karyawan k on k.kd_karyawan = a.kd_karyawan
+      LEFT JOIN (
           SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
           FROM users_permissions c
           JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
