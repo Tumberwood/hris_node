@@ -68,11 +68,11 @@ exports.getData = async () => {
   const hris_menus = await queryAsync(`
     SELECT a.*, b.title parent_name, p.permissions_nama
     FROM hris_menus a
-    JOIN hris_menus b ON b.id = a.parent
-    JOIN (
+    LEFT JOIN hris_menus b ON b.id = a.parent
+    LEFT JOIN (
       SELECT c.id_hris_menus, STRING_AGG(d.nama, ', ') AS permissions_nama
       FROM hris_menus_permissions c
-      JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
+      LEFT JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
       GROUP BY c.id_hris_menus
     ) p ON p.id_hris_menus = a.id
     WHERE a.is_active = 1
