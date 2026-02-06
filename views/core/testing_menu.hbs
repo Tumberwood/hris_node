@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+  <body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+
+      {{> navbar_admin}}
+      {{> sidebar_admin}}
+
+      <!-- Content Wrapper. Contains page content -->
+      <div class="content-wrapper">
+        <!-- Content Header (Page header) -->
+        <div class="content-header">
+          <div class="container-fluid">
+            <div class="row mb-2">
+              <div class="col-sm-6">
+                <h1 class="m-0"></h1>
+              </div><!-- /.col -->
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                </ol>
+              </div><!-- /.col -->
+            </div><!-- /.row -->
+          </div><!-- /.container-fluid -->
+        </div>
+        <!-- /.content-header -->
+
+        <!-- Main content -->
+        
+        <!-- Main content -->
+        <section class="content">
+          <div class="container-fluid text-center">
+            
+            <div class="text-center mx-auto">
+              <h1 class="m-0">Testing Menu untuk Demo</h1>
+              <h2 class="m-0">Selamat datang di HRIS PT Prima Sarana Gemilang</h2>
+            </div>
+            <br>
+            
+            <!-- Masukkan foto di public/img/ -->
+            <img 
+              src="../public/img/logo_prima.png" 
+              class="img-fluid mb-3 mx-auto d-block"
+              style="max-height:600px;" 
+            >
+          </div>
+        </section>
+        <!-- /.content -->
+      </div>
+
+      {{{body}}}  <!-- Ini tempat konten halaman render -->
+
+      {{> footer}}  <!-- Ini partial footer akan disisipkan -->
+      <!-- /.control-sidebar -->
+    </div>
+    <!-- ./wrapper -->
+    {{> template_js}}  <!-- Ini partial footer akan disisipkan -->
+  </body>
+</html>
