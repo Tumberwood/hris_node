@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+
+  {{> template_css}}
+  <!-- Bootstrap 4 CSS sudah include di template_css -->
+</head>
+  <body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+
+      {{> navbar_admin}}
+      {{> sidebar_admin}}
+
+      
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="container-fluid text-center">
+                  <!-- Masukkan foto di public/img/ -->
+                  <img 
+                    src="../public/img/hris_permintaan_th_resepsionis.png" 
+                    class="img-fluid mb-3 mx-auto d-block"
+                    style="max-height:600px;" 
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      {{{body}}}  <!-- Ini tempat konten halaman render -->
+
+      {{> footer}}  <!-- Ini partial footer akan disisipkan -->
+      <!-- /.control-sidebar -->
+    </div>
+    <!-- ./wrapper -->
+    {{> template_js}}  <!-- Ini partial footer akan disisipkan -->
+  </body>
+</html>
