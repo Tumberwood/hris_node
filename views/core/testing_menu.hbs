@@ -12,47 +12,38 @@
       {{> navbar_admin}}
       {{> sidebar_admin}}
 
-      <!-- Content Wrapper. Contains page content -->
-      <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <div class="content-header">
-          <div class="container-fluid">
-            <div class="row mb-2">
-              <div class="col-sm-6">
-                <h1 class="m-0"></h1>
-              </div><!-- /.col -->
-              <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                </ol>
-              </div><!-- /.col -->
-            </div><!-- /.row -->
-          </div><!-- /.container-fluid -->
-        </div>
-        <!-- /.content-header -->
-
-        <!-- Main content -->
-        
-        <!-- Main content -->
-        <section class="content">
-          <div class="container-fluid text-center">
-            
-            <div class="text-center mx-auto">
-              <h1 class="m-0">Testing Menu untuk Demo</h1>
-              <h2 class="m-0">Selamat datang di HRIS PT Prima Sarana Gemilang</h2>
+      
+    <div class="content-wrapper">
+      <div class="container-fluid">
+        <br>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  {{title_pages}}
+                  <i class="fa fa-info-circle ml-2" 
+                    data-toggle="tooltip" 
+                    data-placement="top" 
+                    title="{{info_pages}}" 
+                    style="cursor: help;"></i>
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="container-fluid text-center">
+                  <!-- Masukkan foto di public/img/ -->
+                  <img 
+                    src="../public/img/logo_prima.png" 
+                    class="img-fluid mb-3 mx-auto d-block"
+                    style="max-height:600px;" 
+                  >
+                </div>
+              </div>
             </div>
-            <br>
-            
-            <!-- Masukkan foto di public/img/ -->
-            <img 
-              src="../public/img/logo_prima.png" 
-              class="img-fluid mb-3 mx-auto d-block"
-              style="max-height:600px;" 
-            >
           </div>
-        </section>
-        <!-- /.content -->
+        </div>
       </div>
-
+    </div>
       {{{body}}}  <!-- Ini tempat konten halaman render -->
 
       {{> footer}}  <!-- Ini partial footer akan disisipkan -->
