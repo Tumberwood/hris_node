@@ -515,7 +515,7 @@ exports.generatePDF = async (res, filter = {}) => {
       return res.status(404).send('Data tidak ditemukan');
     }
 
-    var data = rows.recordset[0];
+    var data = rows[0];
     
     // contoh pemakaian
     const number = data.gaji;
