@@ -154,13 +154,11 @@
                             <select
                               name="permissions[]"
                               id="permissionsSelect"
+                              data-url="/api/data/permissions/select2_permissions"
                               class="form-control select2bs4"
                               multiple="multiple"
                               required
                             >
-                              {{#each permissions_table}}
-                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
-                              {{/each}}
                             </select>
                           </div>
                           
@@ -183,11 +181,9 @@
                     
                           <div class="form-group">
                             <label>Nama Karyawan</label>
-                            <select name="kd_karyawan" id="userskd_karyawan" class="form-control select2bs4" style="width: 100%;">
+                            <select name="kd_karyawan" id="userskd_karyawan"
+                            data-url="/api/data/m_karyawan/select2_m_karyawan" class="form-control select2bs4" style="width: 100%;">
                               <option value="0"></option>
-                              {{#each select2_m_karyawan}}
-                                <option value="{{this.id}}">{{this.nama}}</option>
-                              {{/each}}
                             </select>
 
                           </div>
@@ -248,14 +244,11 @@
                             {{!-- select2 Single --}}
                             <div class="form-group">
                               <label>Company</label>
-                              <select name="id_company_m" id="usersId_company_m" class="form-control select2bs4" style="width: 100%;" 
+                              <select name="id_company_m" id="usersId_company_m"
+                              data-url="/api/data/m_company/select2_m_company" class="form-control select2bs4" style="width: 100%;" 
                                 required unique="users_company_m, id_company_m, id_users"
                               >
-
                                 <option value="0"></option>
-                                {{#each select2_company_m}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             
@@ -327,14 +320,12 @@
                             {{!-- select2 Single --}}
                             <div class="form-group">
                               <label>Cabang</label>
-                              <select name="id_cabang_m" id="usersId_cabang_m" class="form-control select2bs4" style="width: 100%;" 
+                              <select name="id_cabang_m" id="usersId_cabang_m"
+                              data-url="/api/data/m_cabang/select2_m_cabang" class="form-control select2bs4" style="width: 100%;" 
                                 required unique="users_cabang_m, id_cabang_m, id_users"
                               >
 
                                 <option value="0"></option>
-                                {{#each select2_cabang_m}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             

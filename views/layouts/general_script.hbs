@@ -493,36 +493,165 @@
             
             // SELECT input
             if ($input.is('select')) {
-                const isMulti = field.endsWith('[]');
 
+                const isMulti   = field.endsWith('[]');
+                const isSelect2 = $input.hasClass('select2') || $input.hasClass('select2bs4');
+
+
+                // ✅ RESET — jangan reset multi!
+                if (isSelect2 && !isMulti) {
+                    $input.val(null).trigger('change');
+                }
+
+
+                // ================= MULTI =================
                 if (isMulti) {
-                    // Handle SELECT2 MULTI
+
                     const key = field.replace('[]', '');
                     let arr = data[key];
 
                     if (!Array.isArray(arr)) {
-                        // Dinamis fallback ke data.selected + Capitalize(key)
                         const fallbackKey = 'selected' + capitalize(key);
                         arr = data[fallbackKey] || [];
                     }
 
-                    $input.val(arr.map(String));
-                    $input.prop('disabled', mode === 'view');
+                    if (isSelect2) {
 
-                    if (mode === 'view' || mode === 'edit') {
-                        $input.trigger('change');
-                    }
-                } else {
-                    // Handle SELECT biasa
-                    const exists = $input.find(`option[value="${value}"]`).length > 0;
-                    $input.val(exists ? value : '');
-                    $input.prop('disabled', mode === 'view');
+                        const url = $input.data('url');
+                        if (!url) {
+                            console.warn('Select2 missing data-url:', field);
+                            return;
+                        }
 
-                    if (($input.hasClass('select2') || $input.hasClass('select2bs4')) && (mode === 'view' || mode === 'edit')) {
-                        setTimeout(() => $input.trigger('change'), 0);
+                        const parts   = url.split('/');
+                        const method  = parts.pop();
+                        const baseUrl = parts.join('/');
+
+                        // 🔥 CLEAR OPTION TANPA NGERUSAK SELECT2
+                        $input.find('option').remove();
+
+
+                        // ================= LOAD SEMUA SEKALIGUS =================
+                        // TANPA async:false
+                        Promise.all(
+
+                            arr.map(val => {
+
+                                const id = (val.id ?? val).toString().trim();
+
+                                return $.ajax({
+                                    url: baseUrl,
+                                    type: 'POST',
+                                    contentType: 'application/json',
+                                    dataType: 'json',
+                                    data: JSON.stringify({
+                                        method: method,
+                                        search: id,
+                                        id: id,
+                                        page: 1
+                                    })
+                                }).then(res => {
+
+                                    const key  = res.data
+                                        ? Object.keys(res.data)[0]
+                                        : Object.keys(res)[0];
+
+                                    const rows = res.data
+                                        ? res.data[key]
+                                        : res[key];
+
+                                    const found = rows.find(r =>
+                                        String(r.id).trim() === id
+                                    );
+
+                                    const text = found ? found.nama : id;
+
+                                    return { id, text };
+                                });
+
+                            })
+
+                        ).then(results => {
+
+                            // inject sekaligus
+                            results.forEach(({id, text}) => {
+
+                                const option = new Option(text, id, true, true);
+                                $input.append(option);
+
+                            });
+
+                            // 🔥 trigger SEKALI saja
+                            $input.trigger('change');
+
+                        });
+
+                    } else {
+
+                        $input.val(arr.map(v => v.id ?? v));
+
                     }
                 }
 
+                // ================= SINGLE =================
+                else {
+
+                    if (isSelect2) {
+
+                        if (value !== undefined && value !== null && value !== '') {
+
+                            const id = value.toString().trim();
+
+                            const url = $input.data('url');
+                            if (!url) {
+                                console.warn('Select2 missing data-url:', field);
+                                return;
+                            }
+                            const parts = url.split('/');
+                            const method = parts.pop();
+                            const baseUrl = parts.join('/');
+
+                            $.ajax({
+                                url: baseUrl,
+                                type: 'POST',
+                                contentType: 'application/json',
+                                dataType: 'json',
+                                async: false, // 🔥 penting
+                                data: JSON.stringify({
+                                    method: method,
+                                    search: id,
+                                    id: id,
+                                    page: 1
+                                }),
+                                success: function(res){
+
+                                    const key  = Object.keys(res.data)[0];
+                                    const rows = res.data[key] || [];
+
+                                    const found = rows.find(r =>
+                                        String(r.id).trim() === id
+                                    );
+
+                                    const text = found ? found.nama : id;
+
+                                    if (!$input.find(`option[value="${id}"]`).length) {
+                                        $input.append(new Option(text, id, true, true));
+                                    }
+
+                                    $input.val(id).trigger('change');
+                                }
+                            });
+
+                        } else {
+                            $input.val(null).trigger('change');
+                        }
+
+                    } else {
+                        $input.val(value ?? '');
+                    }
+                }
+
+                $input.prop('disabled', mode === 'view');
             } else if ($input.is(':radio')) {
                 // RADIO input
                 const $radio = $form.find(`[name="${field}"][type="radio"]`);
@@ -2014,5 +2143,164 @@ function viewLog(id, table){
         }
     });
 }
+
+//FILTER SELECT2
+$(function () {
+
+    $('.select2bs4').each(function () {
+
+        const url = $(this).data('url');
+        if (!url) return;
+
+        const parts = url.split('/');
+        const method = parts.pop();
+        const baseUrl = parts.join('/');
+
+        $(this).select2({
+            theme: 'bootstrap4',
+            width: '100%',
+            allowClear: true,
+            placeholder: 'Pilih...',
+            minimumInputLength: 0, // 🔥 ini kuncinya
+
+            ajax: {
+                url: baseUrl,
+                type: 'POST',
+                contentType: 'application/json',
+                dataType: 'json',
+                delay: 250,
+
+                data: function (params) {
+
+                    return JSON.stringify({
+                        method: method,
+                        search: params.term || '', // kosong = load awal
+                        page: params.page || 1
+                    });
+                },
+
+                processResults: function (res, params) {
+
+                    params.page = params.page || 1;
+
+                    const key = Object.keys(res.data)[0];
+                    const rows = res.data[key] || [];
+
+                    return {
+                        results: rows.map(item => ({
+                            id: String(item.id).trim(),
+                            text: item.nama
+                        })),
+                        pagination: {
+                            more: rows.length === 20
+                        }
+                    };
+                },
+
+                cache: true
+            }
+        });
+
+    });
+
+});
+
+async function setSelect2Value(input, value, field = '') {
+
+    // ✅ NORMALIZE (anti error hasClass)
+    const $input = input instanceof jQuery
+        ? input
+        : $(input);
+
+    if (!$input.length) {
+        console.warn('[Select2] Element tidak ditemukan:', field || input);
+        return;
+    }
+
+    const isSelect2 =
+        $input.hasClass('select2') ||
+        $input.hasClass('select2bs4');
+
+    // ✅ NON SELECT2
+    if (!isSelect2) {
+        $input.val(value ?? '');
+        return;
+    }
+
+    // ✅ EMPTY VALUE
+    if (value === undefined || value === null || value === '') {
+        $input.val(null).trigger('change.select2');
+        return;
+    }
+
+    const id = String(value).trim();
+
+    // ✅ SUDAH ADA OPTION
+    if ($input.find(`option[value="${id}"]`).length) {
+
+        $input.val(id).trigger('change.select2');
+
+        return;
+    }
+
+    const url = $input.data('url');
+
+    if (!url) {
+        console.warn('[Select2] Missing data-url:', field);
+        return;
+    }
+
+    const parts   = url.split('/');
+    const method  = parts.pop();
+    const baseUrl = parts.join('/');
+
+    try {
+
+        // 🔥 FETCH LABEL
+        const res = await $.ajax({
+            url: baseUrl,
+            type: 'POST',
+            contentType: 'application/json',
+            dataType: 'json',
+            data: JSON.stringify({
+                method,
+                search: id, // idealnya nanti by_id
+                id: id, // idealnya nanti by_id
+                page: 1
+            })
+        });
+
+        const key = res.data
+            ? Object.keys(res.data)[0]
+            : Object.keys(res)[0];
+
+        const rows = res.data
+            ? res.data[key]
+            : res[key];
+
+        const found = rows?.find(r =>
+            String(r.id).trim() === id
+        );
+
+        const text = found?.nama ?? id;
+
+        // ✅ JANGAN DUPLIKAT
+        if (!$input.find(`option[value="${id}"]`).length) {
+
+            const option = new Option(text, id, true, true);
+
+            $input.append(option);
+        }
+
+        // 🔥 trigger sekali saja
+        $input.trigger('change.select2');
+
+    } catch (err) {
+
+        console.error('[Select2] Load error:', field, err);
+
+    }
+}
+
 
 </script>

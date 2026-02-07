@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_company
-exports.select2_m_company = async () => {
+// data-url="/api/data/m_company/select2_m_company"
+exports.select2_m_company = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_company as id,
-      a.nama_company nama
-    FROM m_company a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_company ASC
-  `);
+      SELECT 
+        a.kd_company as id,
+        a.nama_company as nama
+      FROM m_company a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_company LIKE '%' + ? + '%'
+              OR a.kd_company = ?
+            )
+      ORDER BY a.nama_company ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_company: rows };
 };

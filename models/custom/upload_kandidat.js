@@ -331,23 +331,46 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_kandidat
-exports.select2_m_kandidat = async (data) => {
-  const rows = await queryAsync(`
-     -- SELF
-    SELECT
-      a.kd_karyawan as id,
-      CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
-    FROM m_karyawan a
-    WHERE a.kd_karyawan = '${data.id}'
+// data-url="/api/data/upload_kandidat/select2_m_kandidat"
+exports.select2_m_kandidat = async (data = {}) => {
 
-    UNION ALL
+  const search = (data.search || '').trim();
+  const selectedId = data.id || null;
 
-    SELECT 
-      a.kd_karyawan as id,
-      CONCAT(a.nama_karyawan, ' - ', a.no_ktp) AS nama
-    FROM m_karyawan a
-    WHERE a.is_active = 1 AND a.is_karyawan IS NULL
-  `);
+  const page = Number(data.page) || 1;
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
+  const rows = await db.query(`
+
+      SELECT 
+        kd_karyawan as id,
+        CONCAT(nama_karyawan, ' - ', no_karyawan) AS nama
+      FROM m_karyawan
+      WHERE
+        (
+          (is_active = 1 AND is_karyawan IS NULL)
+          OR kd_karyawan = ?
+        )
+        AND (
+          nama_karyawan LIKE '%' + ? + '%'
+          OR no_karyawan LIKE '%' + ? + '%'
+          OR kd_karyawan = ?
+        )
+
+      ORDER BY nama_karyawan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+
+  `, [
+      selectedId,
+      search,
+      search,
+      search,
+      offset,
+      limit
+  ]);
+
   return { select2_m_kandidat: rows };
 };
 

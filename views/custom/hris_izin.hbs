@@ -96,21 +96,17 @@
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
                               <select name="kd_karyawan" id="hris_izinKd_karyawan"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_jenis_izin">Jenis Izin</label>
                               <select name="kd_jenis_izin" id="hris_izinkd_jenis_izin"
+                                data-url="/api/data/m_jenis_izin/select2_m_jenis_izin"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_jenis_izin}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -211,14 +207,15 @@
 
   $(function () {
     //Set Value harus saat modal show
-    $('#hris_izinModal').on('shown.bs.modal', function () {
+    $('#hris_izinModal').on('shown.bs.modal', async function () {
       let val = $('#hris_izinTanggal').val();
       if (!val || val.trim() === "") {
         $('#hris_izinTanggal').val(today_dmy);
       }
 
-      //Karyawan Auto untuk self, '{{kd_karyawan}}' harus dikasih petik karena string
-      $('#hris_izinKd_karyawan').val('{{kd_karyawan}}').trigger('change');
+      await Promise.all([
+          setSelect2Value('#hris_izinKd_karyawan', '{{kd_karyawan}}'),
+      ]);
     });
     
     masterHeader(configs)

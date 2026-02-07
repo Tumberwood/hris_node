@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_status_pajak
-exports.select2_m_status_pajak = async () => {
+// data-url="/api/data/m_status_pajak/select2_m_status_pajak"
+exports.select2_m_status_pajak = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_status_pajak as id,
-      a.nama_status_pajak nama
-    FROM m_status_pajak a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_status_pajak ASC
-  `);
+      SELECT 
+        a.kd_status_pajak as id,
+        a.nama_status_pajak as nama
+      FROM m_status_pajak a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_status_pajak LIKE '%' + ? + '%'
+              OR a.kd_status_pajak = ?
+            )
+      ORDER BY a.nama_status_pajak ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_status_pajak: rows };
 };

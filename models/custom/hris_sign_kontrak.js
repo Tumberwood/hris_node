@@ -132,14 +132,31 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_hris_sign_kontrak
-exports.select2_hris_sign_kontrak = async () => {
+// data-url="/api/data/hris_sign_kontrak/select2_hris_sign_kontrak"
+exports.select2_hris_sign_kontrak = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page   = Number(data.page) || 1;
+
+  const limit  = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.id as id,
-      nama_karyawan nama
-    FROM hris_sign_kontrak a
-    JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-    WHERE a.is_active = 1
-  `);
+      SELECT 
+        a.id as id,
+        m.nama_karyawan as nama
+      FROM hris_sign_kontrak a
+      JOIN m_karyawan m 
+        ON m.kd_karyawan = a.kd_karyawan
+      WHERE a.is_active = 1
+        AND (
+              m.nama_karyawan LIKE '%' + ? + '%'
+              OR a.id = ?
+            )
+      ORDER BY m.nama_karyawan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_hris_sign_kontrak: rows };
 };

@@ -223,3 +223,32 @@ exports.permissionsCopyFrom = async ({ id_permissions_old, id_permissions_new })
       return { success: false, error: err.message };
   }
 };
+
+// ================= SELECT2 =================
+// select2_permissions
+// data-url="/api/data/permissions/select2_permissions"
+exports.select2_permissions = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
+  const rows = await db.query(`
+      SELECT 
+        id as id,
+        nama as nama
+      FROM permissions
+      WHERE is_active = 1
+        AND (
+              nama LIKE '%' + ? + '%'
+              OR id = ?
+            )
+      ORDER BY nama ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
+  return { select2_permissions: rows };
+};

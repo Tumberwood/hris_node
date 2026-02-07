@@ -88,11 +88,8 @@
                             <div class="form-group col-md-4">
                               <label for="m_karyawan">Karyawan</label>
                               <select name="kd_karyawan" id="hris_kontrak_kerjakd_karyawan"
-                                class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
+                                data-url="/api/data/m_karyawan/select2_m_karyawan" class="form-control select2bs4" style="width: 100%;" required unique="hris_kontrak_kerja,kd_karyawan">
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -101,32 +98,28 @@
                             <!-- Divisi -->
                             <div class="form-group col-md-4">
                               <label>Divisi</label>
-                              <select name="kd_divisi" id="hris_kontrak_kerjaKd_divisi" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <select name="kd_divisi" id="hris_kontrak_kerjaKd_divisi"
+                              data-url="/api/data/m_divisi/select2_m_divisi" class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_divisi}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
 
                             <!-- Departement -->
                             <div class="form-group col-md-4">
                               <label>Departemen</label>
-                              <select name="kd_departement" id="hris_kontrak_kerjaKd_departement" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <select name="kd_departement" id="hris_kontrak_kerjaKd_departement"
+                                data-url="/api/data/m_departement/select2_m_departement"
+                               class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_departement}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             
                             <div class="form-group col-md-4">
                               <label>Rank</label>
-                              <select name="kd_level_karyawan" id="hris_kontrak_kerjaKd_level_karyawan" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <select name="kd_level_karyawan" id="hris_kontrak_kerjaKd_level_karyawan"
+                                data-url="/api/data/m_level_karyawan/select2_m_level_karyawan"
+                                class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_level_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -135,21 +128,19 @@
                             
                             <div class="form-group col-md-4">
                               <label>POSISI</label>
-                              <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <select name="kd_jabatan" id="hris_kontrak_kerjaKd_jabatan" 
+                                data-url="/api/data/m_jabatan/select2_m_jabatan"
+                                class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_jabatan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             
                             <div class="form-group col-md-4">
                               <label>Cabang</label>
-                              <select name="kd_cabang" id="hris_kontrak_kerjaKd_cabang" class="form-control select2bs4 readonly" style="width: 100%;">
+                              <select name="kd_cabang" id="hris_kontrak_kerjaKd_cabang" 
+                                data-url="/api/data/m_cabang/select2_m_cabang"
+                                class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_cabang}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                               <span class="form-text text-info">
                                 <i class="fas fa-info-circle"></i> Lokasi Aktual
@@ -158,11 +149,10 @@
                             
                             <div class="form-group col-md-4">
                               <label>Status Karyawan</label>
-                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" class="form-control select2bs4" style="width: 100%;" required>
+                              <select name="kd_status_karyawan" id="hris_kontrak_kerjaKd_status_karyawan" 
+                                data-url="/api/data/m_status_karyawan/select2_m_status_karyawan"
+                                class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_status_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -196,11 +186,10 @@
                             <!-- Atasan Langsung -->
                             <div class="form-group col-md-4">
                               <label>Atasan Langsung</label>
-                              <select name="kd_karyawan_atasan_l" id="hris_kontrak_kerjaKd_karyawan_atasan_l" class="form-control select2bs4" style="width: 100%;" required>
+                              <select name="kd_karyawan_atasan_l" id="hris_kontrak_kerjaKd_karyawan_atasan_l" 
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
+                                class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
 
                             </div>
@@ -208,22 +197,19 @@
                             <!-- Atasan Tidak Langsung -->
                             <div class="form-group col-md-4">
                               <label>Atasan Tidak Langsung</label>
-                              <select name="kd_karyawan_atasan_tl" id="hris_kontrak_kerjaKd_karyawan_atasan_tl" class="form-control select2bs4" style="width: 100%;">
+                              <select name="kd_karyawan_atasan_tl" id="hris_kontrak_kerjaKd_karyawan_atasan_tl" 
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
+                                class="form-control select2bs4" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             
                             <div class="form-group col-md-4">
                               <label for="kd_kota_poh">Lokasi Penerimaan</label>
                               <select name="kd_kota_poh" id="hris_kontrak_kerjaKd_kota_poh"
+                                data-url="/api/data/m_kota/select2_m_kota"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_kota}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>

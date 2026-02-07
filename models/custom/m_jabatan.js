@@ -55,7 +55,7 @@ exports.getData = async (data = {}) => {
       a.kd_jabatan as id,
       b.nama_jabatan atasan
     FROM m_jabatan as a
-    JOIN m_jabatan as b on b.kd_jabatan = a.kd_jabatan_atasan
+    LEFT JOIN m_jabatan as b on b.kd_jabatan = a.kd_jabatan_atasan
     ${where}
     ORDER BY a.kd_jabatan ASC
   `);
@@ -141,40 +141,87 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_jabatan
-exports.select2_m_jabatan = async () => {
+// data-url="/api/data/m_jabatan/select2_m_jabatan"
+exports.select2_m_jabatan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_jabatan as id,
-      a.nama_jabatan nama
-    FROM m_jabatan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_jabatan ASC
-  `);
+      SELECT 
+        a.kd_jabatan as id,
+        a.nama_jabatan as nama
+      FROM m_jabatan a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_jabatan LIKE '%' + ? + '%'
+              OR a.kd_jabatan = ?
+            )
+      ORDER BY a.nama_jabatan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_jabatan: rows };
 };
 
+
 // select2_m_assign
-exports.select2_m_assign = async () => {
+// data-url="/api/data/m_jabatan/select2_m_assign"
+exports.select2_m_assign = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_jabatan as id,
-      a.nama_jabatan nama
-    FROM m_jabatan a
-    WHERE a.is_active = 1
-      AND a.nama_jabatan LIKE 'ACT%'
-    ORDER BY a.nama_jabatan ASC
-  `);
+      SELECT 
+        a.kd_jabatan as id,
+        a.nama_jabatan as nama
+      FROM m_jabatan a
+      WHERE a.is_active = 1
+        AND a.nama_jabatan LIKE 'ACT%'
+        AND (
+              a.nama_jabatan LIKE '%' + ? + '%'
+              OR a.kd_jabatan = ?
+            )
+      ORDER BY a.nama_jabatan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_assign: rows };
 };
 
+
 // select2_m_agama
-exports.select2_m_agama = async () => {
+// data-url="/api/data/m_agama/select2_m_agama"
+exports.select2_m_agama = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_agama as id,
-      a.nama_agama nama
-    FROM m_agama a
-    ORDER BY a.nama_agama ASC
-  `);
+      SELECT 
+        a.kd_agama as id,
+        a.nama_agama as nama
+      FROM m_agama a
+      WHERE (
+              a.nama_agama LIKE '%' + ? + '%'
+              OR a.kd_agama = ?
+            )
+      ORDER BY a.nama_agama ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_agama: rows };
 };

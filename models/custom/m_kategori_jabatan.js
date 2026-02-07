@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_kategori_jabatan
-exports.select2_m_kategori_jabatan = async () => {
+// data-url="/api/data/m_kategori_jabatan/select2_m_kategori_jabatan"
+exports.select2_m_kategori_jabatan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_kategori_jabatan as id,
-      a.nama_kategori_jabatan nama
-    FROM m_kategori_jabatan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_kategori_jabatan ASC
-  `);
+      SELECT 
+        a.kd_kategori_jabatan as id,
+        a.nama_kategori_jabatan as nama
+      FROM m_kategori_jabatan a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_kategori_jabatan LIKE '%' + ? + '%'
+              OR a.kd_kategori_jabatan = ?
+            )
+      ORDER BY a.nama_kategori_jabatan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_kategori_jabatan: rows };
 };

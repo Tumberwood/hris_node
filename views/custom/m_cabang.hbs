@@ -106,11 +106,8 @@
                           <div class="form-group">
                             <label for="m_company">Company</label>
                             <select name="kd_company" id="m_cabangKd_company"
-                              class="form-control select2bs4" style="width: 100%;" required>
+                              data-url="/api/data/m_company/select2_m_company" class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
-                              {{#each select2_m_company}}
-                                <option value="{{this.id}}">{{this.nama}}</option>
-                              {{/each}}
                             </select>
                           </div>
 

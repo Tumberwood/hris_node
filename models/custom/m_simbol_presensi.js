@@ -132,14 +132,42 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_simbol_presensi
-exports.select2_m_simbol_presensi = async () => {
+// data-url="/api/data/m_simbol_presensi/select2_m_simbol_presensi"
+exports.select2_m_simbol_presensi = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const selectedId = data.id || null;
+
+  const page   = Number(data.page) || 1;
+  const limit  = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_simbol_presensi as id,
-      a.kode nama
-    FROM m_simbol_presensi a
-    WHERE a.is_active = 1
-    ORDER BY a.kode ASC
-  `);
+      SELECT 
+        a.kd_simbol_presensi AS id,
+        a.kode AS nama
+      FROM m_simbol_presensi a
+      WHERE
+            (
+              a.is_active = 1
+              OR a.kd_simbol_presensi = ?
+            )
+
+        AND (
+              a.kode LIKE '%' + ? + '%'
+              OR a.kd_simbol_presensi = ?
+            )
+
+      ORDER BY a.kode ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [
+      selectedId,
+      search,
+      search,
+      offset,
+      limit
+  ]);
+
   return { select2_m_simbol_presensi: rows };
 };

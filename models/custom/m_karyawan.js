@@ -230,14 +230,31 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_karyawan
-exports.select2_m_karyawan = async () => {
+// data-url="/api/data/m_karyawan/select2_m_karyawan"
+exports.select2_m_karyawan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_karyawan as id,
-      CONCAT(a.no_karyawan, ' - ', a.nama_karyawan) nama
-    FROM m_karyawan a
-    WHERE a.is_active = 1 AND a.is_karyawan = 1
-    ORDER BY a.nama_karyawan ASC
-  `);
+      SELECT 
+        a.kd_karyawan as id,
+        CONCAT(a.no_karyawan, ' - ', a.nama_karyawan) as nama
+      FROM m_karyawan a
+      WHERE a.is_active = 1 
+        AND a.is_karyawan = 1
+        AND (
+              a.nama_karyawan LIKE '%' + ? + '%'
+              OR a.no_karyawan LIKE '%' + ? + '%'
+              OR a.kd_karyawan = ?
+            )
+      ORDER BY a.nama_karyawan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, search, offset, limit]);
+
   return { select2_m_karyawan: rows };
 };

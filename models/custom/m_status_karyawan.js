@@ -117,15 +117,28 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_status_karyawan SET is_active = 1 WHERE kd_status_karyawan = ?', [id]);
 };
 
-// select2_m_status_karyawan
-exports.select2_m_status_karyawan = async () => {
+exports.select2_m_status_karyawan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_status_karyawan as id,
-      a.nama_status_karyawan nama
-    FROM m_status_karyawan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_status_karyawan ASC
-  `);
+      SELECT 
+        a.kd_status_karyawan as id,
+        a.nama_status_karyawan as nama
+      FROM m_status_karyawan a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_status_karyawan LIKE '%' + ? + '%'
+              OR a.kd_status_karyawan = ?
+        )
+      ORDER BY a.nama_status_karyawan
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_status_karyawan: rows };
 };

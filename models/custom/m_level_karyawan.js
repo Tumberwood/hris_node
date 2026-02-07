@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_level_karyawan
-exports.select2_m_level_karyawan = async () => {
+// data-url="/api/data/m_level_karyawan/select2_m_level_karyawan"
+exports.select2_m_level_karyawan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_level_karyawan as id,
-      a.nama_level_karyawan nama
-    FROM m_level_karyawan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_level_karyawan ASC
-  `);
+      SELECT 
+        a.kd_level_karyawan as id,
+        a.nama_level_karyawan as nama
+      FROM m_level_karyawan a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_level_karyawan LIKE '%' + ? + '%'
+              OR a.kd_level_karyawan = ?
+            )
+      ORDER BY a.nama_level_karyawan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_level_karyawan: rows };
 };

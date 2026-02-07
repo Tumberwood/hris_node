@@ -117,16 +117,29 @@ exports.aktifkanData = async (id) => {
   await queryAsync('UPDATE m_bank_group SET is_active = 1 WHERE kd_bank_group = ?', [id]);
 };
 
-
 // select2_m_bank_group
-exports.select2_m_bank_group = async () => {
+// data-url="/api/data/m_bank_group/select2_m_bank_group"
+exports.select2_m_bank_group = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_bank_group as id,
-      a.nama_bank_group nama
-    FROM m_bank_group a
-    WHERE a.nama_bank_group LIKE '%bank%'
-    ORDER BY a.nama_bank_group ASC
-  `);
+      SELECT 
+        a.kd_bank_group as id,
+        a.nama_bank_group as nama
+      FROM m_bank_group a
+      WHERE (
+              a.nama_bank_group LIKE '%' + ? + '%'
+              OR a.kd_bank_group = ?
+            )
+      ORDER BY a.nama_bank_group ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_bank_group: rows };
 };

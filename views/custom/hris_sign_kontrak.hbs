@@ -91,21 +91,17 @@
                             <div class="form-group col-md-6">
                               <label for="m_cabang">Cabang</label>
                               <select name="kd_cabang" id="hris_sign_kontrakkd_cabang"
+                                data-url="/api/data/m_cabang/select2_m_cabang"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_cabang}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
                               <select name="kd_karyawan" id="hris_sign_kontrakkd_karyawan"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>

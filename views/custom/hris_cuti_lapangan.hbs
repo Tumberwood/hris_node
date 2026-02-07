@@ -88,11 +88,9 @@
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
                               <select name="kd_karyawan" id="hris_cuti_lapanganKd_karyawan"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -127,11 +125,9 @@
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Pengganti</label>
                               <select name="kd_karyawan_pengganti" id="hris_cuti_lapanganKd_karyawan_pengganti"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;">
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>
@@ -228,35 +224,41 @@
   ];
 
   $(function () {
-    //Set Value harus saat modal show
-    $('#hris_cuti_lapanganModal').on('shown.bs.modal', function () {
-      //Karyawan Auto untuk self, '{{kd_karyawan}}' harus dikasih petik karena string
-      $('#hris_cuti_lapanganKd_karyawan').val('{{kd_karyawan}}').trigger('change');
+    masterHeader(configs)
 
-$('#hris_cuti_lapanganTanggal_awal, #hris_cuti_lapanganTanggal_akhir').on('change', function () {
-    let start = moment($('#hris_cuti_lapanganTanggal_awal').val(), "DD MMM YYYY");
-    let end   = moment($('#hris_cuti_lapanganTanggal_akhir').val(), "DD MMM YYYY");
+    $('#hris_cuti_lapanganModal').on('shown.bs.modal', async function () {
 
-    if (start.isValid() && end.isValid()) {
-        // Hitung jumlah hari cuti
-        let diffDays = end.diff(start, 'days') + 1;
-        if (diffDays < 0) diffDays = 0;
-        $('#hris_cuti_lapanganHari').val(diffDays);
-        tanggal_masuk_kembali = moment(end).add(1, 'days').format('DD MMM YYYY');
-        console.log(tanggal_masuk_kembali);
+        await Promise.all([
+            setSelect2Value('#hris_cuti_lapanganKd_karyawan', '{{kd_karyawan}}'),
+        ]);
 
-        // Tanggal masuk = tanggal akhir + 1 hari, format DD MMM YYYY
-        $('#hris_cuti_lapanganTanggal_masuk').val(tanggal_masuk_kembali);
-    } else {
-        $('#hris_cuti_lapanganHari').val('');
-        $('#hris_cuti_lapanganTanggal_masuk').val('');
-    }
-});
+        $('#hris_cuti_lapanganTanggal_awal, #hris_cuti_lapanganTanggal_akhir')
+            .off('change.cuti') // <- IMPORTANT
+            .on('change.cuti', function () {
 
+                let start = moment($('#hris_cuti_lapanganTanggal_awal').val(), "DD MMM YYYY");
+                let end   = moment($('#hris_cuti_lapanganTanggal_akhir').val(), "DD MMM YYYY");
+
+                if (start.isValid() && end.isValid()) {
+
+                    let diffDays = end.diff(start, 'days') + 1;
+                    if (diffDays < 0) diffDays = 0;
+
+                    $('#hris_cuti_lapanganHari').val(diffDays);
+
+                    const tanggal_masuk_kembali = moment(end)
+                        .add(1, 'days')
+                        .format('DD MMM YYYY');
+
+                    $('#hris_cuti_lapanganTanggal_masuk').val(tanggal_masuk_kembali);
+
+                } else {
+                    $('#hris_cuti_lapanganHari').val('');
+                    $('#hris_cuti_lapanganTanggal_masuk').val('');
+                }
+            });
 
     });
-    
-    masterHeader(configs)
     
   });
 </script>

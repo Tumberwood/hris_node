@@ -91,21 +91,17 @@
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Atasan Tidak Langsung Lama</label>
                               <select name="kd_karyawan_lama" id="hris_ubah_atasan_tlkd_karyawan_lama"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Atasan Tidak Langsung Baru</label>
                               <select name="kd_karyawan_baru" id="hris_ubah_atasan_tlkd_karyawan_baru"
+                                data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_karyawan}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                             </div>
                           </div>

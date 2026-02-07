@@ -91,11 +91,10 @@
 
                           <div class="form-group">
                             <label>Provinsi</label>
-                            <select name="kd_provinsi" id="m_kotaKd_provinsi" class="form-control select2bs4" style="width: 100%;" required>
+                            <select name="kd_provinsi" id="m_kotaKd_provinsi" 
+                              data-url="/api/data/m_kota/select2_m_provinsi"
+                              class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
-                              {{#each select2_m_provinsi}}
-                                <option value="{{this.id}}">{{this.nama}}</option>
-                              {{/each}}
                             </select>
                           </div>
 

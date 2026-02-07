@@ -90,11 +90,9 @@
                           {{!-- select2 Single --}}
                           <div class="form-group col-md-6">
                             <label>Parent Menu</label>
-                            <select name="parent" id="hris_menusParent" class="form-control select2bs4" style="width: 100%;">
+                            <select name="parent" id="hris_menusParent"
+                            data-url="/api/data/hris_menus/select2MenuParent" class="form-control select2bs4" style="width: 100%;">
                               <option value="0"></option>
-                              {{#each select2MenuParent}}
-                                <option value="{{this.id}}">{{this.title}}</option>
-                              {{/each}}
                             </select>
                           </div>
 
@@ -181,10 +179,8 @@
                           {{!-- Select2 Multi --}}
                           <div class="form-group col-md-6">
                             <label>Permissions</label>                  
-                            <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
-                              {{#each permissions_table}}
-                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
-                              {{/each}}
+                            <select name="permissions[]" id="permissionsSelect"
+                            data-url="/api/data/permissions/select2_permissions" class="form-control select2bs4" multiple="multiple" required>
                             </select>
                           </div>
                         </div>

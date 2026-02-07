@@ -207,105 +207,133 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware inject semua function model yang tanpa parameter ke res.locals
-async function loadAllModelFunctions() {
-  const modelsDirCore = path.join(__dirname, 'models/core');
-  const modelsDirCustom = path.join(__dirname, 'models/custom');
-  const modelsDirs = [modelsDirCore, modelsDirCustom];
+// app.use(async (req, res, next) => {
 
-  const results = {};
+//   try {
 
-  for (const dir of modelsDirs) {
-    // const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
-    if (!fs.existsSync(dir)) continue;
-    const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+//     if (!req.session.loggedin) {
+//       res.locals.hris_menus = [];
+//       res.locals.customize = null;
+//       return next();
+//     }
 
-    for (const file of files) {
-      const modelPath = path.join(dir, file);
-      delete require.cache[require.resolve(modelPath)];
-      const model = require(modelPath);
+//     const userId = req.session.userId || 0;
 
-      for (const key of Object.keys(model)) {
-        const fn = model[key];
-        if (typeof fn === 'function' && fn.length === 0) {
-          try {
-            const data = await fn();
-            if (data && typeof data === 'object') {
-              Object.assign(results, data);
-            }
-          } catch (err) {
-            console.error(`Error loading ${key} from ${file}:`, err);
-          }
-        }
-      }
-    }
-  }
+//     // 🔥 PARALLEL (bukan await satu2)
+//     const hris_menusModel = require('./models/core/hris_menus');
+//     const profileModel = require('./models/core/profile');
 
-  return results;
-}
+//     const [menus, profile] = await Promise.all([
+//       new Promise((resolve) => {
+//         hris_menusModel.getHris_menus((err, data) => {
+//           resolve(err ? [] : data);
+//         });
+//       }),
+//       profileModel.getCustom({ userId })
+//     ]);
 
-// Pasang middleware loadAllModelFunctions sebelum route agar res.locals terisi
+//     // MENU
+//     const tree = buildMenuTree(menus);
+//     res.locals.hris_menus = markActiveHris_menus(tree, req.path);
+
+//     const currentMenu = menus.find(m => m.link === req.path);
+
+//     res.locals.id_hris_menus_pages = currentMenu?.id || '';
+//     res.locals.title_pages = currentMenu?.title || '';
+//     res.locals.info_pages = currentMenu?.keterangan || '';
+//     res.locals.currentPath = req.path;
+
+//     // PROFILE
+//     res.locals.customize = profile?.user_custom || null;
+
+//     next();
+
+//   } catch (err) {
+//     next(err);
+//   }
+// });
+
 app.use(async (req, res, next) => {
   try {
+
     if (!req.session.loggedin) {
       res.locals.hris_menus = [];
       res.locals.customize = null;
       return next();
     }
 
-    const allData = await loadAllModelFunctions();
-    Object.entries(allData).forEach(([key, value]) => {
-      res.locals[key] = value;
+    const fs = require('fs');
+    const path = require('path');
+
+    const userId = req.session.userId || 0;
+
+    const hris_menusModel = require('./models/core/hris_menus');
+    const profileModel = require('./models/core/profile');
+
+    // 🔥 AUTO SCAN models/custom untuk file select2_
+    const select2Dir = path.join(__dirname, 'models/custom');
+
+    let select2Fns = [];
+
+    if (fs.existsSync(select2Dir)) {
+      fs.readdirSync(select2Dir)
+        .filter(file => /^select2_.*\.js$/i.test(file))
+        .forEach(file => {
+
+          const mod = require(path.join(select2Dir, file));
+
+          Object.keys(mod).forEach(fn => {
+            if (fn.startsWith('select2_') && typeof mod[fn] === 'function') {
+              select2Fns.push(mod[fn]);
+            }
+          });
+
+        });
+    }
+
+    const select2Promises = select2Fns.map(fn =>
+      fn({ page: 1, search: '' }).catch(() => ({}))
+    );
+
+    const [menus, profile, ...select2Results] = await Promise.all([
+      new Promise((resolve) => {
+        hris_menusModel.getHris_menus((err, data) => {
+          resolve(err ? [] : data);
+        });
+      }),
+      profileModel.getCustom({ userId }),
+      ...select2Promises
+    ]);
+
+    // MENU
+    const tree = buildMenuTree(menus);
+    res.locals.hris_menus = markActiveHris_menus(tree, req.path);
+
+    const currentMenu = menus.find(m => m.link === req.path);
+
+    res.locals.id_hris_menus_pages = currentMenu?.id || '';
+    res.locals.title_pages = currentMenu?.title || '';
+    res.locals.info_pages = currentMenu?.keterangan || '';
+    res.locals.currentPath = req.path;
+
+    // PROFILE
+    res.locals.customize = profile?.user_custom || null;
+
+    // 🔥 inject semua select2 ke HBS
+    select2Results.forEach(obj => {
+      if (obj && typeof obj === 'object') {
+        Object.assign(res.locals, obj);
+      }
     });
 
-    // Ambil menu dinamis (callback)
-    const hris_menusModel = loadModel(path.join(__dirname, 'models/core/hris_menus'));
-    hris_menusModel.getHris_menus((err, hris_menus) => {
-      if (err) {
-        res.locals.hris_menus = [];
-      } else {
-        const tree = buildMenuTree(hris_menus);
-        res.locals.hris_menus = markActiveHris_menus(tree, req.path);
+    next();
 
-        const currentMenu = hris_menus.find(m => m.link === req.path);
-        if (currentMenu) {
-          res.locals.id_hris_menus_pages = currentMenu.id;
-          res.locals.title_pages = currentMenu.title;
-          res.locals.info_pages = currentMenu.keterangan || '';
-        } else {
-          res.locals.id_hris_menus_pages = '';
-          res.locals.title_pages = '';
-          res.locals.info_pages = '';
-        }
-
-      }
-      res.locals.currentPath = req.path;
-    });
-    
-    const profileModel = require(path.join(__dirname, 'models/core/profile'));
-    // Ambil user customize dari model async
-    (async () => {
-      try {
-        const userId = req.session.userId || 0;
-        // console.log('userId Custom: ' + userId);
-
-        const { user_custom } = await profileModel.getCustom({ userId });
-        res.locals.customize = user_custom || null;
-
-        // console.log('res.locals.customize:', res.locals.customize);
-
-        // Setelah semua selesai, panggil next
-        next();
-      } catch (err) {
-        console.error('Error getCustom:', err);
-        res.locals.customize = null;
-        next();
-      }
-    })();
   } catch (err) {
+    console.error("SELECT2 AUTO LOAD ERROR:", err); // biar keliatan error asli
     next(err);
   }
 });
+
 
 // hbs.registerHelper('renderMenu', function(hris_menus, options) {
 hbs.registerHelper('renderMenu', function(hris_menus = [], options) {

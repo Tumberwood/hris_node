@@ -132,25 +132,54 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_kota
-exports.select2_m_kota = async () => {
+exports.select2_m_kota = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_kota as id,
-      a.nama_kota nama
-    FROM m_kota a
-    ORDER BY TRIM(a.nama_kota) ASC
-  `);
+      SELECT 
+        a.kd_kota as id,
+        a.nama_kota as nama
+      FROM m_kota a
+      WHERE (
+              TRIM(a.nama_kota) LIKE '%' + ? + '%'
+              OR a.kd_kota = ?
+            )
+      ORDER BY TRIM(a.nama_kota) ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_kota: rows };
 };
 
+
 // select2_m_provinsi
-exports.select2_m_provinsi = async () => {
+exports.select2_m_provinsi = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_provinsi as id,
-      a.nama_provinsi nama
-    FROM m_provinsi a
-    ORDER BY a.nama_provinsi ASC
-  `);
+      SELECT 
+        a.kd_provinsi as id,
+        a.nama_provinsi as nama
+      FROM m_provinsi a
+      WHERE (
+              a.nama_provinsi LIKE '%' + ? + '%'
+              OR a.kd_provinsi = ?
+            )
+      ORDER BY a.nama_provinsi ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_provinsi: rows };
 };

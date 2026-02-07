@@ -113,15 +113,31 @@ exports.menu_navbar = async ({ userId }) => {
 
 
 // ================= SELECT2 =================
-exports.select2MenuParent = async () => {
+// select2MenuParent
+// data-url="/api/data/hris_menus/select2MenuParent"
+exports.select2MenuParent = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
 
   const rows = await db.query(`
-    SELECT *
-    FROM hris_menus
-    WHERE is_active = 1
-      AND dropdown = 1
-    ORDER BY id ASC
-  `);
+      SELECT 
+        id as id,
+        title as nama
+      FROM hris_menus
+      WHERE is_active = 1
+        AND dropdown = 1
+        AND (
+              title LIKE '%' + ? + '%'
+              OR id = ?
+            )
+      ORDER BY title ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
 
   return { select2MenuParent: rows };
 };

@@ -117,14 +117,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_unit_dibawa
-exports.select2_m_unit_dibawa = async () => {
+// data-url="/api/data/m_unit_dibawa/select2_m_unit_dibawa"
+exports.select2_m_unit_dibawa = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_unit_dibawa as id,
-      a.nama_unit_dibawa nama
-    FROM m_unit_dibawa a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_unit_dibawa ASC
-  `);
+      SELECT 
+        a.kd_unit_dibawa as id,
+        a.nama_unit_dibawa as nama
+      FROM m_unit_dibawa a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_unit_dibawa LIKE '%' + ? + '%'
+              OR a.kd_unit_dibawa = ?
+            )
+      ORDER BY a.nama_unit_dibawa ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_unit_dibawa: rows };
 };

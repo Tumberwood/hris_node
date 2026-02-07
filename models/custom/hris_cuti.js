@@ -65,7 +65,7 @@ exports.getData = async (data = {}) => {
     jenis_cuti.nama_jenis_cuti
   FROM hris_cuti a
   JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_karyawan pengganti ON pengganti.kd_karyawan = a.kd_karyawan_pengganti
+  LEFT JOIN m_karyawan pengganti ON pengganti.kd_karyawan = a.kd_karyawan_pengganti
   JOIN m_jenis_cuti jenis_cuti ON jenis_cuti.kd_jenis_cuti = a.kd_jenis_cuti
   ${where}
   ORDER BY a.id ASC

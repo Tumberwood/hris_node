@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_section
-exports.select2_m_section = async () => {
+// data-url="/api/data/m_section/select2_m_section"
+exports.select2_m_section = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_section as id,
-      a.nama_section nama
-    FROM m_section a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_section ASC
-  `);
+      SELECT 
+        a.kd_section as id,
+        a.nama_section as nama
+      FROM m_section a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_section LIKE '%' + ? + '%'
+              OR a.kd_section = ?
+            )
+      ORDER BY a.nama_section ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_section: rows };
 };

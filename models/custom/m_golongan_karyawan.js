@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_golongan_karyawan
-exports.select2_m_golongan_karyawan = async () => {
+// data-url="/api/data/m_golongan_karyawan/select2_m_golongan_karyawan"
+exports.select2_m_golongan_karyawan = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_golongan_karyawan as id,
-      a.nama_golongan_karyawan nama
-    FROM m_golongan_karyawan a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_golongan_karyawan ASC
-  `);
+      SELECT 
+        a.kd_golongan_karyawan as id,
+        a.nama_golongan_karyawan as nama
+      FROM m_golongan_karyawan a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_golongan_karyawan LIKE '%' + ? + '%'
+              OR a.kd_golongan_karyawan = ?
+            )
+      ORDER BY a.nama_golongan_karyawan ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_golongan_karyawan: rows };
 };

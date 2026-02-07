@@ -118,14 +118,30 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_departement
-exports.select2_m_departement = async () => {
+// data-url="/api/data/m_departement/select2_m_departement"
+exports.select2_m_departement = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_departement as id,
-      a.nama_departement nama
-    FROM m_departement a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_departement ASC
-  `);
+      SELECT 
+        a.kd_departement as id,
+        a.nama_departement as nama
+      FROM m_departement a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_departement LIKE '%' + ? + '%'
+              OR a.kd_departement = ?
+            )
+      ORDER BY a.nama_departement ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_departement: rows };
 };
+

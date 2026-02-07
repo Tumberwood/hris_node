@@ -156,14 +156,42 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_jenis_izin
-exports.select2_m_jenis_izin = async () => {
+// data-url="/api/data/m_jenis_izin/select2_m_jenis_izin"
+exports.select2_m_jenis_izin = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const selectedId = data.id || null;
+
+  const page   = Number(data.page) || 1;
+  const limit  = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_jenis_izin as id,
-      a.nama_jenis_izin nama
-    FROM m_jenis_izin a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_jenis_izin ASC
-  `);
+      SELECT 
+        a.kd_jenis_izin AS id,
+        a.nama_jenis_izin AS nama
+      FROM m_jenis_izin a
+      WHERE
+            (
+              a.is_active = 1
+              OR a.kd_jenis_izin = ?
+            )
+
+        AND (
+              a.nama_jenis_izin LIKE '%' + ? + '%'
+              OR a.kd_jenis_izin = ?
+            )
+
+      ORDER BY a.nama_jenis_izin ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [
+      selectedId,
+      search,
+      search,
+      offset,
+      limit
+  ]);
+
   return { select2_m_jenis_izin: rows };
 };

@@ -118,14 +118,29 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_divisi
-exports.select2_m_divisi = async () => {
+// data-url="/api/data/m_divisi/select2_m_divisi"
+exports.select2_m_divisi = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const page = Number(data.page) || 1;
+
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_divisi as id,
-      a.nama_divisi nama
-    FROM m_divisi a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_divisi ASC
-  `);
+      SELECT 
+        a.kd_divisi as id,
+        a.nama_divisi as nama
+      FROM m_divisi a
+      WHERE a.is_active = 1
+        AND (
+              a.nama_divisi LIKE '%' + ? + '%'
+              OR a.kd_divisi = ?
+            )
+      ORDER BY a.nama_divisi ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [search, search, offset, limit]);
+
   return { select2_m_divisi: rows };
 };

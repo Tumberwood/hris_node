@@ -59,7 +59,7 @@ exports.getData = async ({ id_header, is_active, userId }) => {
         kd_karyawan_pendidikan as id,
         b.nama_kota kota
       FROM m_karyawan_pendidikan as a
-      JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
+      LEFT JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
       ${where} ${where ? 'AND' : 'WHERE'} kd_karyawan = ? 
     `;
 
@@ -71,7 +71,7 @@ exports.getData = async ({ id_header, is_active, userId }) => {
         kd_karyawan_pendidikan as id,
         b.nama_kota kota
       FROM m_karyawan_pendidikan as a
-      JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
+      LEFT JOIN m_kota b on b.kd_kota = a.kd_kota_sekolah
       where a.created_by = '${userId}' AND kd_karyawan IS NULL AND a.is_active = 1
     `;
 

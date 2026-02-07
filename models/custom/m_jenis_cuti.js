@@ -157,14 +157,42 @@ exports.aktifkanData = async (id) => {
 };
 
 // select2_m_jenis_cuti
-exports.select2_m_jenis_cuti = async () => {
+// data-url="/api/data/m_jenis_cuti/select2_m_jenis_cuti"
+exports.select2_m_jenis_cuti = async (data = {}) => {
+
+  const search = (data.search || '').trim();
+  const selectedId = data.id || null;
+
+  const page   = Number(data.page) || 1;
+  const limit  = 20;
+  const offset = (page - 1) * limit;
+
   const rows = await queryAsync(`
-    SELECT 
-      a.kd_jenis_cuti as id,
-      a.nama_jenis_cuti nama
-    FROM m_jenis_cuti a
-    WHERE a.is_active = 1
-    ORDER BY a.nama_jenis_cuti ASC
-  `);
+      SELECT 
+        a.kd_jenis_cuti AS id,
+        a.nama_jenis_cuti AS nama
+      FROM m_jenis_cuti a
+      WHERE
+            (
+              a.is_active = 1
+              OR a.kd_jenis_cuti = ?
+            )
+
+        AND (
+              a.nama_jenis_cuti LIKE '%' + ? + '%'
+              OR a.kd_jenis_cuti = ?
+            )
+
+      ORDER BY a.nama_jenis_cuti ASC
+      OFFSET ? ROWS
+      FETCH NEXT ? ROWS ONLY
+  `, [
+      selectedId,
+      search,
+      search,
+      offset,
+      limit
+  ]);
+
   return { select2_m_jenis_cuti: rows };
 };

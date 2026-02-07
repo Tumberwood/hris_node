@@ -94,11 +94,9 @@
                           <div class="form-group">
                               <label for="m_simbol_presensi">Kode cuti</label>
                               <select name="kd_simbol_presensi" id="hris_m_jenis_cutikd_simbol_presensi"
+                                data-url="/api/data/m_simbol_presensi/select2_m_simbol_presensi"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
-                                {{#each select2_m_simbol_presensi}}
-                                  <option value="{{this.id}}">{{this.nama}}</option>
-                                {{/each}}
                               </select>
                           </div>
 
