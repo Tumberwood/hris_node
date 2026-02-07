@@ -7,45 +7,6 @@ const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
 const xlsx = require("xlsx");
 
-// Helper Promise wrapper
-async function queryAsync(sql, params = []) {
-  const pool = await db.getPool();
-  const request = pool.request();
-
-  // Bind params seperti MySQL
-  params.forEach((p, i) => {
-    request.input(`p${i}`, p);
-  });
-
-  let paramIndex = 0;
-  let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
-
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
-  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
-  }
-
-  const result = await request.query(sqlFixed);
-
-  const queryType = sql.trim().split(' ')[0].toLowerCase();
-
-  if (queryType === 'select') {
-    return result.recordset; // Array langsung
-  } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
-    const insertId = result.recordset?.[0]?.insertId ?? null;
-    return {
-      insertId,
-      affectedRows: result.rowsAffected[0] || 0
-    };
-  } else if (queryType === 'update' || queryType === 'delete') {
-    return { affectedRows: result.rowsAffected[0] || 0 };
-  } else {
-    return result;
-  }
-}
-
 // Ambil semua data aktif
 exports.getData = async (data = {}) => {
   const start_date = data.start_date ? moment(data.start_date, 'DD MMM YYYY').format('YYYY-MM-DD') : null;
@@ -57,7 +18,7 @@ exports.getData = async (data = {}) => {
     where = `WHERE a.is_active IN (${data.is_active}) AND tanggal BETWEEN '${start_date}' AND '${end_date}'`;
   }
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
   SELECT 
     a.*
   FROM blank_h a
@@ -69,7 +30,7 @@ exports.getData = async (data = {}) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM blank_h WHERE id = ?', [id]);
+  const rows = await db.query('SELECT * FROM blank_h WHERE id = ?', [id]);
   return rows.recordset[0];
 };
 
@@ -91,7 +52,7 @@ exports.insertData = async (data, userId) => {
   const values = Object.values(insert_data);
 
   const sql = `INSERT INTO blank_h (${columns}) VALUES (${placeholders})`;
-  const result = await queryAsync(sql, values);
+  const result = await db.query(sql, values);
 
   return { id: result.insertId, table: 'blank_h' };
 };
@@ -112,25 +73,25 @@ exports.updateData = async (id, data) => {
   const values = [...Object.values(update_data), id];
 
   const sql = `UPDATE blank_h SET ${setClause} WHERE id = ?`;
-  await queryAsync(sql, values);
+  await db.query(sql, values);
 
   return { id, table: 'blank_h' };
 };
 
 // ================= DELETE =================
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM blank_h WHERE id = ?', [id]);
+  await db.query('DELETE FROM blank_h WHERE id = ?', [id]);
 };
 
 // ================= NONAKTIF =================
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE blank_h SET is_active = 0 WHERE id = ?', [id]);
+  await db.query('UPDATE blank_h SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'blank_h' };
 };
 
 // ================= AKTIF =================
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
+  await db.query('UPDATE blank_h SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // fungsi generatePDF
@@ -151,7 +112,7 @@ exports.generatePDF = async (res, filter = {}) => {
   }
 
   // Ambil data header
-  const headers = await queryAsync(
+  const headers = await db.query(
     `SELECT id, kode, nama, tanggal, keterangan FROM blank_h ${where} ORDER BY id ASC`,
     params
   );
@@ -162,7 +123,7 @@ exports.generatePDF = async (res, filter = {}) => {
   }
 
   // Ambil data detail
-  const details = await queryAsync(
+  const details = await db.query(
     `SELECT id_blank_h, kode, nama, keterangan FROM blank_d WHERE id_blank_h IN (${headers.map(h => h.id).join(',')}) ORDER BY id_blank_h ASC`
   );
 
@@ -280,7 +241,7 @@ exports.sendDataEmail = async (data = {}) => {
   if (rows && Array.isArray(rows) && rows.length > 0) {
     tableRows = rows;
   } else if (id) {
-    const [row] = await queryAsync(
+    const [row] = await db.query(
       'SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?',
       [id]
     );
@@ -345,7 +306,7 @@ exports.sendWhatsappFonnte = async (data = {}) => {
   }
 
   // Ambil data dari blank_h berdasarkan id
-  const [row] = await queryAsync(
+  const [row] = await db.query(
     "SELECT kode, nama, tanggal, keterangan FROM blank_h WHERE id = ?",
     [id]
   );
@@ -418,7 +379,7 @@ exports.importExcel = async ({ file, userId }) => {
 
       // SQL Server insert (auto OUTPUT id)
       const sql = `INSERT INTO blank_h (${columns}) OUTPUT INSERTED.id VALUES (${placeholders})`;
-      await queryAsync(sql, values);
+      await db.query(sql, values);
 
       inserted++;
     }
