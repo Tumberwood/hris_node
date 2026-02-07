@@ -1,7 +1,7 @@
 const db = require('../../utils/db');
 const moment = require('moment');
 const PDFDocument = require('pdfkit');
-const { getUserId, hakakses_user } = require('../../utils/asyncContext');  // ambil id_users
+const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 const { sendEmail } = require('../../utils/mailer');
 const { sendWhatsapp } = require("../../utils/fonnte");
 const QRCode = require('qrcode');
