@@ -78,13 +78,25 @@ exports.insertData = async (data, userId) => {
   
   const id_increment = row[0].c_id || '1';  
 
+  const m_simbol_presensi = await queryAsync(`
+    SELECT 
+      kode
+    FROM m_simbol_presensi a
+    WHERE kd_simbol_presensi = ${data.kd_simbol_presensi}
+    `
+  );
+  
+  const kode = m_simbol_presensi[0].kode || ''; 
+
   const insert_data = {
     kd_jenis_izin: id_increment,
     created_by: userId,
     start_at: data.start_at,
+
     nama_jenis_izin: data.nama_jenis_izin,
+    kd_simbol_presensi: data.kd_simbol_presensi,
     keterangan: data.keterangan,
-    kode: data.kode,
+    kode: kode,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -100,11 +112,23 @@ exports.insertData = async (data, userId) => {
 
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
+  
+  const m_simbol_presensi = await queryAsync(`
+    SELECT 
+      kode
+    FROM m_simbol_presensi a
+    WHERE kd_simbol_presensi = ${data.kd_simbol_presensi}
+    `
+  );
+  
+  const kode = m_simbol_presensi[0].kode || ''; 
+
   const update_data = {
     start_at: data.start_at,
     nama_jenis_izin: data.nama_jenis_izin,
+    kd_simbol_presensi: data.kd_simbol_presensi,
     keterangan: data.keterangan,
-    kode: data.kode,
+    kode: kode,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');

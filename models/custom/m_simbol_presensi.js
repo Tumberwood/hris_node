@@ -136,10 +136,10 @@ exports.select2_m_simbol_presensi = async () => {
   const rows = await queryAsync(`
     SELECT 
       a.kd_simbol_presensi as id,
-      a.nama_simbol_presensi nama
+      a.kode nama
     FROM m_simbol_presensi a
     WHERE a.is_active = 1
-    ORDER BY a.nama_simbol_presensi ASC
+    ORDER BY a.kode ASC
   `);
   return { select2_m_simbol_presensi: rows };
 };
