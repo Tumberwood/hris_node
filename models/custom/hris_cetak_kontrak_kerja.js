@@ -52,7 +52,7 @@ exports.getData = async (data = {}) => {
     where = `WHERE a.is_active IN (${data.is_active}) AND a.is_confirm = 1`;
   }
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
   SELECT 
     a.*,
     FORMAT(a.tanggal_mulai, 'dd MMM yyyy') tgl_mulai,
@@ -77,7 +77,7 @@ exports.getData = async (data = {}) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM hris_kontrak_kerja WHERE id = ?', [id]);
+  const rows = await db.query('SELECT * FROM hris_kontrak_kerja WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -111,7 +111,7 @@ exports.insertData = async (data, userId) => {
   const values = Object.values(insert_data);
 
   const sql = `INSERT INTO hris_kontrak_kerja (${columns}) VALUES (${placeholders})`;
-  const result = await queryAsync(sql, values);
+  const result = await db.query(sql, values);
 
   // 2. Generate kode otomatis setelah insert
   try {
@@ -153,24 +153,24 @@ exports.updateData = async (id, data) => {
   const values = [...Object.values(update_data), id];
 
   const sql = `UPDATE hris_kontrak_kerja SET ${setClause} WHERE id = ?`;
-  await queryAsync(sql, values);
+  await db.query(sql, values);
   return { id, table: 'hris_kontrak_kerja' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM hris_kontrak_kerja WHERE id = ?', [id]);
+  await db.query('DELETE FROM hris_kontrak_kerja WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE hris_kontrak_kerja SET is_active = 0 WHERE id = ?', [id]);
+  await db.query('UPDATE hris_kontrak_kerja SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'hris_kontrak_kerja' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE hris_kontrak_kerja SET is_active = 1 WHERE id = ?', [id]);
+  await db.query('UPDATE hris_kontrak_kerja SET is_active = 1 WHERE id = ?', [id]);
 };
 
 exports.confirm = async (data = {}) => {
@@ -195,7 +195,7 @@ exports.confirm = async (data = {}) => {
       WHERE id = ?
     `;
     const params_kontrak = [id];
-    const confirm_kontrak = await queryAsync(qu_kontrak, params_kontrak);
+    const confirm_kontrak = await db.query(qu_kontrak, params_kontrak);
 
     if (!confirm_kontrak || confirm_kontrak.affectedRows === 0) {
       return {
@@ -209,7 +209,7 @@ exports.confirm = async (data = {}) => {
     // ACTIVITY LOG CONFIRM KONTRAK KERJA
     // ==================================
     
-    const [kontrak] = await queryAsync(`
+    const [kontrak] = await db.query(`
       SELECT *
       FROM hris_kontrak_kerja
       WHERE id = ?
@@ -256,7 +256,7 @@ exports.confirm = async (data = {}) => {
       durasiDetik
     ];
 
-    await queryAsync(sql_log, params_log);
+    await db.query(sql_log, params_log);
 
     // =====================
     // UPDATE KARYAWAN
@@ -282,7 +282,7 @@ exports.confirm = async (data = {}) => {
       kd_karyawan
     ];
 
-    const confirm_karyawan = await queryAsync(qu_karyawan, params_karyawan);
+    const confirm_karyawan = await db.query(qu_karyawan, params_karyawan);
 
     if (!confirm_karyawan || confirm_karyawan.affectedRows === 0) {
       return {
@@ -295,7 +295,7 @@ exports.confirm = async (data = {}) => {
     // =====================
     // SELECT DATA KARYAWAN
     // =====================
-    const [karyawan] = await queryAsync(`
+    const [karyawan] = await db.query(`
       SELECT 
         *
       FROM m_karyawan
@@ -312,7 +312,7 @@ exports.confirm = async (data = {}) => {
     // =====================
     // GENERATE ID PERGERAKAN
     // =====================
-    const row = await queryAsync(`
+    const row = await db.query(`
       SELECT 
         CAST(MAX(CAST(kd_karyawan_pergerakan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
       FROM m_karyawan_pergerakan
@@ -359,7 +359,7 @@ exports.confirm = async (data = {}) => {
       OUTPUT INSERTED.kd_karyawan_pergerakan AS insertId
       VALUES (${placeholders})
     `;
-    const insert_pergerakan = await queryAsync(sql_insert, values);
+    const insert_pergerakan = await db.query(sql_insert, values);
 
     if (!insert_pergerakan || insert_pergerakan.length === 0) {
       return {
@@ -454,7 +454,7 @@ exports.generatePDF = async (res, filter = {}) => {
     }
 
     // Ambil data dari DB
-    var rows = await queryAsync(
+    var rows = await db.query(
       ` SELECT
             k.kode kode_kontrak,
             gaji.gaji,
