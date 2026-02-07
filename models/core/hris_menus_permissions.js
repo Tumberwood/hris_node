@@ -30,31 +30,33 @@ exports.getData = async ({ id_header }) => {
 
 exports.getCRUD = async (params = {}) => {
   // pakai id_users dan id_hris_menus_pages dari params, fallback ke 0
-  const id_users = params.id_users || 0;
-  const id_hris_menus_pages = params.id_hris_menus_pages || 0;
+  const id_users = Number(params.id_users) || 0;
+  const id_hris_menus_pages = Number(params.id_hris_menus_pages) || 0;
 
   const rows = await db.query(`
     SELECT
         c.id_hris_menus,
         d.title,
         MAX(d.urutan) AS urutan,
-        CASE WHEN SUM(hak_create) > 0 THEN 1 ELSE 0 END AS hak_create,
-        CASE WHEN SUM(hak_update) > 0 THEN 1 ELSE 0 END AS hak_update,
-        CASE WHEN SUM(hak_delete) > 0 THEN 1 ELSE 0 END AS hak_delete,
-        CASE WHEN SUM(hak_approve) > 0 THEN 1 ELSE 0 END AS hak_approve,
-        CASE WHEN SUM(hak_disapprove) > 0 THEN 1 ELSE 0 END AS hak_disapprove,
-        CASE WHEN SUM(hak_reject) > 0 THEN 1 ELSE 0 END AS hak_reject,
-        CASE WHEN SUM(hak_unreject) > 0 THEN 1 ELSE 0 END AS hak_unreject,
-        CASE WHEN SUM(hak_print) > 0 THEN 1 ELSE 0 END AS hak_print
-    FROM users e
-    JOIN users_permissions a ON a.id_users = e.id
-    JOIN permissions b ON b.id = a.id_permissions
-    JOIN hris_menus_permissions c ON c.id_permissions = b.id
-    JOIN hris_menus d ON d.id = c.id_hris_menus
-    WHERE e.id = ? AND d.id = ?
+        CASE WHEN SUM(c.hak_create) > 0 THEN 1 ELSE 0 END AS hak_create,
+        CASE WHEN SUM(c.hak_update) > 0 THEN 1 ELSE 0 END AS hak_update,
+        CASE WHEN SUM(c.hak_delete) > 0 THEN 1 ELSE 0 END AS hak_delete,
+        CASE WHEN SUM(c.hak_approve) > 0 THEN 1 ELSE 0 END AS hak_approve,
+        CASE WHEN SUM(c.hak_disapprove) > 0 THEN 1 ELSE 0 END AS hak_disapprove,
+        CASE WHEN SUM(c.hak_reject) > 0 THEN 1 ELSE 0 END AS hak_reject,
+        CASE WHEN SUM(c.hak_unreject) > 0 THEN 1 ELSE 0 END AS hak_unreject,
+        CASE WHEN SUM(c.hak_print) > 0 THEN 1 ELSE 0 END AS hak_print
+    FROM users_permissions a
+    JOIN hris_menus_permissions c 
+        ON c.id_permissions = a.id_permissions
+    JOIN hris_menus d 
+        ON d.id = c.id_hris_menus
+    WHERE a.id_users = ?
+    AND d.id = ?
     GROUP BY c.id_hris_menus, d.title
     ORDER BY urutan ASC
   `, [id_users, id_hris_menus_pages]);
+
 
   return { getCRUD: rows };
 };
