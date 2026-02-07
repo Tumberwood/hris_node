@@ -72,7 +72,7 @@
             contentType: 'application/json',
             data: JSON.stringify({ method: 'getCRUD', id_users: userId, id_hris_menus_pages: id_hris_menus_pages }),
             success: function(res) {
-                var hakakses_user = res.data.getCRUD;
+                var hakakses_user = res.data.getCRUD[0];
                 hak_create = hakakses_user.hak_create;
                 hak_update = hakakses_user.hak_update;
                 hak_delete = hakakses_user.hak_delete;
