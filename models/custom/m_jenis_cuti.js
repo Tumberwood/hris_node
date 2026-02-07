@@ -129,7 +129,6 @@ exports.updateData = async (id, data) => {
     kd_simbol_presensi: data.kd_simbol_presensi,
     kode: kode,
     keterangan: data.keterangan,
-    kode: data.kode,
     hari: data.hari,
   };
 
