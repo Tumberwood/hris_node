@@ -65,7 +65,7 @@ async function queryAsync(sql, params = []) {
 
 // ===== Ambil semua menu + permissions =====
 exports.getData = async () => {
-  const hris_menus = await queryAsync(`
+  const hris_menus = await db.query(`
     SELECT a.*, b.title parent_name, p.permissions_nama
     FROM hris_menus a
     LEFT JOIN hris_menus b ON b.id = a.parent
@@ -79,8 +79,8 @@ exports.getData = async () => {
     ORDER BY a.id ASC;
   `);
 
-  const allPermissions = await queryAsync('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
-  const hris_menusPermissions = await queryAsync('SELECT id_hris_menus, id_permissions FROM hris_menus_permissions');
+  const allPermissions = await db.query('SELECT * FROM permissions WHERE is_active = 1 ORDER BY id ASC');
+  const hris_menusPermissions = await db.query('SELECT id_hris_menus, id_permissions FROM hris_menus_permissions');
 
   const mapMenuPermissions = {};
   hris_menusPermissions.forEach(mp => {
@@ -98,7 +98,7 @@ exports.getData = async () => {
 // ===== Menu navbar =====
 exports.menu_navbar = async ({ userId }) => {
   userId = userId || 0;
-  const rows = await queryAsync(`
+  const rows = await db.query(`
     SELECT a.*
     FROM hris_menus a
     WHERE a.is_active = 1 AND a.link <> '#' AND is_show_sidebar = 1
@@ -122,7 +122,7 @@ exports.menu_navbar = async ({ userId }) => {
 
 // ===== Select2 menu parent =====
 exports.select2MenuParent = async () => {
-  const rows = await queryAsync(`
+  const rows = await db.query(`
     SELECT a.*
     FROM hris_menus a
     WHERE a.is_active = 1 AND a.dropdown = 1
@@ -133,7 +133,7 @@ exports.select2MenuParent = async () => {
 
 // ===== Ambil satu menu =====
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM hris_menus WHERE id = ?', [id]);
+  const rows = await db.query('SELECT * FROM hris_menus WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -152,7 +152,7 @@ exports.insertData = async (data, userId) => {
   rupiah = rupiah || 0;
   catatan = catatan || '';
 
-  const result = await queryAsync(`
+  const result = await db.query(`
     INSERT INTO hris_menus 
     (start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)
@@ -174,7 +174,7 @@ exports.insertData = async (data, userId) => {
 
     // Batch insert ke tabel hris_menus_permissions
     for (const v of values) {
-      await queryAsync(`
+      await db.query(`
         INSERT INTO hris_menus_permissions
         (id_hris_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_unreject, hak_print)
         VALUES (?,?,?,?,?,?,?,?,?,?)
@@ -202,7 +202,7 @@ exports.updateData = async (id, data) => {
 
   try {
     // update menu
-    await queryAsync(`
+    await db.query(`
       UPDATE hris_menus
       SET start_at=@start_at, title=@title, keterangan=@keterangan, link=@link,
           icon=@icon, urutan=@urutan, parent=@parent, dropdown=@dropdown,
@@ -211,7 +211,7 @@ exports.updateData = async (id, data) => {
     `, { start_at, title, keterangan, link, icon, urutan, parent, dropdown, is_ditagihkan, rupiah, catatan, id });
 
     // existing permissions
-    const existingRows = await queryAsync('SELECT id_permissions FROM hris_menus_permissions WHERE id_hris_menus=@id', { id });
+    const existingRows = await db.query('SELECT id_permissions FROM hris_menus_permissions WHERE id_hris_menus=@id', { id });
     const existingSet = new Set(existingRows.map(r => r.id_permissions));
     const newSet = new Set(permissions);
 
@@ -221,14 +221,14 @@ exports.updateData = async (id, data) => {
       const placeholders = toDelete.map((_, i) => `@del${i}`).join(', ');
       const params = { id };
       toDelete.forEach((val, i) => params[`del${i}`] = val);
-      await queryAsync(`DELETE FROM hris_menus_permissions WHERE id_hris_menus=@id AND id_permissions IN (${placeholders})`, params);
+      await db.query(`DELETE FROM hris_menus_permissions WHERE id_hris_menus=@id AND id_permissions IN (${placeholders})`, params);
     }
 
     // insert yang baru
     const toInsert = [...newSet].filter(x => !existingSet.has(x));
     for (const pid of toInsert) {
       const hak = parseInt(pid) === 1 ? [1,1,1,1,1,1,1,1] : [1,1,1,0,0,0,0,0];
-      await queryAsync(`
+      await db.query(`
         INSERT INTO hris_menus_permissions
           (id_hris_menus, id_permissions, hak_create, hak_update, hak_delete, hak_approve, hak_disapprove, hak_reject, hak_unreject, hak_print)
         VALUES (@id,@pid,@c,@u,@d,@a,@dis,@r,@ur,@p)
@@ -254,10 +254,10 @@ exports.updateData = async (id, data) => {
 
 // ===== Delete menu =====
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM hris_menus WHERE id=?', [id]);
+  await db.query('DELETE FROM hris_menus WHERE id=?', [id]);
 };
 
 // ===== Nonaktifkan menu =====
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE hris_menus SET is_active=0 WHERE id=?', [id]);
+  await db.query('UPDATE hris_menus SET is_active=0 WHERE id=?', [id]);
 };

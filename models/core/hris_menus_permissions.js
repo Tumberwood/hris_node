@@ -61,7 +61,7 @@ exports.getData = async ({ id_header }) => {
     ORDER BY b.id
   `;
 
-  const rows = await queryAsync(sql, [id_header]);
+  const rows = await db.query(sql, [id_header]);
 
   return { hris_menus_permissions: rows };
 };
@@ -72,7 +72,7 @@ exports.getCRUD = async (params = {}) => {
   const id_users = params.id_users || 0;
   const id_hris_menus_pages = params.id_hris_menus_pages || 0;
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
     SELECT
         c.id_hris_menus,
         d.title,
@@ -101,7 +101,7 @@ exports.getCRUD = async (params = {}) => {
 // Insert data baru
 exports.insertData = async (data, userId) => {
   const { id_blank_h, kode, keterangan, nama } = data;
-  const result = await queryAsync(
+  const result = await db.query(
     'INSERT INTO blank_d (id_blank_h, kode, keterangan, nama) VALUES (?,?,?,?)',
     [id_blank_h, kode, keterangan, nama]
   );
@@ -115,7 +115,7 @@ exports.updatePermission = async ({ id, data,start_at }) => {
 
   const userId = getUserId() || 0;
   try {
-    await queryAsync(
+    await db.query(
       `UPDATE hris_menus_permissions SET 
           start_at = ?, 
           hak_create = ?, 
@@ -135,7 +135,7 @@ exports.updatePermission = async ({ id, data,start_at }) => {
     // Ambil username dari DB
     let username = null;
     if (userId) {
-      const rows = await queryAsync('SELECT username FROM users WHERE id = ? ', [userId]);
+      const rows = await db.query('SELECT username FROM users WHERE id = ? ', [userId]);
       if (rows.length > 0) username = rows[0].username;
     }
 

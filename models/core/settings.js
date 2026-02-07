@@ -47,13 +47,13 @@ async function queryAsync(sql, params = []) {
 
 // Ambil semua data aktif
 exports.getData = async () => {
-  const rows = await queryAsync('SELECT * FROM settings WHERE is_active = 1 ORDER BY id ASC');
+  const rows = await db.query('SELECT * FROM settings WHERE is_active = 1 ORDER BY id ASC');
   return { settings_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM settings WHERE id = ?', [id]);
+  const rows = await db.query('SELECT * FROM settings WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -62,7 +62,7 @@ exports.insertData = async (data, userId) => {
   const { start_at, max_failed_login, nama, blokir_login } = data;
 
   // 1. Insert data dulu
-  const result = await queryAsync(
+  const result = await db.query(
     'INSERT INTO settings (start_at, max_failed_login, nama, blokir_login) VALUES (?,?,?,?)',
     [start_at, max_failed_login || '', nama, blokir_login]
   );
@@ -85,7 +85,7 @@ exports.updateData = async (id, data) => {
   const { login_foto, web_path, start_at, max_failed_login, nama, blokir_login } = data;
 
   // Ambil data lama untuk cek logo sebelumnya
-  const [setting] = await queryAsync('SELECT login_foto, web_path FROM settings WHERE id = ?', [id]);
+  const [setting] = await db.query('SELECT login_foto, web_path FROM settings WHERE id = ?', [id]);
   const oldLogoPath = setting && setting.web_path ? path.join(__dirname, '../../', setting.web_path) : null;
   const old_login_foto = setting && setting.login_foto ? path.join(__dirname, '../../', setting.login_foto) : null;
 
@@ -135,7 +135,7 @@ exports.updateData = async (id, data) => {
   }
 
   // Update data di database
-  await queryAsync(
+  await db.query(
       'UPDATE settings SET login_foto = ?, web_path = ?, start_at = ?, max_failed_login = ?, nama = ?, blokir_login = ? WHERE id = ?',
       [new_login_foto, newWebPath, start_at, max_failed_login, nama, blokir_login, id]
   );
@@ -145,12 +145,12 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM settings WHERE id = ?', [id]);
+  await db.query('DELETE FROM settings WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE settings SET is_active = 0 WHERE id = ?', [id]);
+  await db.query('UPDATE settings SET is_active = 0 WHERE id = ?', [id]);
 };
 
 // Fungsi getUnique yang otomatis adaptasi kolom primary key
@@ -167,7 +167,7 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
   // Langkah 1: Cek dulu apakah kolom 'id' ada di tabel
   let primaryKey = 'id';
   try {
-    const checkColumn = await queryAsync(
+    const checkColumn = await db.query(
       `SELECT COLUMN_NAME 
        FROM INFORMATION_SCHEMA.COLUMNS 
        WHERE TABLE_NAME = ? AND COLUMN_NAME = 'id'`,
@@ -188,7 +188,7 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
   const params = [...values, idTrans];
 
   try {
-    const rows = await queryAsync(sql, params);
+    const rows = await db.query(sql, params);
     const count_id = rows[0].c_id;
 
     return {
@@ -232,7 +232,7 @@ exports.autoFillData = async ({ tbl_name, id_transaksi, fields_name }) => {
 
   try {
     // Cek apakah tabel punya kolom 'id'
-    const checkColumn = await queryAsync(
+    const checkColumn = await db.query(
       `
         SELECT COLUMN_NAME 
         FROM INFORMATION_SCHEMA.COLUMNS 
@@ -258,7 +258,7 @@ exports.autoFillData = async ({ tbl_name, id_transaksi, fields_name }) => {
   `;
 
   try {
-    const rows = await queryAsync(sql, [id_transaksi]);
+    const rows = await db.query(sql, [id_transaksi]);
 
     if (rows.length > 0) {
       return {
@@ -313,7 +313,7 @@ exports.getLog = async ({ id, table }) => {
   const params = [table, id];
 
   try {
-    const rows = await queryAsync(sql, params);
+    const rows = await db.query(sql, params);
 
     return {
       success: true,

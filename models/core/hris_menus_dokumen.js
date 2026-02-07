@@ -50,7 +50,7 @@ exports.getData = async ({ id_header }) => {
     ORDER BY id ASC
   `;
 
-  const rows = await queryAsync(sql, [id_header]);
+  const rows = await db.query(sql, [id_header]);
 
   return { hris_menus_dokumen: rows };
 };
@@ -58,14 +58,14 @@ exports.getData = async ({ id_header }) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM hris_menus_dokumen WHERE id = ?', [id]);
+  const rows = await db.query('SELECT * FROM hris_menus_dokumen WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru
 exports.insertData = async (data, userId) => {
   const { start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
-  const result = await queryAsync(
+  const result = await db.query(
     'INSERT INTO hris_menus_dokumen (start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix) VALUES (?,?,?,?,?,?,?,?)',
     [start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix]
   );
@@ -76,7 +76,7 @@ exports.insertData = async (data, userId) => {
 // Update data yang sudah ada
 exports.updateData = async (id, data) => {
   const { start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix } = data;
-  await queryAsync(
+  await db.query(
     'UPDATE hris_menus_dokumen SET start_at = ?, id_hris_menus = ?, mode = ?, keterangan = ?, digit = ?, separator = ?, reset_by = ?, prefix = ? WHERE id = ?',
     [start_at, id_hris_menus, mode, keterangan, digit, separator, reset_by, prefix, id]
   );
@@ -84,10 +84,10 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM hris_menus_dokumen WHERE id = ?', [id]);
+  await db.query('DELETE FROM hris_menus_dokumen WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE hris_menus_dokumen SET is_active = 0 WHERE id = ?', [id]);
+  await db.query('UPDATE hris_menus_dokumen SET is_active = 0 WHERE id = ?', [id]);
 };

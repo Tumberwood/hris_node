@@ -49,7 +49,7 @@ exports.getData = async (data = {}) => {
     where = `WHERE a.is_active IN (${data.is_active})`;
   }
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
     SELECT 
       a.* ,
       a.kd_karyawan as id,
@@ -79,14 +79,14 @@ exports.getData = async (data = {}) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+  const rows = await db.query('SELECT * FROM m_karyawan WHERE kd_karyawan = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
+  const row = await db.query(`
     SELECT 
       CAST(MAX(CAST(a.kd_karyawan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
     FROM m_karyawan a
@@ -175,7 +175,7 @@ exports.insertData = async (data, userId) => {
   const values = Object.values(insert_data);
 
   const sql = `INSERT INTO m_karyawan (${columns}) VALUES (${placeholders})`;
-  const result = await queryAsync(sql, values);
+  const result = await db.query(sql, values);
 
   var debug = [];
 
@@ -188,7 +188,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_susunan_keluarga, [id_increment, userId]);
+  await db.query(update_susunan_keluarga, [id_increment, userId]);
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
   debug.push({ query: update_susunan_keluarga, params: [id_increment, userId] });
 
@@ -201,7 +201,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_training, [id_increment, userId]);
+  await db.query(update_training, [id_increment, userId]);
   console.log('update_training: '+update_training);
   debug.push({ query: update_training, params: [id_increment, userId] });
   
@@ -214,7 +214,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_lisensi, [id_increment, userId]);
+  await db.query(update_lisensi, [id_increment, userId]);
   console.log('update_lisensi: '+update_lisensi);
   debug.push({ query: update_lisensi, params: [id_increment, userId] });
   
@@ -227,7 +227,7 @@ exports.insertData = async (data, userId) => {
     AND (kd_karyawan IS NULL OR kd_karyawan = '')
   `;
 
-  await queryAsync(update_pendidikan, [id_increment, userId]);
+  await db.query(update_pendidikan, [id_increment, userId]);
   console.log('update_pendidikan: '+update_pendidikan);
   debug.push({ query: update_pendidikan, params: [id_increment, userId] });
 
@@ -312,22 +312,22 @@ exports.updateData = async (id, data) => {
   const values = [...Object.values(update_data), id];
 
   const sql = `UPDATE m_karyawan SET ${setClause} WHERE kd_karyawan = ?`;
-  await queryAsync(sql, values);
+  await db.query(sql, values);
   return { id, table: 'm_karyawan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+  await db.query('DELETE FROM m_karyawan WHERE kd_karyawan = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_karyawan SET is_active = 0 WHERE kd_karyawan = ?', [id]);
+  await db.query('UPDATE m_karyawan SET is_active = 0 WHERE kd_karyawan = ?', [id]);
   return { id, table: 'm_karyawan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
+  await db.query('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
 };

@@ -43,7 +43,7 @@ exports.getData = async (params = {}) => {
   // pakai userId dari params jika ada, kalau tidak fallback ke AsyncLocalStorage
   const userId = params.userId|| 0;
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
       SELECT DISTINCT
        e.*
       FROM users e
@@ -61,7 +61,7 @@ exports.insertData = async (data) => {
   // Hash password sebelum simpan
   const hashedPassword = await bcrypt.hash(password, 8);
 
-  const result = await queryAsync(
+  const result = await db.query(
     'INSERT INTO users (username, name, email, password) VALUES (?, ?,?, ?)',
     [username, name, email, hashedPassword]
   );
@@ -80,7 +80,7 @@ exports.updateData = async (id, data) => {
   console.log('updateData web_path:', web_path); // tampilkan isi web_path
 
   // Ambil data user dulu untuk cek foto lama
-  const [user] = await queryAsync('SELECT web_path FROM users WHERE id = ?', [userId]);
+  const [user] = await db.query('SELECT web_path FROM users WHERE id = ?', [userId]);
   const oldPhotoPath = user && user.web_path ? path.join(__dirname, '../../', user.web_path) : null;
 
   let sql = 'UPDATE users SET name = ?';
@@ -117,7 +117,7 @@ exports.updateData = async (id, data) => {
   sql += ' WHERE id = ?';
   params.push(userId);
 
-  await queryAsync(sql, params);
+  await db.query(sql, params);
 
   return true;
 };
@@ -126,7 +126,7 @@ exports.getCustom = async (params = {}) => {
   // pakai userId dari params jika ada, kalau tidak fallback ke AsyncLocalStorage
   const userId = params.userId|| 0;
 
-  const rows = await queryAsync(`
+  const rows = await db.query(`
     SELECT 
       id,
       id_users,
