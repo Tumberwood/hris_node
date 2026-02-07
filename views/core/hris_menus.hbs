@@ -36,11 +36,11 @@
                         <th style="width: 1%; white-space: nowrap;">Aksi</th>
                         <th>ID</th>
                         <th>Judul</th>
+                        <th>Parent</th>
                         <th>Link</th>
                         <th>Icon</th>
                         <th>Urutan</th>
                         <th>Dropdown</th>
-                        <th>Parent</th>
                         <th>Permissions</th>
                         <th>Keterangan</th>
                         <th>Rupiah</th>
@@ -405,12 +405,13 @@
       addUrl: "/hris_menus",
       nonaktifUrlPrefix: "/hris_menus/nonaktif/",
       filter: ['SP'],
-      field_filter: [8,3,6,7,12],
+      field_filter: [3,6,7,8,12],
       set_focus: 'title', //Set Focus Form
       columns: 
       [
         { data: 'id', visible: false },
         { data: 'title' },
+        { data: 'parent_name' },
         { data: 'link' },
         { data: 'icon' },
         { data: 'urutan' },
@@ -418,7 +419,6 @@
             data: 'dropdown',
             render: d => d ? 'Ya' : 'Tidak'
         },
-        { data: 'parent_name' },
         { data: 'permissions_nama' },
         { data: 'keterangan' },
         //Format Angka
