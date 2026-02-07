@@ -177,6 +177,16 @@
                               class="form-control"
                             />
                           </div>
+                          
+                          {{!-- Select2 Multi --}}
+                          <div class="form-group col-md-6">
+                            <label>Permissions</label>                  
+                            <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
+                              {{#each permissions_table}}
+                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
+                              {{/each}}
+                            </select>
+                          </div>
                         </div>
 
                         <div class="row">
@@ -220,16 +230,6 @@
                                 Ya
                               </label>
                             </div>
-                          </div>
-                          
-                          {{!-- Select2 Multi --}}
-                          <div class="form-group col-md-6">
-                            <label>Permissions</label>                  
-                            <select name="permissions[]" id="permissionsSelect" class="form-control select2bs4" multiple="multiple" required>
-                              {{#each permissions_table}}
-                                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.nama}}</option>
-                              {{/each}}
-                            </select>
                           </div>
                           
                         </div>
