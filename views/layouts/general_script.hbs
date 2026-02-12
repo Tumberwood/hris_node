@@ -518,21 +518,27 @@
                     if (isSelect2) {
 
                         const url = $input.data('url');
+
+                        // ================= FALLBACK TANPA AJAX =================
                         if (!url) {
-                            console.warn('Select2 missing data-url:', field);
-                            return;
+
+                            $input.val(arr.map(v => (v.id ?? v).toString()));
+                            $input.prop('disabled', mode === 'view');
+
+                            if (mode === 'view' || mode === 'edit') {
+                                $input.trigger('change');
+                            }
+
+                            return; // 🔥 PENTING → stop disini
                         }
 
+                        // ================= ADA URL → AJAX =================
                         const parts   = url.split('/');
                         const method  = parts.pop();
                         const baseUrl = parts.join('/');
 
-                        // 🔥 CLEAR OPTION TANPA NGERUSAK SELECT2
-                        $input.find('option').remove();
+                        $input.empty(); // lebih aman dari remove()
 
-
-                        // ================= LOAD SEMUA SEKALIGUS =================
-                        // TANPA async:false
                         Promise.all(
 
                             arr.map(val => {
@@ -564,24 +570,21 @@
                                         String(r.id).trim() === id
                                     );
 
-                                    const text = found ? found.nama : id;
-
-                                    return { id, text };
+                                    return {
+                                        id,
+                                        text: found ? found.nama : id
+                                    };
                                 });
 
                             })
 
                         ).then(results => {
 
-                            // inject sekaligus
                             results.forEach(({id, text}) => {
-
                                 const option = new Option(text, id, true, true);
                                 $input.append(option);
-
                             });
 
-                            // 🔥 trigger SEKALI saja
                             $input.trigger('change');
 
                         });
