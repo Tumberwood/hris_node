@@ -1,7 +1,7 @@
-const db = require('../../utils/db');
+﻿const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');  // ambil id_users
 
-// Helper Promise wrapper for SQL Server (mirip MySQL)
+// Helper Promise wrapper untuk MariaDB (mysql2)
 async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();
@@ -14,12 +14,6 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
-  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
-  }
-
   const result = await request.query(sqlFixed);
 
   const queryType = sql.trim().split(' ')[0].toLowerCase();
@@ -27,7 +21,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -48,7 +42,7 @@ exports.getData = async () => {
         m.hris_menus_nama
     FROM permissions a
     JOIN (
-        SELECT c.id_permissions, STRING_AGG(d.title, ', ') AS hris_menus_nama
+        SELECT c.id_permissions, GROUP_CONCAT(d.title SEPARATOR ', ') AS hris_menus_nama
         FROM hris_menus_permissions c
         JOIN hris_menus d ON d.id = c.id_hris_menus AND d.is_active = 1
         GROUP BY c.id_permissions
@@ -242,13 +236,14 @@ exports.select2_permissions = async (data = {}) => {
       FROM permissions
       WHERE is_active = 1
         AND (
-              nama LIKE '%' + ? + '%'
+              nama LIKE CONCAT('%', ?, '%')
               OR id = ?
             )
       ORDER BY nama ASC
-      OFFSET ? ROWS
-      FETCH NEXT ? ROWS ONLY
-  `, [search, search, offset, limit]);
+      LIMIT ? OFFSET ?
+  `, [search, search, limit, offset]);
 
   return { select2_permissions: rows };
 };
+
+

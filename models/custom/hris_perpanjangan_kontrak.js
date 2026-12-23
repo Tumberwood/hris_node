@@ -16,10 +16,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -29,7 +27,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -56,8 +54,8 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
   SELECT 
     a.*,
-    FORMAT(a.tanggal_mulai, 'dd MMM yyyy') tgl_mulai,
-    FORMAT(a.tanggal_selesai, 'dd MMM yyyy') tgl_selesai,
+    DATE_FORMAT(a.tanggal_mulai, '%d %b %Y') tgl_mulai,
+    DATE_FORMAT(a.tanggal_selesai, '%d %b %Y') tgl_selesai,
     atasan_l.nama_karyawan atasan_l,
     atasan_tl.nama_karyawan atasan_tl,
     b.nama_jabatan jabatan,
@@ -209,7 +207,7 @@ exports.confirm = async (data = {}) => {
     const qu_kontrak = `
       UPDATE hris_kontrak_kerja
       SET 
-        tanggal_confirm = GETDATE(),
+        tanggal_confirm = NOW(),
         is_confirm = 1
       WHERE id = ?
     `;
@@ -236,7 +234,7 @@ exports.confirm = async (data = {}) => {
             '/',
             b.nama_status_karyawan COLLATE DATABASE_DEFAULT,
             '/',
-            CASE MONTH(GETDATE())
+            CASE MONTH(NOW())
                 WHEN 1 THEN 'I'
                 WHEN 2 THEN 'II'
                 WHEN 3 THEN 'III'
@@ -251,14 +249,14 @@ exports.confirm = async (data = {}) => {
                 WHEN 12 THEN 'XII'
             END,
             '/',
-            YEAR(GETDATE())
+            YEAR(NOW())
         ) AS kode_kontrak
     FROM hris_kontrak_kerja o
     JOIN m_status_karyawan b ON b.kd_status_karyawan = o.kd_status_karyawan
     JOIN m_cabang c ON c.kd_cabang = o.kd_cabang
     WHERE
-        YEAR(o.tanggal_confirm) = YEAR(GETDATE())
-        AND MONTH(o.tanggal_confirm) = MONTH(GETDATE())
+        YEAR(o.tanggal_confirm) = YEAR(NOW())
+        AND MONTH(o.tanggal_confirm) = MONTH(NOW())
         AND o.kd_cabang = '${kd_cabang}'
         AND o.kd_status_karyawan = '${kd_status_karyawan}'
     GROUP BY
@@ -439,7 +437,6 @@ exports.confirm = async (data = {}) => {
 
     const sql_insert = `
       INSERT INTO m_karyawan_pergerakan (${columns})
-      OUTPUT INSERTED.kd_karyawan_pergerakan AS insertId
       VALUES (${placeholders})
     `;
     const insert_pergerakan = await queryAsync(sql_insert, values);

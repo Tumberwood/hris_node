@@ -21,9 +21,8 @@ async function queryAsync(sql, params = []) {
   const queryType = sql.trim().split(' ')[0].toLowerCase();
 
   if (queryType === 'insert') {
-    // Tambahkan OUTPUT INSERTED.id secara otomatis kalau belum ada
+    // Tambahkan secara otomatis kalau belum ada
     if (!/output\s+inserted\.id/i.test(sql)) {
-      sql = sql.replace(/values/i, 'OUTPUT INSERTED.id VALUES');
     }
     const result = await request.query(sql);
     return {

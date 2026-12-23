@@ -16,10 +16,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -29,7 +27,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -56,11 +54,11 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
   SELECT 
     a.*,
-    FORMAT(a.tanggal, 'dd MMM yyyy') tgl,
-    FORMAT(a.tanggal_mulai, 'dd MMM yyyy') tgl_mulai,
-    FORMAT(a.tanggal_selesai, 'dd MMM yyyy') tgl_selesai,
-    FORMAT(a.tanggal_mulai_next, 'dd MMM yyyy') tgl_mulai_next,
-    FORMAT(a.tanggal_selesai_next, 'dd MMM yyyy') tgl_selesai_next,
+    DATE_FORMAT(a.tanggal, '%d %b %Y') tgl,
+    DATE_FORMAT(a.tanggal_mulai, '%d %b %Y') tgl_mulai,
+    DATE_FORMAT(a.tanggal_selesai, '%d %b %Y') tgl_selesai,
+    DATE_FORMAT(a.tanggal_mulai_next, '%d %b %Y') tgl_mulai_next,
+    DATE_FORMAT(a.tanggal_selesai_next, '%d %b %Y') tgl_selesai_next,
     hris_kontrak_kerja.kode kode_kontrak,
     b.nama_jabatan jabatan,
     d.nama_cabang cabang,

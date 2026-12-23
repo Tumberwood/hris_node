@@ -17,10 +17,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.kd_karyawan AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -30,7 +28,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -376,7 +374,7 @@ exports.importExcel = async ({ file, userId }) => {
       // ===============================
       if (row['KTP']) {
         const cekKK = await queryAsync(`
-          SELECT TOP 1 kd_karyawan, nama_karyawan
+          SELECT kd_karyawan, nama_karyawan
           FROM m_karyawan
           WHERE no_ktp = ?
             AND is_active = 1
@@ -416,7 +414,7 @@ exports.importExcel = async ({ file, userId }) => {
       // bank_group
       var bank_group = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_bank_group AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_bank_group AS CHAR(50)), '0') AS id
         FROM m_bank_group
         WHERE nama_bank_group = '${row['NAMA BANK']}'
       `);
@@ -426,7 +424,7 @@ exports.importExcel = async ({ file, userId }) => {
       // status_pajak
       var status_pajak = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_status_pajak AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_status_pajak AS CHAR(50)), '0') AS id
         FROM m_status_pajak
         WHERE nama_status_pajak = '${row['STATUS PAJAK']}'
       `);
@@ -436,7 +434,7 @@ exports.importExcel = async ({ file, userId }) => {
       // kd_kota_poh
       var kota_poh = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kota AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_kota AS CHAR(50)), '0') AS id
         FROM m_kota
         WHERE nama_kota = '${row['POH']}'
       `);
@@ -446,7 +444,7 @@ exports.importExcel = async ({ file, userId }) => {
       // kd_kota_poo
       var kota_poo = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kota AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_kota AS CHAR(50)), '0') AS id
         FROM m_kota
         WHERE nama_kota = '${row['POO']}'
       `);
@@ -456,7 +454,7 @@ exports.importExcel = async ({ file, userId }) => {
       // agama
       var agama = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_agama AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_agama AS CHAR(50)), '0') AS id
         FROM m_agama
         WHERE nama_agama = '${row['AGAMA']}'
       `);
@@ -466,7 +464,7 @@ exports.importExcel = async ({ file, userId }) => {
       // jabatan
       var jabatan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jabatan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_jabatan AS CHAR(50)), '0') AS id
         FROM m_jabatan
         WHERE nama_jabatan = '${row['POSISI']}'
       `);
@@ -476,7 +474,7 @@ exports.importExcel = async ({ file, userId }) => {
       // jabatan
       var jabatan_assign = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jabatan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_jabatan AS CHAR(50)), '0') AS id
         FROM m_jabatan
         WHERE nama_jabatan = '${row['ASSIGN']}'
       `);
@@ -486,7 +484,7 @@ exports.importExcel = async ({ file, userId }) => {
       // kategori_jabatan
       var kategori_jabatan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kategori_jabatan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_kategori_jabatan AS CHAR(50)), '0') AS id
         FROM m_kategori_jabatan
         WHERE nama_kategori_jabatan = '${row['KATEGORI']}'
       `);
@@ -496,7 +494,7 @@ exports.importExcel = async ({ file, userId }) => {
       // level_karyawan
       var level_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_level_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_level_karyawan AS CHAR(50)), '0') AS id
         FROM m_level_karyawan
         WHERE nama_level_karyawan = '${row['Rank']}'
       `);
@@ -506,7 +504,7 @@ exports.importExcel = async ({ file, userId }) => {
       // golongan_karyawan
       var golongan_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_golongan_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_golongan_karyawan AS CHAR(50)), '0') AS id
         FROM m_golongan_karyawan
         WHERE nama_golongan_karyawan = '${row['Golongan']}'
       `);
@@ -516,7 +514,7 @@ exports.importExcel = async ({ file, userId }) => {
       // sub_golongan_karyawan
       var sub_golongan_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_sub_golongan_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_sub_golongan_karyawan AS CHAR(50)), '0') AS id
         FROM m_sub_golongan_karyawan
         WHERE nama_sub_golongan_karyawan = '${row['Sub Golongan']}'
       `);
@@ -526,7 +524,7 @@ exports.importExcel = async ({ file, userId }) => {
       // company
       var company = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_company AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_company AS CHAR(50)), '0') AS id
         FROM m_company
         WHERE nama_company = '${row['Company']}'
       `);
@@ -536,7 +534,7 @@ exports.importExcel = async ({ file, userId }) => {
       // cabang
       var cabang = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_cabang AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_cabang AS CHAR(50)), '0') AS id
         FROM m_cabang
         WHERE nama_cabang = '${row['Cabang']}'
       `);
@@ -546,7 +544,7 @@ exports.importExcel = async ({ file, userId }) => {
       // cabang_costing
       var cabang_costing = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_cabang AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_cabang AS CHAR(50)), '0') AS id
         FROM m_cabang
         WHERE nama_cabang = '${row['Lokasi Costing']}'
       `);
@@ -556,7 +554,7 @@ exports.importExcel = async ({ file, userId }) => {
       // divisi
       var divisi = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_divisi AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_divisi AS CHAR(50)), '0') AS id
         FROM m_divisi
         WHERE nama_divisi = '${row['Divisi']}'
       `);
@@ -566,7 +564,7 @@ exports.importExcel = async ({ file, userId }) => {
       // departement
       var departement = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_departement AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_departement AS CHAR(50)), '0') AS id
         FROM m_departement
         WHERE nama_departement = '${row['Departemen']}'
       `);
@@ -576,7 +574,7 @@ exports.importExcel = async ({ file, userId }) => {
       // sub_departement
       var sub_departement = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_sub_departement AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_sub_departement AS CHAR(50)), '0') AS id
         FROM m_sub_departement
         WHERE nama_sub_departement = '${row['Sub Departemen']}'
       `);
@@ -586,7 +584,7 @@ exports.importExcel = async ({ file, userId }) => {
       // section
       var section = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_section AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_section AS CHAR(50)), '0') AS id
         FROM m_section
         WHERE nama_section = '${row['Section']}'
       `);
@@ -596,7 +594,7 @@ exports.importExcel = async ({ file, userId }) => {
       // jenis_karyawan
       var jenis_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jenis_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_jenis_karyawan AS CHAR(50)), '0') AS id
         FROM m_jenis_karyawan
         WHERE nama_jenis_karyawan = '${row['Jenis Karyawan']}'
       `);
@@ -606,7 +604,7 @@ exports.importExcel = async ({ file, userId }) => {
       // unit_dibawa
       var unit_dibawa = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_unit_dibawa AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_unit_dibawa AS CHAR(50)), '0') AS id
         FROM m_unit_dibawa
         WHERE nama_unit_dibawa = '${row['UNIT YANG DIBAWA']}'
       `);
@@ -616,7 +614,7 @@ exports.importExcel = async ({ file, userId }) => {
       // atasan_l
       var atasan_l = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_karyawan AS CHAR(50)), '0') AS id
         FROM m_karyawan
         WHERE nama_karyawan = '${row['Atasan Langsung']}'
       `);
@@ -626,7 +624,7 @@ exports.importExcel = async ({ file, userId }) => {
       // atasan_tl
       var atasan_tl = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_karyawan AS VARCHAR(50)), '0') AS id
+          COALESCE(CAST(kd_karyawan AS CHAR(50)), '0') AS id
         FROM m_karyawan
         WHERE nama_karyawan = '${row['Atasan Tidak Langsung']}'
       `);
@@ -710,8 +708,8 @@ exports.importExcel = async ({ file, userId }) => {
       var placeholders = Object.keys(insert_data).map(() => '?').join(', ');
       var values = Object.values(insert_data);
 
-      // SQL Server insert (auto OUTPUT id)
-      var sql = `INSERT INTO m_karyawan (${columns}) OUTPUT INSERTED.kd_karyawan VALUES (${placeholders})`;
+      // Insert data (auto insertId)
+      var sql = `INSERT INTO m_karyawan (${columns}) VALUES (${placeholders})`;
       await queryAsync(sql, values);
 
       // ==================================

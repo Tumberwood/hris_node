@@ -19,10 +19,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -32,7 +30,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -301,8 +299,8 @@ exports.getLog = async ({ id, table }) => {
           a.id_transaksi,
           a.nama,
           a.kode,
-          ISNULL(a.username, b.username) username,
-          FORMAT(a.created_on, 'dd MMM yyyy HH:mm:ss') created_on,
+          IFNULL(a.username, b.username) username,
+          DATE_FORMAT(a.created_on, '%d %b %Y %H:%i:%s') created_on,
           a.keterangan
       FROM activity_log a
       JOIN users b ON b.id = a.created_by

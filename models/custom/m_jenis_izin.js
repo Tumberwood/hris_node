@@ -16,12 +16,6 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
-  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.kd_jenis_izin AS insertId VALUES');
-  }
-
   const result = await request.query(sqlFixed);
 
   const queryType = sql.trim().split(' ')[0].toLowerCase();
@@ -29,7 +23,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -178,20 +172,13 @@ exports.select2_m_jenis_izin = async (data = {}) => {
             )
 
         AND (
-              a.nama_jenis_izin LIKE '%' + ? + '%'
+              a.nama_jenis_izin LIKE CONCAT('%', ?, '%')
               OR a.kd_jenis_izin = ?
             )
 
       ORDER BY a.nama_jenis_izin ASC
-      OFFSET ? ROWS
-      FETCH NEXT ? ROWS ONLY
-  `, [
-      selectedId,
-      search,
-      search,
-      offset,
-      limit
-  ]);
+      LIMIT ? OFFSET ?
+  `, [selectedId, search, search, limit, offset]);
 
   return { select2_m_jenis_izin: rows };
 };

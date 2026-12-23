@@ -19,10 +19,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -32,7 +30,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -55,8 +53,8 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
   SELECT 
     a.*,
-    FORMAT(a.tanggal_mulai, 'dd MMM yyyy') tgl_mulai,
-    FORMAT(a.tanggal_selesai, 'dd MMM yyyy') tgl_selesai,
+    DATE_FORMAT(a.tanggal_mulai, '%d %b %Y') tgl_mulai,
+    DATE_FORMAT(a.tanggal_selesai, '%d %b %Y') tgl_selesai,
     atasan_l.nama_karyawan atasan_l,
     atasan_tl.nama_karyawan atasan_tl,
     b.nama_jabatan jabatan,
@@ -356,7 +354,6 @@ exports.confirm = async (data = {}) => {
 
     const sql_insert = `
       INSERT INTO m_karyawan_pergerakan (${columns})
-      OUTPUT INSERTED.kd_karyawan_pergerakan AS insertId
       VALUES (${placeholders})
     `;
     const insert_pergerakan = await queryAsync(sql_insert, values);
@@ -399,8 +396,8 @@ exports.generatePDF = async (res, filter = {}) => {
       ` SELECT
             k.kode kode_kontrak,
             k.jenis,
-            FORMAT(k.tanggal_mulai, 'dd MMM yyyy', 'id-ID') AS tanggal_mulai_kontrak,
-            FORMAT(k.tanggal_selesai, 'dd MMM yyyy', 'id-ID') AS tanggal_selesai_kontrak,
+            DATE_FORMAT(k.tanggal_mulai, '%d %b %Y') AS tanggal_mulai_kontrak,
+            DATE_FORMAT(k.tanggal_selesai, '%d %b %Y') AS tanggal_selesai_kontrak,
             sign_karyawan.nama_karyawan nama_sign,
             jab_sign.nama_jabatan jabatan_sign,
             a.*,
@@ -412,7 +409,7 @@ exports.generatePDF = async (res, filter = {}) => {
             poh.nama_kota poh,
             atasan_l.nama_karyawan atasan,
             jab_al.nama_jabatan jabatan_atasan,
-            CASE DATENAME(WEEKDAY, GETDATE())
+            CASE DAYNAME(NOW())
                 WHEN 'Monday'    THEN 'Senin'
                 WHEN 'Tuesday'   THEN 'Selasa'
                 WHEN 'Wednesday' THEN 'Rabu'
@@ -423,10 +420,10 @@ exports.generatePDF = async (res, filter = {}) => {
             END AS day,
             
             /* TANGGAL */
-            DAY(GETDATE()) AS tanggal,
+            DAY(NOW()) AS tanggal,
 
             /* BULAN (INDONESIA) */
-            CASE MONTH(GETDATE())
+            CASE MONTH(NOW())
                 WHEN 1  THEN 'Januari'
                 WHEN 2  THEN 'Februari'
                 WHEN 3  THEN 'Maret'
@@ -442,9 +439,9 @@ exports.generatePDF = async (res, filter = {}) => {
             END AS bulan,
 
             /* TAHUN */
-            YEAR(GETDATE()) AS tahun,
+            YEAR(NOW()) AS tahun,
 
-            FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date,
+            DATE_FORMAT(NOW(), '%d %b %Y') AS date,
             m_roster_kerja.roster_cuti,
             m_roster_kerja.roster_kerja,
             m_roster_kerja.nama_roster_kerja,

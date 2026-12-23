@@ -19,10 +19,8 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
   if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.kd_karyawan AS insertId VALUES');
+    // Sisipkan sebelum VALUES
   }
 
   const result = await request.query(sqlFixed);
@@ -32,7 +30,7 @@ async function queryAsync(sql, params = []) {
   if (queryType === 'select') {
     return result.recordset; // Array langsung
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
+    // Assign insertId otomatis jika ada
     const insertId = result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
@@ -442,7 +440,7 @@ exports.generatePDF = async (res, filter = {}) => {
           nama_departement departemen,
           nama_jabatan jabatan,
           poh.nama_kota poh,
-          CASE DATENAME(WEEKDAY, GETDATE())
+          CASE DAYNAME(NOW())
               WHEN 'Monday'    THEN 'Senin'
               WHEN 'Tuesday'   THEN 'Selasa'
               WHEN 'Wednesday' THEN 'Rabu'
@@ -451,7 +449,7 @@ exports.generatePDF = async (res, filter = {}) => {
               WHEN 'Saturday'  THEN 'Sabtu'
               WHEN 'Sunday'    THEN 'Minggu'
           END AS day,
-          FORMAT(GETDATE(), 'dd MMM yyyy', 'id-ID') AS date
+          DATE_FORMAT(NOW(), '%d %b %Y') AS date
 
         FROM m_karyawan a
         JOIN m_status_karyawan b on b.kd_status_karyawan = a.kd_status_karyawan

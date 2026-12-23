@@ -1,4 +1,4 @@
-const db = require('../../utils/db');
+﻿const db = require('../../utils/db');
 const { getUserId } = require('../../utils/asyncContext');
 
 
@@ -40,7 +40,7 @@ exports.getData = async () => {
     FROM hris_menus a
     LEFT JOIN hris_menus b ON b.id = a.parent
     LEFT JOIN (
-      SELECT c.id_hris_menus, STRING_AGG(d.nama, ', ') AS permissions_nama
+      SELECT c.id_hris_menus, GROUP_CONCAT(d.nama SEPARATOR ', ') AS permissions_nama
       FROM hris_menus_permissions c
       LEFT JOIN permissions d 
         ON d.id = c.id_permissions 
@@ -131,13 +131,12 @@ exports.select2MenuParent = async (data = {}) => {
       WHERE is_active = 1
         AND dropdown = 1
         AND (
-              title LIKE '%' + ? + '%'
+              title LIKE CONCAT('%', ?, '%')
               OR id = ?
             )
       ORDER BY title ASC
-      OFFSET ? ROWS
-      FETCH NEXT ? ROWS ONLY
-  `, [search, search, offset, limit]);
+      LIMIT ? OFFSET ?
+  `, [search, search, limit, offset]);
 
   return { select2MenuParent: rows };
 };
@@ -188,7 +187,7 @@ exports.insertData = async (data) => {
 
   const menuId = result.insertId;
 
-  // 🔥 PARALLEL INSERT (tidak bottleneck)
+  // ðŸ”¥ PARALLEL INSERT (tidak bottleneck)
   if (permissions.length) {
 
     const inserts = permissions.map(pid => {
@@ -321,3 +320,4 @@ exports.nonaktifData = async (id) => {
     [id]
   );
 };
+

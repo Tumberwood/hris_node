@@ -254,6 +254,19 @@ app.use((req, res, next) => {
 // });
 
 app.use(async (req, res, next) => {
+
+  // ==================================================
+  // ✅ JALANKAN HANYA SAAT RENDER HALAMAN (HBS)
+  // ==================================================
+  const isPageRequest =
+    req.method === 'GET' &&
+    req.headers.accept &&
+    req.headers.accept.includes('text/html');
+
+  if (!isPageRequest) {
+    return next();
+  }
+
   try {
 
     if (!req.session.loggedin) {

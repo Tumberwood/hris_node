@@ -377,8 +377,8 @@ exports.importExcel = async ({ file, userId }) => {
       const placeholders = Object.keys(insert_data).map(() => '?').join(', ');
       const values = Object.values(insert_data);
 
-      // SQL Server insert (auto OUTPUT id)
-      const sql = `INSERT INTO blank_h (${columns}) OUTPUT INSERTED.id VALUES (${placeholders})`;
+      // Insert data (auto insertId)
+      const sql = `INSERT INTO blank_h (${columns}) VALUES (${placeholders})`;
       await db.query(sql, values);
 
       inserted++;

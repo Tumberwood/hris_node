@@ -1,4 +1,4 @@
-const db = require('./db'); // instance SQL Server (mssql)
+const db = require('./db'); // instance MariaDB (mysql2)
 const moment = require('moment'); // untuk manipulasi tanggal
 
 class CodeGenerator {
@@ -85,7 +85,7 @@ class CodeGenerator {
     }
 
     const sql = `
-      SELECT TOP 1 a.*, b.link
+      SELECT a.*, b.link
       FROM hris_menus_dokumen a
       JOIN hris_menus b ON b.id = a.id_hris_menus
       ${where}
@@ -97,7 +97,7 @@ class CodeGenerator {
 
   async getRowData(table, id) {
     if (!id) return null;
-    const sql = `SELECT TOP 1 * FROM [${table}] WHERE id = @p0`;
+    const sql = `SELECT * FROM [${table}] WHERE id = @p0 LIMIT 1`;
     const rows = await queryAsync(sql, [id]);
     return rows[0] || null;
   }
@@ -137,7 +137,7 @@ class CodeGenerator {
   }
 }
 
-// Helper async query untuk SQL Server
+// Helper async query untuk MariaDB
 async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();

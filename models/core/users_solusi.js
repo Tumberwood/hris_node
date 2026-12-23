@@ -1,7 +1,7 @@
-const db = require('../../utils/db');
+﻿const db = require('../../utils/db');
 const bcrypt = require('bcryptjs'); // hash password
 
-// Helper Query Async untuk SQL Server
+// Helper Query Async untuk MariaDB
 async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();
@@ -15,10 +15,9 @@ async function queryAsync(sql, params = []) {
 
   const result = await request.query(sqlFixed);
 
-  // Jika INSERT, ambil ID terakhir (SQL Server)
+  // Jika INSERT, ambil ID terakhir (MariaDB/MySQL)
   if (/^\s*insert/i.test(sql)) {
-    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-    result.insertId = idResult.recordset[0].insertId;
+    result.insertId = result.insertId ?? result.recordset?.[0]?.insertId ?? null;
   }
 
   return result;
@@ -36,7 +35,7 @@ exports.getData = async () => {
         p.permissions_nama
       FROM users a
       JOIN (
-        SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
+        SELECT c.id_users, GROUP_CONCAT(d.nama SEPARATOR ', ') AS permissions_nama
         FROM users_permissions c
         JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
         GROUP BY c.id_users
@@ -208,3 +207,7 @@ exports.unblockUser = async ({ id }) => {
     return { success: false, error: error.message };
   }
 };
+
+
+
+

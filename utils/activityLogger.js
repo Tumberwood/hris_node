@@ -1,4 +1,4 @@
-const db = require('./db');
+﻿const db = require('./db');
 const moment = require('moment');
 
 class ActivityLogger {
@@ -30,8 +30,7 @@ class ActivityLogger {
       // console.log('finishOn tgl: '+finishOn.format('YYYY-MM-DD HH:mm:ss'));
 
       var query_durasi = `
-          SELECT DATEDIFF(
-              SECOND,
+          SELECT TIMESTAMPDIFF(SECOND,
               CAST('${startOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME),
               CAST('${finishOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME)
           ) AS selisih_detik;
@@ -44,7 +43,7 @@ class ActivityLogger {
         ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik} detik`
         : `Data: ${jsonData} | Durasi: ${durasiDetik} detik`;
 
-      // ✅ SQL Server pakai tanda [ ] bukan ` `
+      // âœ… MariaDB pakai backtick ` ` untuk identifier
       const sql = `
         INSERT INTO [activity_log] 
         ([id_transaksi], [kode], [nama], [keterangan], [created_by], [username], [start_on], [finish_on], [created_on], [durasi_detik])
@@ -83,6 +82,7 @@ class ActivityLogger {
         SELECT COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_NAME = @p0 AND COLUMN_NAME = 'id'
+        LIMIT 1
       `;
       const check = await queryAsync(checkColSql, [this.tableName]);
 
@@ -90,16 +90,17 @@ class ActivityLogger {
       if (!check.recordset.length) {
         // cari kolom yang diawali 'kd_'
         const altSql = `
-          SELECT TOP 1 COLUMN_NAME
+          SELECT COLUMN_NAME
           FROM INFORMATION_SCHEMA.COLUMNS
           WHERE TABLE_NAME = @p0 AND COLUMN_NAME LIKE 'kd_%'
+          LIMIT 1
         `;
         const alt = await queryAsync(altSql, [this.tableName]);
         if (alt.recordset.length) keyColumn = alt.recordset[0].COLUMN_NAME;
       }
 
       // Query utama ambil baris
-      const sql = `SELECT * FROM [${this.tableName}] WHERE [${keyColumn}] = @p1`;
+      const sql = `SELECT * FROM [${this.tableName}] WHERE [${keyColumn}] = @p1 LIMIT 1`;
       const rows = await queryAsync(sql, [this.tableName, id]);
       return rows.recordset && rows.recordset[0] ? rows.recordset[0] : null;
 
@@ -111,7 +112,7 @@ class ActivityLogger {
 
 }
 
-// Helper async query untuk SQL Server
+// Helper async query untuk MariaDB
 async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();
@@ -123,13 +124,14 @@ async function queryAsync(sql, params = []) {
 
   const result = await request.query(sql);
 
-  // Kalau INSERT, ambil ID terakhir
+    // Kalau INSERT, ambil ID terakhir
   if (/^\s*insert/i.test(sql)) {
-    const idResult = await pool.request().query('SELECT SCOPE_IDENTITY() AS insertId');
-    result.insertId = idResult.recordset[0].insertId;
+    result.insertId = result.insertId ?? result.recordset?.[0]?.insertId ?? null;
   }
 
   return result;
 }
 
 module.exports = ActivityLogger;
+
+

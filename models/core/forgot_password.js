@@ -1,14 +1,13 @@
-const db = require('../../utils/db');
+﻿const db = require('../../utils/db');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { sendEmail } = require('../../utils/mailer');
 
-// Helper untuk query MSSQL
+// Helper untuk query (MariaDB via db wrapper)
 async function queryAsync(sql, params = []) {
   const pool = await db.getPool();
   const request = pool.request();
 
-  // Bind params seperti MySQL
   params.forEach((p, i) => {
     request.input(`p${i}`, p);
   });
@@ -16,39 +15,32 @@ async function queryAsync(sql, params = []) {
   let paramIndex = 0;
   let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-  // Jika query INSERT dan belum ada OUTPUT INSERTED, tambahkan otomatis
-  if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-    // Sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-    sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
-  }
-
   const result = await request.query(sqlFixed);
 
   const queryType = sql.trim().split(' ')[0].toLowerCase();
 
   if (queryType === 'select') {
-    return result.recordset; // Array langsung
+    return result; // {recordset: [...]}
   } else if (queryType === 'insert') {
-    // Assign insertId otomatis jika ada OUTPUT INSERTED.id
-    const insertId = result.recordset?.[0]?.insertId ?? null;
+    const insertId = result.insertId ?? result.recordset?.[0]?.insertId ?? null;
     return {
       insertId,
-      affectedRows: result.rowsAffected[0] || 0
+      affectedRows: result.rowsAffected?.[0] || 0,
+      recordset: result.recordset || [],
     };
   } else if (queryType === 'update' || queryType === 'delete') {
-    return { affectedRows: result.rowsAffected[0] || 0 };
-  } else {
-    return result;
+    return { affectedRows: result.rowsAffected?.[0] || 0, recordset: result.recordset || [] };
   }
+  return result;
 }
 
 module.exports = {
-  // === 1️⃣ Kirim Email Reset Password ===
+  // === 1. Kirim Email Reset Password ===
   sendResetEmail: async (email) => {
     try {
       // Cek user
       const users = await queryAsync('SELECT id, email FROM users WHERE email = ?', [email]);
-      const rows = users.recordset;
+      const rows = users.recordset || [];
       if (rows.length === 0) {
         return { success: false, message: 'Email tidak ditemukan' };
       }
@@ -57,17 +49,12 @@ module.exports = {
       const token = crypto.randomBytes(32).toString('hex');
       const expireAt = new Date(Date.now() + 60 * 60 * 1000); // 1 jam ke depan
 
-      // 🔄 Upsert pakai MERGE
+      // Upsert untuk MariaDB/MySQL
       await queryAsync(
         `
-        MERGE password_resets AS target
-        USING (SELECT @p0 AS user_id, @p1 AS token, @p2 AS expire_at) AS source
-        ON target.user_id = source.user_id
-        WHEN MATCHED THEN
-          UPDATE SET token = source.token, expire_at = source.expire_at
-        WHEN NOT MATCHED THEN
-          INSERT (user_id, token, expire_at)
-          VALUES (source.user_id, source.token, source.expire_at);
+        INSERT INTO password_resets (user_id, token, expire_at)
+        VALUES (?, ?, ?)
+        ON DUPLICATE KEY UPDATE token = VALUES(token), expire_at = VALUES(expire_at)
         `,
         [user.id, token, expireAt]
       );
@@ -90,29 +77,29 @@ module.exports = {
     }
   },
 
-  // === 2️⃣ Verifikasi Token ===
+  // === 2. Verifikasi Token ===
   verifyToken: async (token) => {
     try {
       const result = await queryAsync(
-        `SELECT * FROM password_resets WHERE token = ? AND expire_at > GETDATE()`,
+        `SELECT * FROM password_resets WHERE token = ? AND expire_at > NOW()`,
         [token]
       );
-      return result.recordset.length > 0;
+      return (result.recordset || []).length > 0;
     } catch (err) {
       console.error('verifyToken error:', err);
       return false;
     }
   },
 
-  // === 3️⃣ Reset Password ===
+  // === 3. Reset Password ===
   resetPassword: async (token, newPassword) => {
     try {
       const result = await queryAsync(
-        `SELECT * FROM password_resets WHERE token = ? AND expire_at > GETDATE()`,
+        `SELECT * FROM password_resets WHERE token = ? AND expire_at > NOW()`,
         [token]
       );
 
-      const rows = result.recordset;
+      const rows = result.recordset || [];
       if (rows.length === 0) {
         return { success: false, message: 'Token tidak valid atau sudah kadaluarsa' };
       }

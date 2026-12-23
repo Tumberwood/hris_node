@@ -1,4 +1,4 @@
-const db = require('../../utils/db');
+﻿const db = require('../../utils/db');
 const bcrypt = require('bcryptjs');  // tambah require bcryptjs
 
 async function queryAsync(sql, params = []) {
@@ -11,17 +11,11 @@ async function queryAsync(sql, params = []) {
     let paramIndex = 0;
     let sqlFixed = sql.replace(/\?/g, () => `@p${paramIndex++}`);
 
-    // Jika query INSERT dan belum ada OUTPUT, tambahkan OUTPUT INSERTED.id
-    if (/^\s*insert/i.test(sql) && !/OUTPUT\s+INSERTED/i.test(sql)) {
-      // Temukan posisi "VALUES" dan sisipkan OUTPUT INSERTED.id AS insertId sebelum VALUES
-      sqlFixed = sqlFixed.replace(/values/i, 'OUTPUT INSERTED.id AS insertId VALUES');
-    }
-
     const result = await request.query(sqlFixed);
 
-    // assign insertId agar lebih mudah
-    if (/insert/i.test(sqlFixed) && /OUTPUT\s+INSERTED\.id/i.test(sqlFixed)) {
-      result.insertId = result.recordset?.[0]?.insertId ?? null;
+    // Ambil insertId jika ada
+    if (/insert/i.test(sqlFixed)) {
+      result.insertId = result.insertId ?? result.recordset?.[0]?.insertId ?? null;
     }
 
     return result;
@@ -42,7 +36,7 @@ exports.getData = async () => {
       FROM users a
       LEFT JOIN m_karyawan k on k.kd_karyawan = a.kd_karyawan
       LEFT JOIN (
-          SELECT c.id_users, STRING_AGG(d.nama, ', ') AS permissions_nama
+          SELECT c.id_users, GROUP_CONCAT(d.nama SEPARATOR ', ') AS permissions_nama
           FROM users_permissions c
           JOIN permissions d ON d.id = c.id_permissions AND d.is_active = 1
           GROUP BY c.id_users
@@ -216,3 +210,4 @@ exports.select2_users = async () => {
   `);
   return { select2_users: rows };
 };
+
