@@ -3,3 +3,8 @@
 
 # Abaikan folder node_modules
 /node_modules/
+
+# Abaikan file environment (kredensial)
+.env
+.env.*
+!.env.example
