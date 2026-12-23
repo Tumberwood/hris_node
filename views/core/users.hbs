@@ -181,7 +181,7 @@
                     
                           <div class="form-group">
                             <label>Nama Karyawan</label>
-                            <select name="kd_karyawan" id="userskd_karyawan"
+                            <select name="id_m_karyawan" id="usersid_m_karyawan"
                             data-url="/api/data/m_karyawan/select2_m_karyawan" class="form-control select2bs4" style="width: 100%;">
                               <option value="0"></option>
                             </select>
@@ -708,7 +708,7 @@
   const configs = [
     {
       name: "users", //table users
-      fields: ['username', 'name', 'email', 'password', 'permissions[]', 'is_solusi', 'kd_karyawan'], //fieldnya
+      fields: ['username', 'name', 'email', 'password', 'permissions[]', 'is_solusi', 'id_m_karyawan'], //fieldnya
       addUrl: "/users",
       nonaktifUrlPrefix: "/users/nonaktif/",
       set_focus: 'name', //Set Focus Form

@@ -87,23 +87,12 @@ exports.insertData = async (data, userId) => {
   const { is_solusi, start_at,nama, hris_menus = [] } = data;
 
   try {
-    const row = await queryAsync(`
-      SELECT
-        COUNT(a.id) + 1 c_id
-      FROM permissions a
-      WHERE a.is_active = 1`
-    );
-    
-    console.log(hris_menus);
-    console.log(row.recordset[0].c_id);
-    var id_increment = row.recordset[0].c_id;
-
     const result = await queryAsync(
-      'INSERT INTO permissions (id, is_solusi, start_at,nama) VALUES (?,?,?,?)',
-      [id_increment, is_solusi, start_at,nama]
+      'INSERT INTO permissions (is_solusi, start_at, nama) VALUES (?,?,?)',
+      [is_solusi, start_at, nama]
     );
 
-    const permissionsId = id_increment;
+    const permissionsId = result.insertId;
 
     // Insert permission relationships
     if (hris_menus.length > 0) {

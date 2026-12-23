@@ -46,34 +46,24 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_simbol_presensi as id
+      a.id as id
     FROM m_simbol_presensi as a
     ${where}
-    ORDER BY a.kd_simbol_presensi ASC
+    ORDER BY a.id ASC
   `);
   return { m_simbol_presensi_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_simbol_presensi WHERE kd_simbol_presensi = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_simbol_presensi WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
-exports.insertData = async (data, userId) => {
-  
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_simbol_presensi AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_simbol_presensi a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';  
+exports.insertData = async (data, userId) => {  
 
   const insert_data = {
-    kd_simbol_presensi: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_simbol_presensi: data.nama_simbol_presensi,
@@ -104,25 +94,25 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_simbol_presensi SET ${setClause} WHERE kd_simbol_presensi = ?`;
+  const sql = `UPDATE m_simbol_presensi SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_simbol_presensi' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_simbol_presensi WHERE kd_simbol_presensi = ?', [id]);
+  await queryAsync('DELETE FROM m_simbol_presensi WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_simbol_presensi SET is_active = 0 WHERE kd_simbol_presensi = ?', [id]);
+  await queryAsync('UPDATE m_simbol_presensi SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_simbol_presensi' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_simbol_presensi SET is_active = 1 WHERE kd_simbol_presensi = ?', [id]);
+  await queryAsync('UPDATE m_simbol_presensi SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_simbol_presensi
@@ -138,18 +128,18 @@ exports.select2_m_simbol_presensi = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_simbol_presensi AS id,
+        a.id AS id,
         a.kode AS nama
       FROM m_simbol_presensi a
       WHERE
             (
               a.is_active = 1
-              OR a.kd_simbol_presensi = ?
+              OR a.id = ?
             )
 
         AND (
               a.kode LIKE CONCAT('%', ?, '%')
-              OR a.kd_simbol_presensi = ?
+              OR a.id = ?
             )
 
       ORDER BY a.kode ASC

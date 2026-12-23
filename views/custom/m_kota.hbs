@@ -91,7 +91,7 @@
 
                           <div class="form-group">
                             <label>Provinsi</label>
-                            <select name="kd_provinsi" id="m_kotaKd_provinsi" 
+                            <select name="id_m_provinsi" id="m_kotaId_m_provinsi" 
                               data-url="/api/data/m_kota/select2_m_provinsi"
                               class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
@@ -134,14 +134,14 @@
       name: "m_kota", //table m_kota
       fields: [
         'nama_kota',
-        'kd_provinsi',
+        'id_m_provinsi',
       ], //fieldnya
       addUrl: "/m_kota",
       nonaktifUrlPrefix: "/m_kota/nonaktif/",
       set_focus: 'nama_kota', //Set Focus Form
       columns: 
       [
-        { data: 'kd_kota', visible: false },
+        { data: 'id', visible: false },
         { data: 'nama_kota' },
         { data: 'provinsi' },
         {

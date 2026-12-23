@@ -51,35 +51,24 @@ exports.getData = async (data = {}) => {
     SELECT 
       a.* ,
       DATE_FORMAT(a.tanggal, '%d %b %Y') tgl,
-      a.kd_gaji_pkwt as id
+      a.id as id
     FROM m_gaji_pkwt as a
     ${where}
-    ORDER BY a.kd_gaji_pkwt ASC
+    ORDER BY a.id ASC
   `);
   return { m_gaji_pkwt_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_gaji_pkwt WHERE kd_gaji_pkwt = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_gaji_pkwt WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
-exports.insertData = async (data, userId) => {
-  
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_gaji_pkwt AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_gaji_pkwt a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';  
+exports.insertData = async (data, userId) => {  
 
-  const insert_data = {
-    kd_gaji_pkwt: id_increment,
-    created_by: userId,
+  const insert_data = {    created_by: userId,
     start_at: data.start_at,
     gaji: data.gaji,
     keterangan: data.keterangan,
@@ -109,23 +98,23 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_gaji_pkwt SET ${setClause} WHERE kd_gaji_pkwt = ?`;
+  const sql = `UPDATE m_gaji_pkwt SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_gaji_pkwt' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_gaji_pkwt WHERE kd_gaji_pkwt = ?', [id]);
+  await queryAsync('DELETE FROM m_gaji_pkwt WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_gaji_pkwt SET is_active = 0 WHERE kd_gaji_pkwt = ?', [id]);
+  await queryAsync('UPDATE m_gaji_pkwt SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_gaji_pkwt' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_gaji_pkwt SET is_active = 1 WHERE kd_gaji_pkwt = ?', [id]);
+  await queryAsync('UPDATE m_gaji_pkwt SET is_active = 1 WHERE id = ?', [id]);
 };

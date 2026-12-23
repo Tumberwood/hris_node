@@ -1,0 +1,2112 @@
+{
+  "masters": {
+    "m_agama": "kd_agama",
+    "m_bahasa": "kd_bahasa",
+    "m_bank": "kd_bank",
+    "m_bank_group": "kd_bank_group",
+    "m_cabang": "kd_cabang",
+    "m_company": "kd_company",
+    "m_cuti": "kd_cuti",
+    "m_departement": "kd_departement",
+    "m_direktorat": "kd_direktorat",
+    "m_divisi": "kd_divisi",
+    "m_fasilitas": "kd_m_fasilitas",
+    "m_fasilitas_karyawan": "kd_fasilitas_karyawan",
+    "m_gaji_pkwt": "kd_gaji_pkwt",
+    "m_golongan_karyawan": "kd_golongan_karyawan",
+    "m_jabatan": "kd_jabatan",
+    "m_jenis_cuti": "kd_jenis_cuti",
+    "m_jenis_izin": "kd_jenis_izin",
+    "m_jenis_karyawan": "kd_jenis_karyawan",
+    "m_jenis_pekerjaan_unit_01": "kd_jenis_pekerjaan_unit_01",
+    "m_kapasitas_unit": "kd_kapasitas_unit",
+    "m_kapasitas_unit_detail": "kd_kapasitas_unit_detail",
+    "m_karyawan": "kd_karyawan",
+    "m_karyawan_anak": "kd_karyawan_anak",
+    "m_karyawan_bahasa": "kd_karyawan_bahasa",
+    "m_karyawan_gaji": "kd_karyawan_gaji",
+    "m_karyawan_kursus": "kd_karyawan_kursus",
+    "m_karyawan_lisensi": "kd_karyawan_lisensi",
+    "m_karyawan_pendidikan": "kd_karyawan_pendidikan",
+    "m_karyawan_pergerakan": "kd_karyawan_pergerakan",
+    "m_karyawan_riwayat_pekerjaan": "kd_karyawan_riwayat_pekerjaan",
+    "m_karyawan_susunan_keluarga": "kd_karyawan_susunan_keluarga",
+    "m_karyawan_teknologi": "kd_karyawan_teknologi",
+    "m_karyawan_training": "kd_karyawan_training",
+    "m_kategori_jabatan": "kd_kategori_jabatan",
+    "m_kota": "kd_kota",
+    "m_level_karyawan": "kd_level_karyawan",
+    "m_lokasi": "kd_lokasi",
+    "m_lokasi_kategori": "kd_lokasi_kategori",
+    "m_lokasi_penerimaan_karyawan": "kd_lokasi_penerimaan_karyawan",
+    "m_pendidikan": "kd_pendidikan",
+    "m_provinsi": "kd_provinsi",
+    "m_roster_kerja": "kd_roster_kerja",
+    "m_section": "kd_section",
+    "m_shift": "kd_shift",
+    "m_shift_cabang": "kd_shift_cabang",
+    "m_shift_detail": "kd_shift_detail",
+    "m_shift_jabatan": "kd_shift_jabatan",
+    "m_simbol_presensi": "kd_simbol_presensi",
+    "m_status_karyawan": "kd_status_karyawan",
+    "m_status_pajak": "kd_status_pajak",
+    "m_sub_departement": "kd_sub_departement",
+    "m_sub_golongan_karyawan": "kd_sub_golongan_karyawan",
+    "m_unit_dibawa": "kd_unit_dibawa",
+    "user_master": "kd_user"
+  },
+  "columns": [
+    {
+      "table": "hris_cuti",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_cuti",
+      "old": "kd_karyawan_pengganti",
+      "new": "id_m_karyawan_pengganti",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_cuti",
+      "old": "kd_jenis_cuti",
+      "new": "id_m_jenis_cuti",
+      "refTable": "m_jenis_cuti",
+      "isPk": false
+    },
+    {
+      "table": "hris_cuti_lapangan",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_cuti_lapangan",
+      "old": "kd_karyawan_pengganti",
+      "new": "id_m_karyawan_pengganti",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_cuti_lapangan",
+      "old": "kd_jenis_cuti",
+      "new": "id_m_jenis_cuti",
+      "refTable": "m_jenis_cuti",
+      "isPk": false
+    },
+    {
+      "table": "hris_izin",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_izin",
+      "old": "kd_jenis_izin",
+      "new": "id_m_jenis_izin",
+      "refTable": "m_jenis_izin",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_karyawan_atasan_l",
+      "new": "id_m_karyawan_atasan_l",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_karyawan_atasan_tl",
+      "new": "id_m_karyawan_atasan_tl",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_departement",
+      "new": "id_m_departement",
+      "refTable": "m_departement",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_jabatan",
+      "new": "id_m_jabatan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_level_karyawan",
+      "new": "id_m_level_karyawan",
+      "refTable": "m_level_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_status_karyawan",
+      "new": "id_m_status_karyawan",
+      "refTable": "m_status_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_kontrak_kerja",
+      "old": "kd_kota_poh",
+      "new": "id_m_kota_poh",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_departement",
+      "new": "id_m_departement",
+      "refTable": "m_departement",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_jabatan",
+      "new": "id_m_jabatan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_level_karyawan",
+      "new": "id_m_level_karyawan",
+      "refTable": "m_level_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_rekomendasi_kontrak",
+      "old": "kd_status_karyawan",
+      "new": "id_m_status_karyawan",
+      "refTable": "m_status_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_sign_kontrak",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "hris_sign_kontrak",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_ubah_atasan",
+      "old": "kd_karyawan_lama",
+      "new": "id_m_karyawan_lama",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_ubah_atasan",
+      "old": "kd_karyawan_baru",
+      "new": "id_m_karyawan_baru",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_ubah_atasan_tl",
+      "old": "kd_karyawan_lama",
+      "new": "id_m_karyawan_lama",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "hris_ubah_atasan_tl",
+      "old": "kd_karyawan_baru",
+      "new": "id_m_karyawan_baru",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_agama",
+      "old": "kd_agama",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_agama",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_agama",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bahasa",
+      "old": "kd_bahasa",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_bahasa",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bahasa",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_bank",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_bank_group",
+      "new": "id_m_bank_group",
+      "refTable": "m_bank_group",
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_mata_uang",
+      "new": "id_mata_uang",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_akun",
+      "new": "id_akun",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_akun_biaya_administrasi",
+      "new": "id_akun_biaya_administrasi",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bank",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bank_group",
+      "old": "kd_bank_group",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_bank_group",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_bank_group",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_cabang",
+      "old": "kd_cabang",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_cabang",
+      "old": "kd_kota",
+      "new": "id_m_kota",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_cabang",
+      "old": "kd_company",
+      "new": "id_m_company",
+      "refTable": "m_company",
+      "isPk": false
+    },
+    {
+      "table": "m_cabang",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_cabang",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_company",
+      "old": "kd_company",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_company",
+      "old": "kd_kota",
+      "new": "id_m_kota",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_company",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_company",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_cuti",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_pil_jenis_kelamin",
+      "new": "id_pil_jenis_kelamin",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_kode_absen",
+      "new": "id_kode_absen",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_pil_jenis_history_karyawan",
+      "new": "id_pil_jenis_history_karyawan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_cuti",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_departement",
+      "old": "kd_departement",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_departement",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "m_departement",
+      "old": "kd_cost_center",
+      "new": "id_cost_center",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_departement",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_departement",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_direktorat",
+      "old": "kd_direktorat",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_direktorat",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_direktorat",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_divisi",
+      "old": "kd_divisi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_divisi",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_divisi",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas",
+      "old": "kd_m_fasilitas",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_fasilitas",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_fasilitas_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_pil_persen_uang_makan",
+      "new": "id_pil_persen_uang_makan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_pil_persen_insentif_bulanan",
+      "new": "id_pil_persen_insentif_bulanan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_pil_persen_jamsostek",
+      "new": "id_pil_persen_jamsostek",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_pil_persen_penggantian_kacamata",
+      "new": "id_pil_persen_penggantian_kacamata",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_fasilitas_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_gaji_pkwt",
+      "old": "kd_gaji_pkwt",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_gaji_pkwt",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_gaji_pkwt",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_golongan_karyawan",
+      "old": "kd_golongan_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_golongan_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_golongan_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jabatan",
+      "old": "kd_jabatan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_jabatan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jabatan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jabatan",
+      "old": "kd_jabatan_atasan",
+      "new": "id_m_jabatan_atasan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_jabatan",
+      "old": "kd_kategori_jabatan",
+      "new": "id_m_kategori_jabatan",
+      "refTable": "m_kategori_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_cuti",
+      "old": "kd_jenis_cuti",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_jenis_cuti",
+      "old": "kd_simbol_presensi",
+      "new": "id_m_simbol_presensi",
+      "refTable": "m_simbol_presensi",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_izin",
+      "old": "kd_jenis_izin",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_jenis_izin",
+      "old": "kd_simbol_presensi",
+      "new": "id_m_simbol_presensi",
+      "refTable": "m_simbol_presensi",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_karyawan",
+      "old": "kd_jenis_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_jenis_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_pekerjaan_unit_01",
+      "old": "kd_jenis_pekerjaan_unit_01",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_jenis_pekerjaan_unit_01",
+      "old": "kd_jenis_pekerjaan_unit_type",
+      "new": "id_jenis_pekerjaan_unit_type",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_pekerjaan_unit_01",
+      "old": "kd_pil_status_maintenace_unit",
+      "new": "id_pil_status_maintenace_unit",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_pekerjaan_unit_01",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_jenis_pekerjaan_unit_01",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kapasitas_unit",
+      "old": "kd_kapasitas_unit",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_kapasitas_unit",
+      "old": "kd_model_unit",
+      "new": "id_model_unit",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_kapasitas_unit",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kapasitas_unit",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kapasitas_unit_detail",
+      "old": "kd_kapasitas_unit_detail",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_kapasitas_unit_detail",
+      "old": "kd_kapasitas_unit",
+      "new": "id_m_kapasitas_unit",
+      "refTable": "m_kapasitas_unit",
+      "isPk": false
+    },
+    {
+      "table": "m_kapasitas_unit_detail",
+      "old": "kd_material_loading",
+      "new": "id_material_loading",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_jenis_kelamin",
+      "new": "id_pil_jenis_kelamin",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_agama",
+      "new": "id_m_agama",
+      "refTable": "m_agama",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_kota",
+      "new": "id_m_kota",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_provinsi",
+      "new": "id_m_provinsi",
+      "refTable": "m_provinsi",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_company",
+      "new": "id_m_company",
+      "refTable": "m_company",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_jenis_karyawan",
+      "new": "id_m_jenis_karyawan",
+      "refTable": "m_jenis_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_departement",
+      "new": "id_m_departement",
+      "refTable": "m_departement",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_sub_departement",
+      "new": "id_m_sub_departement",
+      "refTable": "m_sub_departement",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_seksi_pekerjaan",
+      "new": "id_seksi_pekerjaan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_jabatan",
+      "new": "id_m_jabatan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_level_karyawan",
+      "new": "id_m_level_karyawan",
+      "refTable": "m_level_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pendidikan",
+      "new": "id_m_pendidikan",
+      "refTable": "m_pendidikan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_cabang_penerimaan",
+      "new": "id_m_cabang_penerimaan",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_cost_center",
+      "new": "id_cost_center",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_jenis_history_karyawan",
+      "new": "id_pil_jenis_history_karyawan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_status_pernikahan",
+      "new": "id_pil_status_pernikahan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_warga_negara",
+      "new": "id_warga_negara",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_bank_group",
+      "new": "id_m_bank_group",
+      "refTable": "m_bank_group",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_jenis_pembayaran_gaji",
+      "new": "id_pil_jenis_pembayaran_gaji",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_jenis_tempat_tinggal",
+      "new": "id_pil_jenis_tempat_tinggal",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_hub_dgn_karyawan_ahli_waris",
+      "new": "id_pil_hub_dgn_karyawan_ahli_waris",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_pil_jenis_kendaraan_parkir",
+      "new": "id_pil_jenis_kendaraan_parkir",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_golongan_gaji",
+      "new": "id_golongan_gaji",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_akun_karyawan_pinjaman",
+      "new": "id_akun_karyawan_pinjaman",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_akun_karyawan_pribadi",
+      "new": "id_akun_karyawan_pribadi",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_karyawan_atasan_l",
+      "new": "id_m_karyawan_atasan_l",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_karyawan_atasan_tl",
+      "new": "id_m_karyawan_atasan_tl",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_section",
+      "new": "id_m_section",
+      "refTable": "m_section",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_status_karyawan",
+      "new": "id_m_status_karyawan",
+      "refTable": "m_status_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_golongan_karyawan",
+      "new": "id_m_golongan_karyawan",
+      "refTable": "m_golongan_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_sub_golongan_karyawan",
+      "new": "id_m_sub_golongan_karyawan",
+      "refTable": "m_sub_golongan_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_status_pajak",
+      "new": "id_m_status_pajak",
+      "refTable": "m_status_pajak",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_kota_poh",
+      "new": "id_m_kota_poh",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_kota_poo",
+      "new": "id_m_kota_poo",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_kota_pendidikan",
+      "new": "id_m_kota_pendidikan",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_jabatan_assign",
+      "new": "id_m_jabatan_assign",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_kategori_jabatan",
+      "new": "id_m_kategori_jabatan",
+      "refTable": "m_kategori_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_cabang_costing",
+      "new": "id_m_cabang_costing",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_unit",
+      "new": "id_unit",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan",
+      "old": "kd_roster_kerja",
+      "new": "id_m_roster_kerja",
+      "refTable": "m_roster_kerja",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_karyawan_anak",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_pil_jenis_kelamin_anak",
+      "new": "id_pil_jenis_kelamin_anak",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_pendidikan_terakhir_anak",
+      "new": "id_m_pendidikan_terakhir_anak",
+      "refTable": "m_pendidikan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_pekerjaan_anak",
+      "new": "id_pekerjaan_anak",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_anak",
+      "old": "kd_jabatan_anak",
+      "new": "id_m_jabatan_anak",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_bahasa",
+      "old": "kd_karyawan_bahasa",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_bahasa",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_bahasa",
+      "old": "kd_bahasa",
+      "new": "id_m_bahasa",
+      "refTable": "m_bahasa",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_gaji",
+      "old": "kd_karyawan_gaji",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_gaji",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_gaji",
+      "old": "kd_golongan_gaji_detail",
+      "new": "id_golongan_gaji_detail",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_gaji",
+      "old": "kd_komponen_gaji",
+      "new": "id_komponen_gaji",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_kursus",
+      "old": "kd_karyawan_kursus",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_kursus",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_kursus",
+      "old": "kd_pil_jenis_kursus",
+      "new": "id_pil_jenis_kursus",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_kursus",
+      "old": "kd_kota_kursus",
+      "new": "id_m_kota_kursus",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_lisensi",
+      "old": "kd_karyawan_lisensi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_lisensi",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pendidikan",
+      "old": "kd_karyawan_pendidikan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_pendidikan",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pendidikan",
+      "old": "kd_pendidikan",
+      "new": "id_m_pendidikan",
+      "refTable": "m_pendidikan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pendidikan",
+      "old": "kd_fakultas_pendidikan",
+      "new": "id_fakultas_pendidikan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pendidikan",
+      "old": "kd_kota_sekolah",
+      "new": "id_m_kota_sekolah",
+      "refTable": "m_kota",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_karyawan_pergerakan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_company",
+      "new": "id_m_company",
+      "refTable": "m_company",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_jabatan",
+      "new": "id_m_jabatan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_departement",
+      "new": "id_m_departement",
+      "refTable": "m_departement",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_sub_departement",
+      "new": "id_m_sub_departement",
+      "refTable": "m_sub_departement",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_level_karyawan",
+      "new": "id_m_level_karyawan",
+      "refTable": "m_level_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_section",
+      "new": "id_m_section",
+      "refTable": "m_section",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_jenis_karyawan",
+      "new": "id_m_jenis_karyawan",
+      "refTable": "m_jenis_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_status_karyawan",
+      "new": "id_m_status_karyawan",
+      "refTable": "m_status_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_golongan_karyawan",
+      "new": "id_m_golongan_karyawan",
+      "refTable": "m_golongan_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_sub_golongan_karyawan",
+      "new": "id_m_sub_golongan_karyawan",
+      "refTable": "m_sub_golongan_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_karyawan_atasan_l",
+      "new": "id_m_karyawan_atasan_l",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_karyawan_atasan_tl",
+      "new": "id_m_karyawan_atasan_tl",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_pergerakan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_riwayat_pekerjaan",
+      "old": "kd_karyawan_riwayat_pekerjaan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_riwayat_pekerjaan",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_riwayat_pekerjaan",
+      "old": "kd_jenis_usaha_perusahaan",
+      "new": "id_jenis_usaha_perusahaan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_karyawan_susunan_keluarga",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_pil_susunan_keluarga",
+      "new": "id_pil_susunan_keluarga",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_pendidikan",
+      "new": "id_m_pendidikan",
+      "refTable": "m_pendidikan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_pekerjaan",
+      "new": "id_pekerjaan",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_susunan_keluarga",
+      "old": "kd_pil_jenis_kelamin",
+      "new": "id_pil_jenis_kelamin",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_teknologi",
+      "old": "kd_karyawan_teknologi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_teknologi",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_teknologi",
+      "old": "kd_jenis_program",
+      "new": "id_jenis_program",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_karyawan_training",
+      "old": "kd_karyawan_training",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_karyawan_training",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "m_kategori_jabatan",
+      "old": "kd_kategori_jabatan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_kategori_jabatan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kategori_jabatan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kota",
+      "old": "kd_kota",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_kota",
+      "old": "kd_provinsi",
+      "new": "id_m_provinsi",
+      "refTable": "m_provinsi",
+      "isPk": false
+    },
+    {
+      "table": "m_kota",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_kota",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_level_karyawan",
+      "old": "kd_level_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_level_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_level_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_lokasi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_lokasi_kategori",
+      "new": "id_m_lokasi_kategori",
+      "refTable": "m_lokasi_kategori",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_lokasi_sub",
+      "new": "id_lokasi_sub",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_gudang",
+      "new": "id_gudang",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_rak",
+      "new": "id_rak",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi_kategori",
+      "old": "kd_lokasi_kategori",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_lokasi_kategori",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi_kategori",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi_penerimaan_karyawan",
+      "old": "kd_lokasi_penerimaan_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_lokasi_penerimaan_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_lokasi_penerimaan_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_pendidikan",
+      "old": "kd_pendidikan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_pendidikan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_pendidikan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_provinsi",
+      "old": "kd_provinsi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_provinsi",
+      "old": "kd_negara",
+      "new": "id_negara",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_provinsi",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_provinsi",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_roster_kerja",
+      "old": "kd_roster_kerja",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_roster_kerja",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_roster_kerja",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_section",
+      "old": "kd_section",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_section",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_section",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_shift",
+      "old": "kd_shift",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_shift",
+      "old": "kd_kode_absen_diatas_durasi",
+      "new": "id_kode_absen_diatas_durasi",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_shift",
+      "old": "kd_kode_absen_dibawah_durasi",
+      "new": "id_kode_absen_dibawah_durasi",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_shift",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_shift",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_cabang",
+      "old": "kd_shift_cabang",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_shift_cabang",
+      "old": "kd_shift",
+      "new": "id_m_shift",
+      "refTable": "m_shift",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_cabang",
+      "old": "kd_cabang",
+      "new": "id_m_cabang",
+      "refTable": "m_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_detail",
+      "old": "kd_shift_detail",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_shift_detail",
+      "old": "kd_shift_cabang",
+      "new": "id_m_shift_cabang",
+      "refTable": "m_shift_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_detail",
+      "old": "kd_shift_jabatan",
+      "new": "id_m_shift_jabatan",
+      "refTable": "m_shift_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_detail",
+      "old": "kd_shift",
+      "new": "id_m_shift",
+      "refTable": "m_shift",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_detail",
+      "old": "kd_pil_hari",
+      "new": "id_pil_hari",
+      "refTable": null,
+      "isPk": false
+    },
+    {
+      "table": "m_shift_jabatan",
+      "old": "kd_shift_jabatan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_shift_jabatan",
+      "old": "kd_shift_cabang",
+      "new": "id_m_shift_cabang",
+      "refTable": "m_shift_cabang",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_jabatan",
+      "old": "kd_shift",
+      "new": "id_m_shift",
+      "refTable": "m_shift",
+      "isPk": false
+    },
+    {
+      "table": "m_shift_jabatan",
+      "old": "kd_jabatan",
+      "new": "id_m_jabatan",
+      "refTable": "m_jabatan",
+      "isPk": false
+    },
+    {
+      "table": "m_simbol_presensi",
+      "old": "kd_simbol_presensi",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_simbol_presensi",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_simbol_presensi",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_status_karyawan",
+      "old": "kd_status_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_status_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_status_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_status_pajak",
+      "old": "kd_status_pajak",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_status_pajak",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_status_pajak",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_departement",
+      "old": "kd_sub_departement",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_sub_departement",
+      "old": "kd_divisi",
+      "new": "id_m_divisi",
+      "refTable": "m_divisi",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_departement",
+      "old": "kd_departement",
+      "new": "id_m_departement",
+      "refTable": "m_departement",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_departement",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_departement",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_golongan_karyawan",
+      "old": "kd_sub_golongan_karyawan",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_sub_golongan_karyawan",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_sub_golongan_karyawan",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_unit_dibawa",
+      "old": "kd_unit_dibawa",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "m_unit_dibawa",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "m_unit_dibawa",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "users",
+      "old": "kd_karyawan",
+      "new": "id_m_karyawan",
+      "refTable": "m_karyawan",
+      "isPk": false
+    },
+    {
+      "table": "user_master",
+      "old": "kd_user",
+      "new": "id",
+      "refTable": null,
+      "isPk": true
+    },
+    {
+      "table": "user_master",
+      "old": "kd_user_input",
+      "new": "id_user_master_input",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "user_master",
+      "old": "kd_user_update",
+      "new": "id_user_master_update",
+      "refTable": "user_master",
+      "isPk": false
+    },
+    {
+      "table": "users",
+      "old": "id_user_master",
+      "new": "id_user_master",
+      "refTable": "user_master",
+      "isPk": false,
+      "legacyIdColumn": true
+    }
+  ]
+}

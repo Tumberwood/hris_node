@@ -46,17 +46,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_company as id
+      a.id as id
     FROM m_company as a
     ${where}
-    ORDER BY a.kd_company ASC
+    ORDER BY a.id ASC
   `);
   return { m_company_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_company WHERE kd_company = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_company WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -65,20 +65,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_company } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_company AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_company a
-    `
-  );
-  
-  
-  const id_increment = row[0].c_id;
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_company (kd_company, created_by, start_at, nama_company) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_company]
+    'INSERT INTO m_company (created_by, start_at, nama_company) VALUES (?,?,?)',
+    [userId, start_at, nama_company]
   );
   const insertId = result.insertId;
 
@@ -89,7 +79,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_company } = data;
   await queryAsync(
-    'UPDATE m_company SET start_at = ?, nama_company = ? WHERE kd_company = ?',
+    'UPDATE m_company SET start_at = ?, nama_company = ? WHERE id = ?',
     [start_at, nama_company, id]
   );
   return { id, table: 'm_company' };
@@ -97,18 +87,18 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_company WHERE kd_company = ?', [id]);
+  await queryAsync('DELETE FROM m_company WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_company SET is_active = 0 WHERE kd_company = ?', [id]);
+  await queryAsync('UPDATE m_company SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_company' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_company SET is_active = 1 WHERE kd_company = ?', [id]);
+  await queryAsync('UPDATE m_company SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_company
@@ -123,13 +113,13 @@ exports.select2_m_company = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_company as id,
+        a.id as id,
         a.nama_company as nama
       FROM m_company a
       WHERE a.is_active = 1
         AND (
               a.nama_company LIKE CONCAT('%', ?, '%')
-              OR a.kd_company = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_company ASC
       LIMIT ? OFFSET ?

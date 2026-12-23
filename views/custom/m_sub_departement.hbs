@@ -92,7 +92,7 @@
                           
                           <div class="form-group">
                             <label>Divisi</label>
-                            <select name="kd_divisi" id="m_sub_departementKd_divisi" 
+                            <select name="id_m_divisi" id="m_sub_departementId_m_divisi" 
                               data-url="/api/data/m_divisi/select2_m_divisi"
                               class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
@@ -101,7 +101,7 @@
 
                           <div class="form-group">
                             <label>Departemen</label>
-                            <select name="kd_departement" id="m_sub_departementKd_departement" 
+                            <select name="id_m_departement" id="m_sub_departementId_m_departement" 
                               data-url="/api/data/m_departement/select2_m_departement"
                               class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
@@ -144,15 +144,15 @@
       name: "m_sub_departement", //table m_sub_departement
       fields: [
         'nama_sub_departement',
-        'kd_divisi',
-        'kd_departement',
+        'id_m_divisi',
+        'id_m_departement',
       ], //fieldnya
       addUrl: "/m_sub_departement",
       nonaktifUrlPrefix: "/m_sub_departement/nonaktif/",
       set_focus: 'nama_sub_departement', //Set Focus Form
       columns: 
       [
-        { data: 'kd_sub_departement', visible: false },
+        { data: 'id', visible: false },
         { data: 'nama_sub_departement' },
         { data: 'divisi' },
         { data: 'departemen' },

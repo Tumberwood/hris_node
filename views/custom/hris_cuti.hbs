@@ -87,7 +87,7 @@
                           <div class="row">
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
-                              <select name="kd_karyawan" id="hris_cutiKd_karyawan"
+                              <select name="id_m_karyawan" id="hris_cutiId_m_karyawan"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -95,7 +95,7 @@
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_jenis_cuti">Jenis Cuti</label>
-                              <select name="kd_jenis_cuti" id="hris_cutikd_jenis_cuti"
+                              <select name="id_m_jenis_cuti" id="hris_cutiid_m_jenis_cuti"
                                 data-url="/api/data/m_jenis_cuti/select2_m_jenis_cuti"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -124,7 +124,7 @@
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Pengganti</label>
-                              <select name="kd_karyawan_pengganti" id="hris_cutiKd_karyawan_pengganti"
+                              <select name="id_m_karyawan_pengganti" id="hris_cutiId_m_karyawan_pengganti"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;">
                                 <option value="0"></option>
@@ -188,9 +188,9 @@
     {
       name: "hris_cuti", //table hris_cuti
       fields: [
-        'kd_karyawan',
-        'kd_karyawan_pengganti',
-        'kd_jenis_cuti',
+        'id_m_karyawan',
+        'id_m_karyawan_pengganti',
+        'id_m_jenis_cuti',
         'tanggal_awal',
         'tanggal_akhir',
         'keterangan',
@@ -228,7 +228,7 @@
     $('#hris_cutiModal').on('shown.bs.modal', async function () {
       
       await Promise.all([
-          setSelect2Value('#hris_cutiKd_karyawan', '{{kd_karyawan}}'),
+          setSelect2Value('#hris_cutiId_m_karyawan', '{{id_m_karyawan}}'),
       ]);
       
       $('#hris_cutiTanggal_awal, #hris_cutiTanggal_akhir').on('change', function () {

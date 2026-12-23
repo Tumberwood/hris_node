@@ -46,48 +46,38 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_jenis_cuti as id
+      a.id as id
     FROM m_jenis_cuti as a
     ${where}
-    ORDER BY a.kd_jenis_cuti ASC
+    ORDER BY a.id ASC
   `);
   return { m_jenis_cuti_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_jenis_cuti WHERE kd_jenis_cuti = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_jenis_cuti WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
-exports.insertData = async (data, userId) => {
-  
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_jenis_cuti AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_jenis_cuti a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';  
+exports.insertData = async (data, userId) => {  
 
   const m_simbol_presensi = await queryAsync(`
     SELECT 
       kode
     FROM m_simbol_presensi a
-    WHERE kd_simbol_presensi = ${data.kd_simbol_presensi}
+    WHERE id = ${data.id_m_simbol_presensi}
     `
   );
   
   const kode = m_simbol_presensi[0].kode || ''; 
 
   const insert_data = {
-    kd_jenis_cuti: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_jenis_cuti: data.nama_jenis_cuti,
-    kd_simbol_presensi: data.kd_simbol_presensi,
+    id_m_simbol_presensi: data.id_m_simbol_presensi,
     keterangan: data.keterangan,
     kode: kode,
     hari: data.hari,
@@ -111,7 +101,7 @@ exports.updateData = async (id, data) => {
     SELECT 
       kode
     FROM m_simbol_presensi a
-    WHERE kd_simbol_presensi = ${data.kd_simbol_presensi}
+    WHERE id = ${data.id_m_simbol_presensi}
     `
   );
   
@@ -120,7 +110,7 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: data.start_at,
     nama_jenis_cuti: data.nama_jenis_cuti,
-    kd_simbol_presensi: data.kd_simbol_presensi,
+    id_m_simbol_presensi: data.id_m_simbol_presensi,
     kode: kode,
     keterangan: data.keterangan,
     hari: data.hari,
@@ -129,25 +119,25 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_jenis_cuti SET ${setClause} WHERE kd_jenis_cuti = ?`;
+  const sql = `UPDATE m_jenis_cuti SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_jenis_cuti' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_jenis_cuti WHERE kd_jenis_cuti = ?', [id]);
+  await queryAsync('DELETE FROM m_jenis_cuti WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_jenis_cuti SET is_active = 0 WHERE kd_jenis_cuti = ?', [id]);
+  await queryAsync('UPDATE m_jenis_cuti SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_jenis_cuti' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_jenis_cuti SET is_active = 1 WHERE kd_jenis_cuti = ?', [id]);
+  await queryAsync('UPDATE m_jenis_cuti SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_jenis_cuti
@@ -163,18 +153,18 @@ exports.select2_m_jenis_cuti = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_jenis_cuti AS id,
+        a.id AS id,
         a.nama_jenis_cuti AS nama
       FROM m_jenis_cuti a
       WHERE
             (
               a.is_active = 1
-              OR a.kd_jenis_cuti = ?
+              OR a.id = ?
             )
 
         AND (
               a.nama_jenis_cuti LIKE CONCAT('%', ?, '%')
-              OR a.kd_jenis_cuti = ?
+              OR a.id = ?
             )
 
       ORDER BY a.nama_jenis_cuti ASC

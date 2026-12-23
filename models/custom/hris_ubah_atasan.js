@@ -54,8 +54,8 @@ exports.getData = async (data = {}) => {
     lama.nama_karyawan atasan_lama,
     baru.nama_karyawan atasan_baru
   FROM hris_ubah_atasan a
-  JOIN m_karyawan lama ON lama.kd_karyawan = a.kd_karyawan_lama
-  JOIN m_karyawan baru ON baru.kd_karyawan = a.kd_karyawan_baru
+  JOIN m_karyawan lama ON lama.id = a.id_m_karyawan_lama
+  JOIN m_karyawan baru ON baru.id = a.id_m_karyawan_baru
   ${where}
   ORDER BY a.id ASC
   `);
@@ -76,8 +76,8 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan_lama: data.kd_karyawan_lama,
-    kd_karyawan_baru: data.kd_karyawan_baru,
+    id_m_karyawan_lama: data.id_m_karyawan_lama,
+    id_m_karyawan_baru: data.id_m_karyawan_baru,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
   };
@@ -99,8 +99,8 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan_lama: data.kd_karyawan_lama,
-    kd_karyawan_baru: data.kd_karyawan_baru,
+    id_m_karyawan_lama: data.id_m_karyawan_lama,
+    id_m_karyawan_baru: data.id_m_karyawan_baru,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
   };
@@ -132,8 +132,8 @@ exports.aktifkanData = async (id) => {
 exports.updateAtasan = async ({ id}) => {
   var row = await queryAsync(`
     SELECT
-      kd_karyawan_lama,
-      kd_karyawan_baru
+      id_m_karyawan_lama,
+      id_m_karyawan_baru
     FROM hris_ubah_atasan a
     WHERE a.id = ${id} AND a.is_active = 1 
   `);
@@ -144,8 +144,8 @@ exports.updateAtasan = async ({ id}) => {
   try {
       await queryAsync(
           `UPDATE m_karyawan
-          SET kd_karyawan_atasan_l = ${row.recordset[0].kd_karyawan_baru}
-          WHERE kd_karyawan_atasan_l = ${row.recordset[0].kd_karyawan_lama}
+          SET id_m_karyawan_atasan_l = ${row.recordset[0].id_m_karyawan_baru}
+          WHERE id_m_karyawan_atasan_l = ${row.recordset[0].id_m_karyawan_lama}
           `
       );
 

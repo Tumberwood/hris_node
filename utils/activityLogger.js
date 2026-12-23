@@ -29,15 +29,17 @@ class ActivityLogger {
       // console.log('startOn tgl: '+startOn.format('YYYY-MM-DD HH:mm:ss'));
       // console.log('finishOn tgl: '+finishOn.format('YYYY-MM-DD HH:mm:ss'));
 
-      var query_durasi = `
+      var durasiDetik = 0;
+      if (startOn) {
+        var query_durasi = `
           SELECT TIMESTAMPDIFF(SECOND,
               CAST('${startOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME),
               CAST('${finishOn.format('YYYY-MM-DD HH:mm:ss')}' AS DATETIME)
           ) AS selisih_detik;
-      `;
-      
-      var result_durasi = await queryAsync(query_durasi);
-      var durasiDetik = result_durasi?.recordset?.[0]?.selisih_detik ?? 0;
+        `;
+        var result_durasi = await queryAsync(query_durasi);
+        durasiDetik = result_durasi?.recordset?.[0]?.selisih_detik ?? 0;
+      }
 
       const fullKeterangan = keterangan
         ? `${keterangan} | Data: ${jsonData} | Durasi: ${durasiDetik} detik`
@@ -85,19 +87,6 @@ class ActivityLogger {
         LIMIT 1
       `;
       const check = await queryAsync(checkColSql, [this.tableName]);
-
-      // Jika kolom id tidak ditemukan, cari kolom kunci lain
-      if (!check.recordset.length) {
-        // cari kolom yang diawali 'kd_'
-        const altSql = `
-          SELECT COLUMN_NAME
-          FROM INFORMATION_SCHEMA.COLUMNS
-          WHERE TABLE_NAME = @p0 AND COLUMN_NAME LIKE 'kd_%'
-          LIMIT 1
-        `;
-        const alt = await queryAsync(altSql, [this.tableName]);
-        if (alt.recordset.length) keyColumn = alt.recordset[0].COLUMN_NAME;
-      }
 
       // Query utama ambil baris
       const sql = `SELECT * FROM [${this.tableName}] WHERE [${keyColumn}] = @p1 LIMIT 1`;

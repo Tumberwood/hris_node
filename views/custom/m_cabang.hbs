@@ -105,7 +105,7 @@
 
                           <div class="form-group">
                             <label for="m_company">Company</label>
-                            <select name="kd_company" id="m_cabangKd_company"
+                            <select name="id_m_company" id="m_cabangId_m_company"
                               data-url="/api/data/m_company/select2_m_company" class="form-control select2bs4" style="width: 100%;" required>
                               <option value="0"></option>
                             </select>
@@ -154,7 +154,7 @@
       name: "m_cabang", //table m_cabang
       fields: [
         'nama_cabang',
-        'kd_company',
+        'id_m_company',
         'kode',
         'alamat',
       ], //fieldnya
@@ -163,7 +163,7 @@
       set_focus: 'nama_cabang', //Set Focus Form
       columns: 
       [
-        { data: 'kd_cabang', visible: false },
+        { data: 'id', visible: false },
         { data: 'kode' },
         { data: 'nama_cabang' },
         { data: 'company' },

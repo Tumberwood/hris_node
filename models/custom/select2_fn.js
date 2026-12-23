@@ -5,7 +5,7 @@ const moment = require('moment');
 exports.select2_m_kota = async () => {
   const rows = await db.query(`
     SELECT 
-      a.kd_kota as id,
+      a.id as id,
       a.nama_kota nama
     FROM m_kota a
     ORDER BY TRIM(a.nama_kota) ASC
@@ -17,7 +17,7 @@ exports.select2_m_kota = async () => {
 exports.select2_m_provinsi = async () => {
   const rows = await db.query(`
     SELECT 
-      a.kd_provinsi as id,
+      a.id as id,
       a.nama_provinsi nama
     FROM m_provinsi a
     ORDER BY a.nama_provinsi ASC

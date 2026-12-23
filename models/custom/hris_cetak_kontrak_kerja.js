@@ -61,13 +61,13 @@ exports.getData = async (data = {}) => {
     d.nama_cabang cabang,
     m_karyawan.nama_karyawan kandidat
   FROM hris_kontrak_kerja a
-  JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-  LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
-  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-  JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+  JOIN m_karyawan atasan_l ON atasan_l.id = a.id_m_karyawan_atasan_l
+  LEFT JOIN m_karyawan atasan_tl ON atasan_tl.id = a.id_m_karyawan_atasan_tl
+  JOIN m_karyawan ON m_karyawan.id = a.id_m_karyawan
+  JOIN m_jabatan b ON b.id = a.id_m_jabatan
+  JOIN m_cabang d ON d.id = a.id_m_cabang
   ${where}
-  AND a.kd_status_karyawan <> 3
+  AND a.id_m_status_karyawan <> 3
   ORDER BY a.id ASC
   `);
   return { hris_cetak_kontrak_kerja_table: rows };
@@ -87,20 +87,20 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
-    kd_level_karyawan: data.kd_level_karyawan,
-    kd_jabatan: data.kd_jabatan,
-    kd_cabang: data.kd_cabang,
-    kd_status_karyawan: data.kd_status_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
+    id_m_level_karyawan: data.id_m_level_karyawan,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_cabang: data.id_m_cabang,
+    id_m_status_karyawan: data.id_m_status_karyawan,
     keputusan: data.keputusan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
-    kd_kota_poh: data.kd_kota_poh,
+    id_m_karyawan_atasan_l: data.id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl: data.id_m_karyawan_atasan_tl ?? '0',
+    id_m_kota_poh: data.id_m_kota_poh,
     keterangan: data.keterangan,
   };
 
@@ -130,20 +130,20 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
-    kd_level_karyawan: data.kd_level_karyawan,
-    kd_jabatan: data.kd_jabatan,
-    kd_cabang: data.kd_cabang,
-    kd_status_karyawan: data.kd_status_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
+    id_m_level_karyawan: data.id_m_level_karyawan,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_cabang: data.id_m_cabang,
+    id_m_status_karyawan: data.id_m_status_karyawan,
     keputusan: data.keputusan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
-    kd_kota_poh: data.kd_kota_poh,
+    id_m_karyawan_atasan_l: data.id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl: data.id_m_karyawan_atasan_tl ?? '0',
+    id_m_kota_poh: data.id_m_kota_poh,
     keterangan: data.keterangan,
   };
 
@@ -174,11 +174,11 @@ exports.aktifkanData = async (id) => {
 exports.confirm = async (data = {}) => {
   const {
     id,
-    kd_karyawan,
-    kd_kota_poh,
-    kd_status_karyawan,
-    kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl,
+    id_m_karyawan,
+    id_m_kota_poh,
+    id_m_status_karyawan,
+    id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl,
     tgl_awal_kontrak,
     tgl_akhir_kontrak
   } = data;
@@ -263,21 +263,21 @@ exports.confirm = async (data = {}) => {
       UPDATE m_karyawan SET 
         tgl_awal_kontrak = ?,
         tgl_akhir_kontrak = ?,
-        kd_kota_poh = ?,
-        kd_status_karyawan = ?,
-        kd_karyawan_atasan_l = ?,
-        kd_karyawan_atasan_tl = ?,
+        id_m_kota_poh = ?,
+        id_m_status_karyawan = ?,
+        id_m_karyawan_atasan_l = ?,
+        id_m_karyawan_atasan_tl = ?,
         is_karyawan = 1
-      WHERE kd_karyawan = ?
+      WHERE id = ?
     `;
     const params_karyawan = [
       tgl_awal_kontrak,
       tgl_akhir_kontrak,
-      kd_kota_poh,
-      kd_status_karyawan,
-      kd_karyawan_atasan_l,
-      kd_karyawan_atasan_tl,
-      kd_karyawan
+      id_m_kota_poh,
+      id_m_status_karyawan,
+      id_m_karyawan_atasan_l,
+      id_m_karyawan_atasan_tl,
+      id_m_karyawan
     ];
 
     const confirm_karyawan = await db.query(qu_karyawan, params_karyawan);
@@ -297,8 +297,8 @@ exports.confirm = async (data = {}) => {
       SELECT 
         *
       FROM m_karyawan
-      WHERE kd_karyawan = ?
-    `, [kd_karyawan]);
+      WHERE id = ?
+    `, [id_m_karyawan]);
 
     if (!karyawan) {
       return {
@@ -306,44 +306,30 @@ exports.confirm = async (data = {}) => {
         message: 'Data karyawan tidak ditemukan saat select pergerakan'
       };
     }
-
-    // =====================
-    // GENERATE ID PERGERAKAN
-    // =====================
-    const row = await db.query(`
-      SELECT 
-        CAST(MAX(CAST(kd_karyawan_pergerakan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-      FROM m_karyawan_pergerakan
-    `);
-
-    const id_increment = row[0]?.c_id || '1';
-
     // =====================
     // INSERT PERGERAKAN
     // =====================
-    const insert_data = {
-      kd_karyawan_pergerakan: id_increment,
-      created_by: data.userId,
+    const insert_data = {      created_by: data.userId,
       keterangan: 'Kontrak Kerja Kandidat',
       kode: kontrak.kode,
-      kd_karyawan: karyawan.kd_karyawan,
+      id_m_karyawan: karyawan.id_m_karyawan,
 
-      kd_divisi: karyawan.kd_divisi,
-      kd_departement: karyawan.kd_departement,
-      kd_sub_departement: karyawan.kd_sub_departement,
-      kd_level_karyawan: karyawan.kd_level_karyawan,
-      kd_section: karyawan.kd_section,
-      kd_jenis_karyawan: karyawan.kd_jenis_karyawan,
+      id_m_divisi: karyawan.id_m_divisi,
+      id_m_departement: karyawan.id_m_departement,
+      id_m_sub_departement: karyawan.id_m_sub_departement,
+      id_m_level_karyawan: karyawan.id_m_level_karyawan,
+      id_m_section: karyawan.id_m_section,
+      id_m_jenis_karyawan: karyawan.id_m_jenis_karyawan,
 
-      kd_jabatan: karyawan.kd_jabatan,
-      kd_golongan_karyawan: karyawan.kd_golongan_karyawan,
-      kd_sub_golongan_karyawan: karyawan.kd_sub_golongan_karyawan,
-      kd_company: karyawan.kd_company,
-      kd_cabang: karyawan.kd_cabang,
+      id_m_jabatan: karyawan.id_m_jabatan,
+      id_m_golongan_karyawan: karyawan.id_m_golongan_karyawan,
+      id_m_sub_golongan_karyawan: karyawan.id_m_sub_golongan_karyawan,
+      id_m_company: karyawan.id_m_company,
+      id_m_cabang: karyawan.id_m_cabang,
 
-      kd_status_karyawan: karyawan.kd_status_karyawan,
-      kd_karyawan_atasan_l: karyawan.kd_karyawan_atasan_l,
-      kd_karyawan_atasan_tl: karyawan.kd_karyawan_atasan_tl ?? '0',
+      id_m_status_karyawan: karyawan.id_m_status_karyawan,
+      id_m_karyawan_atasan_l: karyawan.id_m_karyawan_atasan_l,
+      id_m_karyawan_atasan_tl: karyawan.id_m_karyawan_atasan_tl ?? '0',
 
       tanggal: tgl_awal_kontrak
     };
@@ -377,7 +363,7 @@ exports.confirm = async (data = {}) => {
       debug: {
         kontrak: confirm_kontrak.affectedRows,
         karyawan: confirm_karyawan.affectedRows,
-        pergerakan: id_increment
+        pergerakan: insert_pergerakan.insertId
       }
     };
 
@@ -484,19 +470,19 @@ exports.generatePDF = async (res, filter = {}) => {
             m_roster_kerja.nama_roster_kerja
 
         FROM hris_kontrak_kerja k
-        JOIN m_karyawan a on a.kd_karyawan = k.kd_karyawan
-        LEFT JOIN m_status_karyawan b on b.kd_status_karyawan = k.kd_status_karyawan
-        LEFT JOIN m_status_pajak c on c.kd_status_pajak = a.kd_status_pajak
-        LEFT JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-        LEFT JOIN m_roster_kerja ON m_roster_kerja.kd_roster_kerja = a.kd_roster_kerja
-        LEFT JOIN m_jabatan ON m_jabatan.kd_jabatan = k.kd_jabatan
-        LEFT JOIN m_departement ON m_departement.kd_departement = k.kd_departement
-        LEFT JOIN m_kota poh ON poh.kd_kota = k.kd_kota_poh
-        LEFT JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = k.kd_karyawan_atasan_l
-        LEFT JOIN m_jabatan jab_al ON jab_al.kd_jabatan = atasan_l.kd_jabatan
+        JOIN m_karyawan a on a.id = k.id_m_karyawan
+        LEFT JOIN m_status_karyawan b on b.id = k.id_m_status_karyawan
+        LEFT JOIN m_status_pajak c on c.id = a.id_m_status_pajak
+        LEFT JOIN m_cabang d ON d.id = a.id_m_cabang
+        LEFT JOIN m_roster_kerja ON m_roster_kerja.id = a.id_m_roster_kerja
+        LEFT JOIN m_jabatan ON m_jabatan.id = k.id_m_jabatan
+        LEFT JOIN m_departement ON m_departement.id = k.id_m_departement
+        LEFT JOIN m_kota poh ON poh.id = k.id_m_kota_poh
+        LEFT JOIN m_karyawan atasan_l ON atasan_l.id = k.id_m_karyawan_atasan_l
+        LEFT JOIN m_jabatan jab_al ON jab_al.id = atasan_l.id_m_jabatan
         LEFT JOIN hris_sign_kontrak sign ON sign.id = k.id_hris_sign_kontrak
-        LEFT JOIN m_karyawan sign_karyawan on sign_karyawan.kd_karyawan = sign.kd_karyawan
-        LEFT JOIN m_jabatan jab_sign ON jab_sign.kd_jabatan = sign_karyawan.kd_jabatan
+        LEFT JOIN m_karyawan sign_karyawan on sign_karyawan.id = sign.id_m_karyawan
+        LEFT JOIN m_jabatan jab_sign ON jab_sign.id = sign_karyawan.id_m_jabatan
         OUTER APPLY (
             SELECT g.gaji
             FROM m_gaji_pkwt g

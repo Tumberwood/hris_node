@@ -92,7 +92,7 @@
 
                           <div class="form-group">
                               <label for="m_simbol_presensi">Kode Izin</label>
-                              <select name="kd_simbol_presensi" id="hris_m_jenis_izinkd_simbol_presensi"
+                              <select name="id_m_simbol_presensi" id="hris_m_jenis_izinid_m_simbol_presensi"
                                 data-url="/api/data/m_simbol_presensi/select2_m_simbol_presensi"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -145,7 +145,7 @@
       name: "m_jenis_izin", //table m_jenis_izin
       fields: [
         'nama_jenis_izin',
-        'kd_simbol_presensi',
+        'id_m_simbol_presensi',
         'keterangan',
       ], //fieldnya
       addUrl: "/m_jenis_izin",
@@ -153,7 +153,7 @@
       set_focus: 'nama_jenis_izin', //Set Focus Form
       columns: 
       [
-        { data: 'kd_jenis_izin', visible: false },
+        { data: 'id', visible: false },
         { data: 'kode' },
         { data: 'nama_jenis_izin' },
         { data: 'keterangan' },

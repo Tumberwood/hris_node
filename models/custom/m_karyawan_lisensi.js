@@ -53,11 +53,11 @@ exports.getData = async ({ id_header, is_active }) => {
     const sql = `
       SELECT 
         a.*,
-        kd_karyawan_lisensi as id,
+        id as id,
         DATE_FORMAT(tgl_lisensi, '%d %b %Y') AS tanggal_lisensi
       FROM m_karyawan_lisensi as a
-      ${where} ${where ? 'AND' : 'WHERE'} kd_karyawan = ? 
-      ORDER BY a.kd_karyawan_lisensi ASC
+      ${where} ${where ? 'AND' : 'WHERE'} id_m_karyawan = ? 
+      ORDER BY a.id ASC
     `;
 
     rows = await queryAsync(sql, [id_header]);
@@ -68,29 +68,18 @@ exports.getData = async ({ id_header, is_active }) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_karyawan_lisensi WHERE kd_karyawan_lisensi = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_karyawan_lisensi WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_karyawan_lisensi AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_karyawan_lisensi a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  console.log('id_increment: '+id_increment);
-  
   
   const insert_data = {
-    kd_karyawan_lisensi: id_increment,
     created_by: userId,
     start_at: data.start_at,
-    kd_karyawan: data.id_m_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
     nama_lisensi: data.nama_lisensi,
     kode_lisensi: data.kode_lisensi,
     lembaga: data.lembaga,
@@ -121,32 +110,32 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_karyawan_lisensi SET ${setClause} WHERE kd_karyawan_lisensi = ?`;
+  const sql = `UPDATE m_karyawan_lisensi SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_karyawan_lisensi' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_karyawan_lisensi WHERE kd_karyawan_lisensi = ?', [id]);
+  await queryAsync('DELETE FROM m_karyawan_lisensi WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_lisensi SET is_active = 0 WHERE kd_karyawan_lisensi = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_lisensi SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_karyawan_lisensi' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_lisensi SET is_active = 1 WHERE kd_karyawan_lisensi = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_lisensi SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_karyawan_lisensi
 exports.select2_m_karyawan_lisensi = async () => {
   const rows = await queryAsync(`
     SELECT 
-      a.kd_karyawan_lisensi as id,
+      a.id as id,
       a.nama_lisensi nama_lisensi
     FROM m_karyawan_lisensi a
     WHERE a.is_active = 1

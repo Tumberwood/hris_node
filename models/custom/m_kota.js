@@ -46,40 +46,30 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_kota as id,
+      a.id as id,
       e.nama_provinsi provinsi
     FROM m_kota as a
-    JOIN m_provinsi e ON e.kd_provinsi = a.kd_provinsi
+    JOIN m_provinsi e ON e.id = a.id_m_provinsi
     ${where}
-    ORDER BY a.kd_kota ASC
+    ORDER BY a.id ASC
   `);
   return { m_kota_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_kota WHERE kd_kota = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_kota WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_kota AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_kota a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  
   const insert_data = {
-    kd_kota: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_kota: data.nama_kota,
-    kd_provinsi: data.kd_provinsi,
+    id_m_provinsi: data.id_m_provinsi,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -98,31 +88,31 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: data.start_at,
     nama_kota: data.nama_kota,
-    kd_provinsi: data.kd_provinsi,
+    id_m_provinsi: data.id_m_provinsi,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_kota SET ${setClause} WHERE kd_kota = ?`;
+  const sql = `UPDATE m_kota SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_kota' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_kota WHERE kd_kota = ?', [id]);
+  await queryAsync('DELETE FROM m_kota WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_kota SET is_active = 0 WHERE kd_kota = ?', [id]);
+  await queryAsync('UPDATE m_kota SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_kota' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_kota SET is_active = 1 WHERE kd_kota = ?', [id]);
+  await queryAsync('UPDATE m_kota SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_kota
@@ -136,12 +126,12 @@ exports.select2_m_kota = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_kota as id,
+        a.id as id,
         a.nama_kota as nama
       FROM m_kota a
       WHERE (
               TRIM(a.nama_kota) LIKE CONCAT('%', ?, '%')
-              OR a.kd_kota = ?
+              OR a.id = ?
             )
       ORDER BY TRIM(a.nama_kota) ASC
       LIMIT ? OFFSET ?
@@ -162,12 +152,12 @@ exports.select2_m_provinsi = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_provinsi as id,
+        a.id as id,
         a.nama_provinsi as nama
       FROM m_provinsi a
       WHERE (
               a.nama_provinsi LIKE CONCAT('%', ?, '%')
-              OR a.kd_provinsi = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_provinsi ASC
       LIMIT ? OFFSET ?

@@ -50,8 +50,8 @@ exports.getData = async (data = {}) => {
     nama_karyawan,
     nama_cabang
   FROM hris_sign_kontrak a
-  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_cabang ON m_cabang.kd_cabang = a.kd_cabang
+  JOIN m_karyawan ON m_karyawan.id = a.id_m_karyawan
+  JOIN m_cabang ON m_cabang.id = a.id_m_cabang
   ${where}
   ORDER BY a.id ASC
   `);
@@ -72,8 +72,8 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_cabang: data.kd_cabang,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_cabang: data.id_m_cabang,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
   };
@@ -95,8 +95,8 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_cabang: data.kd_cabang,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_cabang: data.id_m_cabang,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     keterangan: data.keterangan,
   };
@@ -141,7 +141,7 @@ exports.select2_hris_sign_kontrak = async (data = {}) => {
         m.nama_karyawan as nama
       FROM hris_sign_kontrak a
       JOIN m_karyawan m 
-        ON m.kd_karyawan = a.kd_karyawan
+        ON m.id = a.id_m_karyawan
       WHERE a.is_active = 1
         AND (
               m.nama_karyawan LIKE CONCAT('%', ?, '%')

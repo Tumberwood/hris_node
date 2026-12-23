@@ -62,8 +62,8 @@ exports.getData = async (data = {}) => {
     karyawan.no_karyawan,
     jenis_izin.nama_jenis_izin
   FROM hris_izin a
-  JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_jenis_izin jenis_izin ON jenis_izin.kd_jenis_izin = a.kd_jenis_izin
+  JOIN m_karyawan karyawan ON karyawan.id = a.id_m_karyawan
+  JOIN m_jenis_izin jenis_izin ON jenis_izin.id = a.id_m_jenis_izin
   ${where}
   ORDER BY a.id ASC
   `);
@@ -84,8 +84,8 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_jenis_izin: data.kd_jenis_izin,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_jenis_izin: data.id_m_jenis_izin,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     jam_awal: data.jam_awal,
     jam_akhir: data.jam_akhir,
@@ -117,8 +117,8 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_jenis_izin: data.kd_jenis_izin,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_jenis_izin: data.id_m_jenis_izin,
     tanggal: moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     jam_awal: data.jam_awal,
     jam_akhir: data.jam_akhir,

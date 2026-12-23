@@ -50,17 +50,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_direktorat as id
+      id as id
     FROM m_direktorat as a
     ${where}
-    ORDER BY a.kd_direktorat ASC
+    ORDER BY a.id ASC
   `);
   return { m_direktorat_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_direktorat WHERE kd_direktorat = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_direktorat WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -69,20 +69,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_direktorat } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_direktorat AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_direktorat a
-    `
-  );
-  
-  
-  const id_increment = row[0].c_id || '1';
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_direktorat (kd_direktorat, created_by, start_at, nama_direktorat) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_direktorat]
+    'INSERT INTO m_direktorat (created_by, start_at, nama_direktorat) VALUES (?,?,?)',
+    [userId, start_at, nama_direktorat]
   );
   const insertId = result.insertId;
 
@@ -93,7 +83,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_direktorat } = data;
   await queryAsync(
-    'UPDATE m_direktorat SET start_at = ?, nama_direktorat = ? WHERE kd_direktorat = ?',
+    'UPDATE m_direktorat SET start_at = ?, nama_direktorat = ? WHERE id = ?',
     [start_at, nama_direktorat, id]
   );
   return { id, table: 'm_direktorat' };
@@ -101,25 +91,25 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_direktorat WHERE kd_direktorat = ?', [id]);
+  await queryAsync('DELETE FROM m_direktorat WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_direktorat SET is_active = 0 WHERE kd_direktorat = ?', [id]);
+  await queryAsync('UPDATE m_direktorat SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_direktorat' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_direktorat SET is_active = 1 WHERE kd_direktorat = ?', [id]);
+  await queryAsync('UPDATE m_direktorat SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_direktorat
 exports.select2_m_direktorat = async () => {
   const rows = await queryAsync(`
     SELECT 
-      a.kd_direktorat as id,
+      a.id as id,
       a.nama_direktorat nama
     FROM m_direktorat a
     WHERE a.is_active = 1

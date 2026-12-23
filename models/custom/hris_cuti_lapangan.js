@@ -62,9 +62,9 @@ exports.getData = async (data = {}) => {
     karyawan.no_karyawan,
     jenis_cuti.nama_jenis_cuti
   FROM hris_cuti_lapangan a
-  JOIN m_karyawan karyawan ON karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_karyawan pengganti ON pengganti.kd_karyawan = a.kd_karyawan_pengganti
-  JOIN m_jenis_cuti jenis_cuti ON jenis_cuti.kd_jenis_cuti = a.kd_jenis_cuti
+  JOIN m_karyawan karyawan ON karyawan.id = a.id_m_karyawan
+  JOIN m_karyawan pengganti ON pengganti.id = a.id_m_karyawan_pengganti
+  JOIN m_jenis_cuti jenis_cuti ON jenis_cuti.id = a.id_m_jenis_cuti
   ${where}
   ORDER BY a.id ASC
   `);
@@ -85,9 +85,9 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_karyawan_pengganti: data.kd_karyawan_pengganti,
-    kd_jenis_cuti: 4, //CUTI LAPANGAN
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_karyawan_pengganti: data.id_m_karyawan_pengganti,
+    id_m_jenis_cuti: 4, //CUTI LAPANGAN
     tanggal_awal: moment(data.tanggal_awal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_akhir: moment(data.tanggal_akhir, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_masuk: moment(data.tanggal_masuk, 'DD MMM YYYY').format('YYYY-MM-DD'),
@@ -121,9 +121,9 @@ exports.updateData = async (id, data) => {
   // 1. update data dulu
   const update_data = {
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_karyawan_pengganti: data.kd_karyawan_pengganti,
-    kd_jenis_cuti: 4, //CUTI LAPANGAN
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_karyawan_pengganti: data.id_m_karyawan_pengganti,
+    id_m_jenis_cuti: 4, //CUTI LAPANGAN
     tanggal_awal: moment(data.tanggal_awal, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_akhir: moment(data.tanggal_akhir, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_masuk: moment(data.tanggal_masuk, 'DD MMM YYYY').format('YYYY-MM-DD'),

@@ -92,7 +92,7 @@
 
                           <div class="form-group">
                             <label for="m_jabatan">Jabatan Atasan</label>
-                            <select name="kd_jabatan_atasan" id="m_jabatanKd_jabatan_atasan"
+                            <select name="id_m_jabatan_atasan" id="m_jabatanId_m_jabatan_atasan"
                               data-url="/api/data/m_jabatan/select2_m_jabatan"
                               class="form-control select2bs4" style="width: 100%;">
                               <option value="0"></option>
@@ -148,7 +148,7 @@
       name: "m_jabatan", //table m_jabatan
       fields: [
         'nama_jabatan',
-        'kd_jabatan_atasan',
+        'id_m_jabatan_atasan',
         'urutan',
       ], //fieldnya
       addUrl: "/m_jabatan",
@@ -156,7 +156,7 @@
       set_focus: 'nama_jabatan', //Set Focus Form
       columns: 
       [
-        { data: 'kd_jabatan', visible: false },
+        { data: 'id', visible: false },
         { data: 'nama_jabatan' },
         { data: 'atasan' },
         { data: 'urutan' },

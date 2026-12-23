@@ -46,43 +46,33 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_sub_departement as id,
+      a.id as id,
       e.nama_departement departemen,
       f.nama_divisi divisi
     FROM m_sub_departement as a
-    JOIN m_departement e ON e.kd_departement = a.kd_departement
-    JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
+    JOIN m_departement e ON e.id = a.id_m_departement
+    JOIN m_divisi f ON f.id = a.id_m_divisi
     ${where}
-    ORDER BY a.kd_sub_departement ASC
+    ORDER BY a.id ASC
   `);
   return { m_sub_departement_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_sub_departement WHERE kd_sub_departement = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_sub_departement WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_sub_departement AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_sub_departement a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  
   const insert_data = {
-    kd_sub_departement: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_sub_departement: data.nama_sub_departement,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
   };
 
   const columns = Object.keys(insert_data).join(', ');
@@ -101,32 +91,32 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: data.start_at,
     nama_sub_departement: data.nama_sub_departement,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_sub_departement SET ${setClause} WHERE kd_sub_departement = ?`;
+  const sql = `UPDATE m_sub_departement SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_sub_departement' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_sub_departement WHERE kd_sub_departement = ?', [id]);
+  await queryAsync('DELETE FROM m_sub_departement WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_sub_departement SET is_active = 0 WHERE kd_sub_departement = ?', [id]);
+  await queryAsync('UPDATE m_sub_departement SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_sub_departement' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_sub_departement SET is_active = 1 WHERE kd_sub_departement = ?', [id]);
+  await queryAsync('UPDATE m_sub_departement SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_sub_departement
@@ -141,13 +131,13 @@ exports.select2_m_sub_departement = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_sub_departement as id,
+        a.id as id,
         a.nama_sub_departement as nama
       FROM m_sub_departement a
       WHERE a.is_active = 1
         AND (
               a.nama_sub_departement LIKE CONCAT('%', ?, '%')
-              OR a.kd_sub_departement = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_sub_departement ASC
       LIMIT ? OFFSET ?

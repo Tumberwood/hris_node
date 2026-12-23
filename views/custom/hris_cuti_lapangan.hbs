@@ -87,7 +87,7 @@
                           <div class="row">
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
-                              <select name="kd_karyawan" id="hris_cuti_lapanganKd_karyawan"
+                              <select name="id_m_karyawan" id="hris_cuti_lapanganId_m_karyawan"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -124,7 +124,7 @@
                           <div class="row">
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Pengganti</label>
-                              <select name="kd_karyawan_pengganti" id="hris_cuti_lapanganKd_karyawan_pengganti"
+                              <select name="id_m_karyawan_pengganti" id="hris_cuti_lapanganId_m_karyawan_pengganti"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;">
                                 <option value="0"></option>
@@ -188,8 +188,8 @@
     {
       name: "hris_cuti_lapangan", //table hris_cuti_lapangan
       fields: [
-        'kd_karyawan',
-        'kd_karyawan_pengganti',
+        'id_m_karyawan',
+        'id_m_karyawan_pengganti',
         'tanggal_masuk',
         'tanggal_awal',
         'tanggal_akhir',
@@ -229,7 +229,7 @@
     $('#hris_cuti_lapanganModal').on('shown.bs.modal', async function () {
 
         await Promise.all([
-            setSelect2Value('#hris_cuti_lapanganKd_karyawan', '{{kd_karyawan}}'),
+            setSelect2Value('#hris_cuti_lapanganId_m_karyawan', '{{id_m_karyawan}}'),
         ]);
 
         $('#hris_cuti_lapanganTanggal_awal, #hris_cuti_lapanganTanggal_akhir')

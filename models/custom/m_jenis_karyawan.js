@@ -46,17 +46,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_jenis_karyawan as id
+      id as id
     FROM m_jenis_karyawan as a
     ${where}
-    ORDER BY a.kd_jenis_karyawan ASC
+    ORDER BY a.id ASC
   `);
   return { m_jenis_karyawan_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_jenis_karyawan WHERE kd_jenis_karyawan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_jenis_karyawan WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -65,20 +65,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_jenis_karyawan } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_jenis_karyawan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_jenis_karyawan a
-    `
-  );
-  
-  
-  const id_increment = row[0].c_id || '1';
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_jenis_karyawan (kd_jenis_karyawan, created_by, start_at, nama_jenis_karyawan) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_jenis_karyawan]
+    'INSERT INTO m_jenis_karyawan (created_by, start_at, nama_jenis_karyawan) VALUES (?,?,?)',
+    [userId, start_at, nama_jenis_karyawan]
   );
   const insertId = result.insertId;
 
@@ -89,7 +79,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_jenis_karyawan } = data;
   await queryAsync(
-    'UPDATE m_jenis_karyawan SET start_at = ?, nama_jenis_karyawan = ? WHERE kd_jenis_karyawan = ?',
+    'UPDATE m_jenis_karyawan SET start_at = ?, nama_jenis_karyawan = ? WHERE id = ?',
     [start_at, nama_jenis_karyawan, id]
   );
   return { id, table: 'm_jenis_karyawan' };
@@ -97,18 +87,18 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_jenis_karyawan WHERE kd_jenis_karyawan = ?', [id]);
+  await queryAsync('DELETE FROM m_jenis_karyawan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_jenis_karyawan SET is_active = 0 WHERE kd_jenis_karyawan = ?', [id]);
+  await queryAsync('UPDATE m_jenis_karyawan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_jenis_karyawan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_jenis_karyawan SET is_active = 1 WHERE kd_jenis_karyawan = ?', [id]);
+  await queryAsync('UPDATE m_jenis_karyawan SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_jenis_karyawan
@@ -123,13 +113,13 @@ exports.select2_m_jenis_karyawan = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_jenis_karyawan as id,
+        a.id as id,
         a.nama_jenis_karyawan as nama
       FROM m_jenis_karyawan a
       WHERE a.is_active = 1
         AND (
               a.nama_jenis_karyawan LIKE CONCAT('%', ?, '%')
-              OR a.kd_jenis_karyawan = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_jenis_karyawan ASC
       LIMIT ? OFFSET ?

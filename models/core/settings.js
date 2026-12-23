@@ -162,26 +162,10 @@ exports.getUnique = async ({ table, data, id_transaksi }) => {
   // Build WHERE clause
   const where = fields.map(f => `[${f}] = ?`).join(' AND ');
 
-  // Langkah 1: Cek dulu apakah kolom 'id' ada di tabel
-  let primaryKey = 'id';
-  try {
-    const checkColumn = await db.query(
-      `SELECT COLUMN_NAME 
-       FROM INFORMATION_SCHEMA.COLUMNS 
-       WHERE TABLE_NAME = ? AND COLUMN_NAME = 'id'`,
-      [table]
-    );
+  // Semua tabel memakai primary key 'id' AUTO_INCREMENT
+  const primaryKey = 'id';
 
-    if (checkColumn.length === 0) {
-      // Tidak ada kolom id → gunakan kd_{table}
-      primaryKey = `kd_${table.replace(/^m_/, '')}`; // contoh: m_jabatan -> kd_jabatan
-    }
-  } catch (err) {
-    console.warn('⚠️ Gagal cek kolom ID, fallback ke kd_tabel:', err.message);
-    primaryKey = `kd_${table.replace(/^m_/, '')}`;
-  }
-
-  // Langkah 2: Bangun query unik
+  // Bangun query unik
   const sql = `SELECT COUNT(*) AS c_id FROM [${table}] WHERE ${where} AND [${primaryKey}] <> ?`;
   const params = [...values, idTrans];
 
@@ -226,27 +210,8 @@ exports.autoFillData = async ({ tbl_name, id_transaksi, fields_name }) => {
     };
   }
 
-  let primaryKey = 'id';
-
-  try {
-    // Cek apakah tabel punya kolom 'id'
-    const checkColumn = await db.query(
-      `
-        SELECT COLUMN_NAME 
-        FROM INFORMATION_SCHEMA.COLUMNS 
-        WHERE TABLE_NAME = ? AND COLUMN_NAME = 'id'
-      `,
-      [tbl_name]
-    );
-
-    if (checkColumn.length === 0) {
-      // Tidak ada ID → pakai kd_{table}
-      primaryKey = `kd_${tbl_name.replace(/^m_/, '')}`;
-    }
-  } catch (err) {
-    console.warn('⚠️ Gagal cek kolom primary key, fallback:', err.message);
-    primaryKey = `kd_${tbl_name.replace(/^m_/, '')}`;
-  }
+  // Semua tabel memakai primary key 'id' AUTO_INCREMENT
+  const primaryKey = 'id';
 
   // Buat SQL
   const sql = `

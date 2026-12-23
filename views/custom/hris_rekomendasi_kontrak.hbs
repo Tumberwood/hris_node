@@ -139,7 +139,7 @@
 
                             <div class="form-group col-md-4">
                               <label for="m_karyawan">Karyawan</label>
-                              <select name="kd_karyawan" id="hris_rekomendasi_kontrakKd_karyawan"
+                              <select name="id_m_karyawan" id="hris_rekomendasi_kontrakId_m_karyawan"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -151,7 +151,7 @@
                             <!-- Divisi -->
                             <div class="form-group col-md-4">
                               <label>Divisi</label>
-                              <select name="kd_divisi" id="hris_rekomendasi_kontrakKd_divisi" 
+                              <select name="id_m_divisi" id="hris_rekomendasi_kontrakId_m_divisi" 
                                 data-url="/api/data/m_divisi/select2_m_divisi"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -161,7 +161,7 @@
                             <!-- Departement -->
                             <div class="form-group col-md-4">
                               <label>Departemen</label>
-                              <select name="kd_departement" id="hris_rekomendasi_kontrakKd_departement" 
+                              <select name="id_m_departement" id="hris_rekomendasi_kontrakId_m_departement" 
                                 data-url="/api/data/m_departement/select2_m_departement"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -170,7 +170,7 @@
                             
                             <div class="form-group col-md-4">
                               <label>Rank</label>
-                              <select name="kd_level_karyawan" id="hris_rekomendasi_kontrakKd_level_karyawan" 
+                              <select name="id_m_level_karyawan" id="hris_rekomendasi_kontrakId_m_level_karyawan" 
                                 data-url="/api/data/m_level_karyawan/select2_m_level_karyawan"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -182,7 +182,7 @@
                             
                             <div class="form-group col-md-4">
                               <label>POSISI</label>
-                              <select name="kd_jabatan" id="hris_rekomendasi_kontrakKd_jabatan" 
+                              <select name="id_m_jabatan" id="hris_rekomendasi_kontrakId_m_jabatan" 
                                 data-url="/api/data/m_jabatan/select2_m_jabatan"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -191,7 +191,7 @@
                             
                             <div class="form-group col-md-4">
                               <label>Cabang</label>
-                              <select name="kd_cabang" id="hris_rekomendasi_kontrakKd_cabang" 
+                              <select name="id_m_cabang" id="hris_rekomendasi_kontrakId_m_cabang" 
                                 data-url="/api/data/m_cabang/select2_m_cabang"
                                 class="form-control select2bs4 readonly" style="width: 100%;">
                                 <option value="0"></option>
@@ -203,7 +203,7 @@
                             
                             <div class="form-group col-md-4">
                               <label>Status Karyawan</label>
-                              <select name="kd_status_karyawan" id="hris_rekomendasi_kontrakKd_status_karyawan" 
+                              <select name="id_m_status_karyawan" id="hris_rekomendasi_kontrakId_m_status_karyawan" 
                                 data-url="/api/data/m_status_karyawan/select2_m_status_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -352,13 +352,13 @@
       fields: [
         'id_hris_kontrak_kerja',
         'tanggal',
-        'kd_karyawan',
-        'kd_divisi',
-        'kd_departement',
-        'kd_level_karyawan',
-        'kd_jabatan',
-        'kd_cabang',
-        'kd_status_karyawan',
+        'id_m_karyawan',
+        'id_m_divisi',
+        'id_m_departement',
+        'id_m_level_karyawan',
+        'id_m_jabatan',
+        'id_m_cabang',
+        'id_m_status_karyawan',
         'tanggal_mulai',
         'tanggal_selesai',
         'jenis',
@@ -368,7 +368,7 @@
       ],
       addUrl: "/hris_rekomendasi_kontrak",
       nonaktifUrlPrefix: "/hris_rekomendasi_kontrak/nonaktif/",
-      set_focus: 'kd_karyawan', //Set Focus Form
+      set_focus: 'id_m_karyawan', //Set Focus Form
       filter: ['SP','SB', 'Filter'],
       param_data: { status: status},
       columns: 
@@ -571,34 +571,34 @@ function hitungTanggalSelesai() {
                 console.log(res.data);
                 data = res.data.data;
                 
-                let kd_karyawan = data.kd_karyawan;
-                if (kd_karyawan) {
-                  $('#hris_rekomendasi_kontrakKd_karyawan').val(kd_karyawan).trigger('change.select2');
+                let id_m_karyawan = data.id_m_karyawan;
+                if (id_m_karyawan) {
+                  $('#hris_rekomendasi_kontrakId_m_karyawan').val(id_m_karyawan).trigger('change.select2');
                 }
                 
-                let kd_divisi = data.kd_divisi;
-                if (kd_divisi) {
-                  $('#hris_rekomendasi_kontrakKd_divisi').val(kd_divisi).trigger('change.select2');
+                let id_m_divisi = data.id_m_divisi;
+                if (id_m_divisi) {
+                  $('#hris_rekomendasi_kontrakId_m_divisi').val(id_m_divisi).trigger('change.select2');
                 }
 
-                let kd_departement = data.kd_departement;
-                if (kd_departement) {
-                  $('#hris_rekomendasi_kontrakKd_departement').val(kd_departement).trigger('change.select2');
+                let id_m_departement = data.id_m_departement;
+                if (id_m_departement) {
+                  $('#hris_rekomendasi_kontrakId_m_departement').val(id_m_departement).trigger('change.select2');
                 }
 
-                let kd_jabatan = data.kd_jabatan;
-                if (kd_jabatan) {
-                  $('#hris_rekomendasi_kontrakKd_jabatan').val(kd_jabatan).trigger('change.select2');
+                let id_m_jabatan = data.id_m_jabatan;
+                if (id_m_jabatan) {
+                  $('#hris_rekomendasi_kontrakId_m_jabatan').val(id_m_jabatan).trigger('change.select2');
                 }
 
-                let kd_cabang = data.kd_cabang;
-                if (kd_cabang) {
-                  $('#hris_rekomendasi_kontrakKd_cabang').val(kd_cabang).trigger('change.select2');
+                let id_m_cabang = data.id_m_cabang;
+                if (id_m_cabang) {
+                  $('#hris_rekomendasi_kontrakId_m_cabang').val(id_m_cabang).trigger('change.select2');
                 }
 
-                let kd_level_karyawan = data.kd_level_karyawan;
-                if (kd_level_karyawan) {
-                  $('#hris_rekomendasi_kontrakKd_level_karyawan').val(kd_level_karyawan).trigger('change.select2');
+                let id_m_level_karyawan = data.id_m_level_karyawan;
+                if (id_m_level_karyawan) {
+                  $('#hris_rekomendasi_kontrakId_m_level_karyawan').val(id_m_level_karyawan).trigger('change.select2');
                 }
 
                 let tanggal_mulai = data.tanggal_mulai;
@@ -624,7 +624,7 @@ function hitungTanggalSelesai() {
           }
       });
       
-      $('#hris_rekomendasi_kontrakKd_status_karyawan')
+      $('#hris_rekomendasi_kontrakId_m_status_karyawan')
         .off('change.dependent') // hindari double binding
         .on('change.dependent', function () {
 

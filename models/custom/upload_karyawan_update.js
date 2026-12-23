@@ -51,7 +51,7 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_karyawan as id,
+      a.id as id,
       c.nama_company company,
       d.nama_cabang cabang,
       e.nama_departement departemen,
@@ -61,47 +61,35 @@ exports.getData = async (data = {}) => {
       atasan_l.nama_karyawan atasan_l,
       atasan_tl.nama_karyawan atasan_tl
     FROM m_karyawan as a
-    JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-    JOIN m_company c ON c.kd_company = a.kd_company
-    JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-    JOIN m_departement e ON e.kd_departement = a.kd_departement
-    JOIN m_divisi f ON f.kd_divisi = a.kd_divisi
-    JOIN m_level_karyawan g ON g.kd_level_karyawan = a.kd_level_karyawan
+    JOIN m_jabatan b ON b.id = a.id_m_jabatan
+    JOIN m_company c ON c.id = a.id_m_company
+    JOIN m_cabang d ON d.id = a.id_m_cabang
+    JOIN m_departement e ON e.id = a.id_m_departement
+    JOIN m_divisi f ON f.id = a.id_m_divisi
+    JOIN m_level_karyawan g ON g.id = a.id_m_level_karyawan
 
-    JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-    LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
+    JOIN m_karyawan atasan_l ON atasan_l.id = a.id_m_karyawan_atasan_l
+    LEFT JOIN m_karyawan atasan_tl ON atasan_tl.id = a.id_m_karyawan_atasan_tl
     ${where} AND a.is_karyawan = 1
-    ORDER BY a.kd_karyawan ASC
+    ORDER BY a.id ASC
   `);
   return { upload_karyawan_update_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_karyawan WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
-  
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_karyawan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_karyawan a
-    `
-  );
-  
-  const id_increment = row[0].c_id;
-  
-  const insert_data = {
-    kd_karyawan: id_increment,
-    created_by: userId,
+  const insert_data = {    created_by: userId,
     start_at: data.start_at,
 
     no_karyawan: data.no_karyawan,
     nama_karyawan: data.nama_karyawan,
-    kd_status_karyawan: data.kd_status_karyawan,
+    id_m_status_karyawan: data.id_m_status_karyawan,
     tgl_group: data.tgl_group ? moment(data.tgl_group, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     tgl_masuk: data.tgl_masuk ? moment(data.tgl_masuk, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     tgl_awal_kontrak: data.tgl_awal_kontrak ? moment(data.tgl_awal_kontrak, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
@@ -117,16 +105,16 @@ exports.insertData = async (data, userId) => {
     dapen: data.dapen,
     no_rekening_bank: data.no_rekening_bank,
     nama_rekening: data.nama_rekening,
-    kd_bank_group: data.kd_bank_group,
+    id_m_bank_group: data.id_m_bank_group,
     kawin_tidak: data.kawin_tidak,
     jumlah_anak: data.jumlah_anak,
-    kd_status_pajak: data.kd_status_pajak,
-    kd_kota_poh: data.kd_kota_poh,
-    kd_kota_poo: data.kd_kota_poo,
+    id_m_status_pajak: data.id_m_status_pajak,
+    id_m_kota_poh: data.id_m_kota_poh,
+    id_m_kota_poo: data.id_m_kota_poo,
     tempat_lahir: data.tempat_lahir,
     tgl_lahir: data.tgl_lahir ? moment(data.tgl_lahir, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     gender: data.gender,
-    kd_agama: data.kd_agama,
+    id_m_agama: data.id_m_agama,
     alamat: data.alamat,
     alamat_ktp: data.alamat_ktp,
     telepon: data.telepon,
@@ -143,27 +131,27 @@ exports.insertData = async (data, userId) => {
     no_celana: data.no_celana,
     no_sepatu: data.no_sepatu,
 
-    kd_jabatan: data.kd_jabatan,
-    kd_jabatan_assign: data.kd_jabatan_assign,
-    kd_kategori_jabatan: data.kd_kategori_jabatan,
-    kd_level_karyawan: data.kd_level_karyawan,
-    kd_golongan_karyawan: data.kd_golongan_karyawan,
-    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
-    kd_company: data.kd_company,
-    kd_cabang: data.kd_cabang,
-    kd_cabang_costing: data.kd_cabang_costing,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
-    kd_sub_departement: data.kd_sub_departement,
-    kd_section: data.kd_section,
-    kd_jenis_karyawan: data.kd_jenis_karyawan,
-    kd_unit: data.kd_unit,
-    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_jabatan_assign: data.id_m_jabatan_assign,
+    id_m_kategori_jabatan: data.id_m_kategori_jabatan,
+    id_m_level_karyawan: data.id_m_level_karyawan,
+    id_m_golongan_karyawan: data.id_m_golongan_karyawan,
+    id_m_sub_golongan_karyawan: data.id_m_sub_golongan_karyawan,
+    id_m_company: data.id_m_company,
+    id_m_cabang: data.id_m_cabang,
+    id_m_cabang_costing: data.id_m_cabang_costing,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
+    id_m_sub_departement: data.id_m_sub_departement,
+    id_m_section: data.id_m_section,
+    id_m_jenis_karyawan: data.id_m_jenis_karyawan,
+    id_unit: data.id_unit,
+    id_m_karyawan_atasan_l: data.id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl: data.id_m_karyawan_atasan_tl,
     pendidikan: data.pendidikan,
     jurusan: data.jurusan,
     lembaga_pendidikan: data.lembaga_pendidikan,
-    kd_kota_pendidikan: data.kd_kota_pendidikan,
+    id_m_kota_pendidikan: data.id_m_kota_pendidikan,
     status_pendidikan: data.status_pendidikan,
   };
 
@@ -179,54 +167,54 @@ exports.insertData = async (data, userId) => {
   //UPDATE DETAIL INLINE susunan_keluarga
   var update_susunan_keluarga = `
     UPDATE m_karyawan_susunan_keluarga
-    SET kd_karyawan = ?
+    SET id_m_karyawan = ?
     WHERE created_by = ?
     AND is_active = 1
-    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+    AND (id_m_karyawan IS NULL OR id_m_karyawan = '')
   `;
 
-  await queryAsync(update_susunan_keluarga, [id_increment, userId]);
+  await queryAsync(update_susunan_keluarga, [result.insertId, userId]);
   console.log('update_susunan_keluarga: '+update_susunan_keluarga);
-  debug.push({ query: update_susunan_keluarga, params: [id_increment, userId] });
+  debug.push({ query: update_susunan_keluarga, params: [result.insertId, userId] });
 
   //UPDATE DETAIL INLINE training
   var update_training = `
     UPDATE m_karyawan_training
-    SET kd_karyawan = ?
+    SET id_m_karyawan = ?
     WHERE created_by = ?
     AND is_active = 1
-    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+    AND (id_m_karyawan IS NULL OR id_m_karyawan = '')
   `;
 
-  await queryAsync(update_training, [id_increment, userId]);
+  await queryAsync(update_training, [result.insertId, userId]);
   console.log('update_training: '+update_training);
-  debug.push({ query: update_training, params: [id_increment, userId] });
+  debug.push({ query: update_training, params: [result.insertId, userId] });
   
   //UPDATE DETAIL INLINE lisensi
   var update_lisensi = `
     UPDATE m_karyawan_lisensi
-    SET kd_karyawan = ?
+    SET id_m_karyawan = ?
     WHERE created_by = ?
     AND is_active = 1
-    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+    AND (id_m_karyawan IS NULL OR id_m_karyawan = '')
   `;
 
-  await queryAsync(update_lisensi, [id_increment, userId]);
+  await queryAsync(update_lisensi, [result.insertId, userId]);
   console.log('update_lisensi: '+update_lisensi);
-  debug.push({ query: update_lisensi, params: [id_increment, userId] });
+  debug.push({ query: update_lisensi, params: [result.insertId, userId] });
   
   //UPDATE DETAIL INLINE pendidikan
   var update_pendidikan = `
     UPDATE m_karyawan_pendidikan
-    SET kd_karyawan = ?
+    SET id_m_karyawan = ?
     WHERE created_by = ?
     AND is_active = 1
-    AND (kd_karyawan IS NULL OR kd_karyawan = '')
+    AND (id_m_karyawan IS NULL OR id_m_karyawan = '')
   `;
 
-  await queryAsync(update_pendidikan, [id_increment, userId]);
+  await queryAsync(update_pendidikan, [result.insertId, userId]);
   console.log('update_pendidikan: '+update_pendidikan);
-  debug.push({ query: update_pendidikan, params: [id_increment, userId] });
+  debug.push({ query: update_pendidikan, params: [result.insertId, userId] });
 
   return { id: result.insertId, table: 'm_karyawan', debug: debug };
 };
@@ -238,7 +226,7 @@ exports.updateData = async (id, data) => {
     
     no_karyawan: data.no_karyawan,
     nama_karyawan: data.nama_karyawan,
-    kd_status_karyawan: data.kd_status_karyawan,
+    id_m_status_karyawan: data.id_m_status_karyawan,
     tgl_group: data.tgl_group ? moment(data.tgl_group, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     tgl_masuk: data.tgl_masuk ? moment(data.tgl_masuk, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     tgl_awal_kontrak: data.tgl_awal_kontrak ? moment(data.tgl_awal_kontrak, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
@@ -254,16 +242,16 @@ exports.updateData = async (id, data) => {
     dapen: data.dapen,
     no_rekening_bank: data.no_rekening_bank,
     nama_rekening: data.nama_rekening,
-    kd_bank_group: data.kd_bank_group,
+    id_m_bank_group: data.id_m_bank_group,
     kawin_tidak: data.kawin_tidak,
     jumlah_anak: data.jumlah_anak,
-    kd_status_pajak: data.kd_status_pajak,
-    kd_kota_poh: data.kd_kota_poh,
-    kd_kota_poo: data.kd_kota_poo,
+    id_m_status_pajak: data.id_m_status_pajak,
+    id_m_kota_poh: data.id_m_kota_poh,
+    id_m_kota_poo: data.id_m_kota_poo,
     tempat_lahir: data.tempat_lahir,
     tgl_lahir: data.tgl_lahir ? moment(data.tgl_lahir, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
     gender: data.gender,
-    kd_agama: data.kd_agama,
+    id_m_agama: data.id_m_agama,
     alamat: data.alamat,
     alamat_ktp: data.alamat_ktp,
     telepon: data.telepon,
@@ -280,52 +268,52 @@ exports.updateData = async (id, data) => {
     no_celana: data.no_celana,
     no_sepatu: data.no_sepatu,
 
-    kd_jabatan: data.kd_jabatan,
-    kd_jabatan_assign: data.kd_jabatan_assign,
-    kd_kategori_jabatan: data.kd_kategori_jabatan,
-    kd_level_karyawan: data.kd_level_karyawan,
-    kd_golongan_karyawan: data.kd_golongan_karyawan,
-    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
-    kd_company: data.kd_company,
-    kd_cabang: data.kd_cabang,
-    kd_cabang_costing: data.kd_cabang_costing,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
-    kd_sub_departement: data.kd_sub_departement,
-    kd_section: data.kd_section,
-    kd_jenis_karyawan: data.kd_jenis_karyawan,
-    kd_unit: data.kd_unit,
-    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_jabatan_assign: data.id_m_jabatan_assign,
+    id_m_kategori_jabatan: data.id_m_kategori_jabatan,
+    id_m_level_karyawan: data.id_m_level_karyawan,
+    id_m_golongan_karyawan: data.id_m_golongan_karyawan,
+    id_m_sub_golongan_karyawan: data.id_m_sub_golongan_karyawan,
+    id_m_company: data.id_m_company,
+    id_m_cabang: data.id_m_cabang,
+    id_m_cabang_costing: data.id_m_cabang_costing,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
+    id_m_sub_departement: data.id_m_sub_departement,
+    id_m_section: data.id_m_section,
+    id_m_jenis_karyawan: data.id_m_jenis_karyawan,
+    id_unit: data.id_unit,
+    id_m_karyawan_atasan_l: data.id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl: data.id_m_karyawan_atasan_tl,
     pendidikan: data.pendidikan,
     jurusan: data.jurusan,
     lembaga_pendidikan: data.lembaga_pendidikan,
-    kd_kota_pendidikan: data.kd_kota_pendidikan,
+    id_m_kota_pendidikan: data.id_m_kota_pendidikan,
     status_pendidikan: data.status_pendidikan,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_karyawan SET ${setClause} WHERE kd_karyawan = ?`;
+  const sql = `UPDATE m_karyawan SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_karyawan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_karyawan WHERE kd_karyawan = ?', [id]);
+  await queryAsync('DELETE FROM m_karyawan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_karyawan SET is_active = 0 WHERE kd_karyawan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_karyawan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE kd_karyawan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // konversi Excel date (number) atau string ke MySQL YYYY-MM-DD
@@ -372,17 +360,17 @@ exports.importExcel = async ({ file, userId }) => {
       // ===============================
       // CEK DUPLIKASI KK (is_active = 1)
       // ===============================
-      var kd_karyawan = 0;
+      var id_m_karyawan = 0;
       if (row['NIK']) {
         const cekKK = await queryAsync(`
-          SELECT kd_karyawan, nama_karyawan
+          SELECT id, nama_karyawan
           FROM m_karyawan
           WHERE no_karyawan = ?
             AND is_active = 1
           LIMIT 1
         `, [row['NIK']]);
 
-        kd_karyawan = cekKK[0].kd_karyawan;
+        id_m_karyawan = cekKK[0].id_m_karyawan;
         // ⛔ kalau TIDAK ADA di DB → skip
         if (cekKK.length === 0) {
           skippedKK.push({
@@ -398,243 +386,243 @@ exports.importExcel = async ({ file, userId }) => {
       // STATUS KARYAWAN
       var status_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(kd_status_karyawan, 0) AS id
+          COALESCE(id, 0) AS id
         FROM m_status_karyawan
         WHERE nama_status_karyawan = '${row['Status Karyawan']}'
       `);
 
-      var kd_status_karyawan = status_karyawan[0]?.id ?? 0;
+      var id_m_status_karyawan = status_karyawan[0]?.id ?? 0;
           
           
       // STATUS KARYAWAN
       var roster_kerja = await queryAsync(`
         SELECT 
-          COALESCE(kd_roster_kerja, 0) AS id
+          COALESCE(id, 0) AS id
         FROM m_roster_kerja
         WHERE nama_roster_kerja = '${row['Roster Cuti Lapangan']}'
       `);
 
-      var kd_roster_kerja = roster_kerja[0]?.id ?? 0;
+      var id_m_roster_kerja = roster_kerja[0]?.id ?? 0;
           
       // bank_group
       var bank_group = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_bank_group AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_bank_group
         WHERE nama_bank_group = '${row['NAMA BANK']}'
       `);
 
-      var kd_bank_group = bank_group[0]?.id ?? 0;
+      var id_m_bank_group = bank_group[0]?.id ?? 0;
           
       // status_pajak
       var status_pajak = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_status_pajak AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_status_pajak
         WHERE nama_status_pajak = '${row['STATUS PAJAK']}'
       `);
 
-      var kd_status_pajak = status_pajak[0]?.id ?? 0;
+      var id_m_status_pajak = status_pajak[0]?.id ?? 0;
           
-      // kd_kota_poh
+      // id_m_kota_poh
       var kota_poh = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kota AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_kota
         WHERE nama_kota = '${row['POH']}'
       `);
 
-      var kd_kota_poh = kota_poh[0]?.id ?? 0;
+      var id_m_kota_poh = kota_poh[0]?.id ?? 0;
           
-      // kd_kota_poo
+      // id_m_kota_poo
       var kota_poo = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kota AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_kota
         WHERE nama_kota = '${row['POO']}'
       `);
 
-      var kd_kota_poo = kota_poo[0]?.id ?? 0;
+      var id_m_kota_poo = kota_poo[0]?.id ?? 0;
 
       // agama
       var agama = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_agama AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_agama
         WHERE nama_agama = '${row['AGAMA']}'
       `);
 
-      var kd_agama = agama[0]?.id ?? 0;
+      var id_m_agama = agama[0]?.id ?? 0;
 
       // jabatan
       var jabatan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jabatan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_jabatan
         WHERE nama_jabatan = '${row['POSISI']}'
       `);
 
-      var kd_jabatan = jabatan[0]?.id ?? 0;
+      var id_m_jabatan = jabatan[0]?.id ?? 0;
 
       // jabatan
       var jabatan_assign = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jabatan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_jabatan
         WHERE nama_jabatan = '${row['ASSIGN']}'
       `);
 
-      var kd_jabatan_assign = jabatan_assign[0]?.id ?? 0;
+      var id_m_jabatan_assign = jabatan_assign[0]?.id ?? 0;
 
       // kategori_jabatan
       var kategori_jabatan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_kategori_jabatan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_kategori_jabatan
         WHERE nama_kategori_jabatan = '${row['KATEGORI']}'
       `);
 
-      var kd_kategori_jabatan = kategori_jabatan[0]?.id ?? 0;
+      var id_m_kategori_jabatan = kategori_jabatan[0]?.id ?? 0;
 
       // level_karyawan
       var level_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_level_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_level_karyawan
         WHERE nama_level_karyawan = '${row['Rank']}'
       `);
 
-      var kd_level_karyawan = level_karyawan[0]?.id ?? 0;
+      var id_m_level_karyawan = level_karyawan[0]?.id ?? 0;
 
       // golongan_karyawan
       var golongan_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_golongan_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_golongan_karyawan
         WHERE nama_golongan_karyawan = '${row['Golongan']}'
       `);
 
-      var kd_golongan_karyawan = golongan_karyawan[0]?.id ?? 0;
+      var id_m_golongan_karyawan = golongan_karyawan[0]?.id ?? 0;
 
       // sub_golongan_karyawan
       var sub_golongan_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_sub_golongan_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_sub_golongan_karyawan
         WHERE nama_sub_golongan_karyawan = '${row['Sub Golongan']}'
       `);
 
-      var kd_sub_golongan_karyawan = sub_golongan_karyawan[0]?.id ?? 0;
+      var id_m_sub_golongan_karyawan = sub_golongan_karyawan[0]?.id ?? 0;
 
       // company
       var company = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_company AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_company
         WHERE nama_company = '${row['Company']}'
       `);
 
-      var kd_company = company[0]?.id ?? 0;
+      var id_m_company = company[0]?.id ?? 0;
 
       // cabang
       var cabang = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_cabang AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_cabang
         WHERE nama_cabang = '${row['Cabang']}'
       `);
 
-      var kd_cabang = cabang[0]?.id ?? 0;
+      var id_m_cabang = cabang[0]?.id ?? 0;
 
       // cabang_costing
       var cabang_costing = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_cabang AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_cabang
         WHERE nama_cabang = '${row['Lokasi Costing']}'
       `);
 
-      var kd_cabang_costing = cabang_costing[0]?.id ?? 0;
+      var id_m_cabang_costing = cabang_costing[0]?.id ?? 0;
 
       // divisi
       var divisi = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_divisi AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_divisi
         WHERE nama_divisi = '${row['Divisi']}'
       `);
 
-      var kd_divisi = divisi[0]?.id ?? 0;
+      var id_m_divisi = divisi[0]?.id ?? 0;
 
       // departement
       var departement = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_departement AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_departement
         WHERE nama_departement = '${row['Departemen']}'
       `);
 
-      var kd_departement = departement[0]?.id ?? 0;
+      var id_m_departement = departement[0]?.id ?? 0;
 
       // sub_departement
       var sub_departement = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_sub_departement AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_sub_departement
         WHERE nama_sub_departement = '${row['Sub Departemen']}'
       `);
 
-      var kd_sub_departement = sub_departement[0]?.id ?? 0;
+      var id_m_sub_departement = sub_departement[0]?.id ?? 0;
 
       // section
       var section = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_section AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_section
         WHERE nama_section = '${row['Section']}'
       `);
 
-      var kd_section = section[0]?.id ?? 0;
+      var id_m_section = section[0]?.id ?? 0;
 
       // jenis_karyawan
       var jenis_karyawan = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_jenis_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_jenis_karyawan
         WHERE nama_jenis_karyawan = '${row['Jenis Karyawan']}'
       `);
 
-      var kd_jenis_karyawan = jenis_karyawan[0]?.id ?? 0;
+      var id_m_jenis_karyawan = jenis_karyawan[0]?.id ?? 0;
 
       // unit_dibawa
       var unit_dibawa = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_unit_dibawa AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_unit_dibawa
         WHERE nama_unit_dibawa = '${row['UNIT YANG DIBAWA']}'
       `);
 
-      var kd_unit = unit_dibawa[0]?.id ?? 0;
+      var id_unit = unit_dibawa[0]?.id ?? 0;
 
       // atasan_l
       var atasan_l = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_karyawan
         WHERE nama_karyawan = '${row['Atasan Langsung']}'
       `);
 
-      var kd_karyawan_atasan_l = atasan_l[0]?.id ?? 0;
+      var id_m_karyawan_atasan_l = atasan_l[0]?.id ?? 0;
 
       // atasan_tl
       var atasan_tl = await queryAsync(`
         SELECT 
-          COALESCE(CAST(kd_karyawan AS CHAR(50)), '0') AS id
+          COALESCE(CAST(id AS CHAR(50)), '0') AS id
         FROM m_karyawan
         WHERE nama_karyawan = '${row['Atasan Tidak Langsung']}'
       `);
 
-      var kd_karyawan_atasan_tl = atasan_tl[0]?.id ?? 0;
+      var id_m_karyawan_atasan_tl = atasan_tl[0]?.id ?? 0;
 
       function filterUpdateFields(obj) {
         return Object.fromEntries(
@@ -645,8 +633,8 @@ exports.importExcel = async ({ file, userId }) => {
             // 2. string kosong
             if (typeof value === 'string' && value.trim() === '') return false;
 
-            // 3. kolom kd_* dan nilainya 0 / '0'
-            if (key.startsWith('kd_') && (value === 0 || value === '0')) return false;
+            // 3. kolom id_* dan nilainya 0 / '0'
+            if (key.startsWith('id_') && (value === 0 || value === '0')) return false;
 
             return true;
           })
@@ -656,8 +644,8 @@ exports.importExcel = async ({ file, userId }) => {
       // mapping kolom Excel / form ke DB
       var update_data_raw = {
         //DATA INTI
-        kd_status_karyawan: kd_status_karyawan || '0',
-        kd_roster_kerja: kd_roster_kerja || '0',
+        id_m_status_karyawan: id_m_status_karyawan || '0',
+        id_m_roster_kerja: id_m_roster_kerja || '0',
         tgl_group: parseExcelDate(row['Tanggal Group']),
         tgl_masuk: parseExcelDate(row['Tanggal Masuk']),
         tgl_awal_kontrak: parseExcelDate(row['Tanggal Awal Kontrak']),
@@ -673,18 +661,18 @@ exports.importExcel = async ({ file, userId }) => {
         dapen: row['DAPEN'] ?? null,
         no_rekening_bank: row['NOMOR REKENING'] ?? null,
         nama_rekening: row['NAMA REKENING'] ?? null,
-        kd_bank_group: kd_bank_group,
+        id_m_bank_group: id_m_bank_group,
         kawin_tidak: row['KAWIN / TIDAK KAWIN'] ?? '',
         jumlah_anak: row['JUMLAH ANAK'] ?? '0',
-        kd_status_pajak: kd_status_pajak,
-        kd_kota_poh: kd_kota_poh,
-        kd_kota_poo: kd_kota_poo,
+        id_m_status_pajak: id_m_status_pajak,
+        id_m_kota_poh: id_m_kota_poh,
+        id_m_kota_poo: id_m_kota_poo,
 
         //PRIBADI
         tempat_lahir: row['TEMPAT LAHIR'] ?? null,
         tgl_lahir: parseExcelDate(row['TANGGAL LAHIR']),
         gender: row['JENIS KELAMIN'] ?? '',
-        kd_agama: kd_agama,
+        id_m_agama: id_m_agama,
         alamat: row['ALAMAT DOMISILI'] ?? null,
         alamat_ktp: row['ALAMAT KTP'] ?? null,
         telepon: row['NOMOR TELEPON'] ?? null,
@@ -702,23 +690,23 @@ exports.importExcel = async ({ file, userId }) => {
         no_sepatu: row['UKURAN SEPATU'] ?? null,
 
         //ORGANISASI
-        kd_jabatan: kd_jabatan,
-        kd_jabatan_assign: kd_jabatan_assign,
-        kd_kategori_jabatan: kd_kategori_jabatan,
-        kd_level_karyawan: kd_level_karyawan,
-        kd_golongan_karyawan: kd_golongan_karyawan,
-        kd_sub_golongan_karyawan: kd_sub_golongan_karyawan,
-        kd_company: kd_company,
-        kd_cabang: kd_cabang,
-        kd_cabang_costing: kd_cabang_costing,
-        kd_divisi: kd_divisi,
-        kd_departement: kd_departement,
-        kd_sub_departement: kd_sub_departement,
-        kd_section: kd_section,
-        kd_jenis_karyawan: kd_jenis_karyawan,
-        kd_unit: kd_unit,
-        kd_karyawan_atasan_l: kd_karyawan_atasan_l,
-        kd_karyawan_atasan_tl: kd_karyawan_atasan_tl,
+        id_m_jabatan: id_m_jabatan,
+        id_m_jabatan_assign: id_m_jabatan_assign,
+        id_m_kategori_jabatan: id_m_kategori_jabatan,
+        id_m_level_karyawan: id_m_level_karyawan,
+        id_m_golongan_karyawan: id_m_golongan_karyawan,
+        id_m_sub_golongan_karyawan: id_m_sub_golongan_karyawan,
+        id_m_company: id_m_company,
+        id_m_cabang: id_m_cabang,
+        id_m_cabang_costing: id_m_cabang_costing,
+        id_m_divisi: id_m_divisi,
+        id_m_departement: id_m_departement,
+        id_m_sub_departement: id_m_sub_departement,
+        id_m_section: id_m_section,
+        id_m_jenis_karyawan: id_m_jenis_karyawan,
+        id_unit: id_unit,
+        id_m_karyawan_atasan_l: id_m_karyawan_atasan_l,
+        id_m_karyawan_atasan_tl: id_m_karyawan_atasan_tl,
       };
 
       var update_data = filterUpdateFields(update_data_raw);
@@ -754,9 +742,7 @@ exports.importExcel = async ({ file, userId }) => {
       const finishOn = startOn;
       const durasiDetik = 0;
 
-      const sql_log = `
-      BEGIN TRY
-        INSERT INTO activity_log
+      const sql_log = `        INSERT INTO activity_log
         (
           id_transaksi,
           kode,
@@ -770,14 +756,10 @@ exports.importExcel = async ({ file, userId }) => {
           durasi_detik
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      END TRY
-      BEGIN CATCH
-        -- DIABAIKAN: log tidak boleh menggagalkan import
-      END CATCH
       `;
 
       const params_log = [
-        kd_karyawan,      // id_transaksi
+        hasil_insert.insertId,      // id_transaksi
         'UPLOAD',         // kode
         'm_karyawan',     // nama
         jsonData,         // keterangan
@@ -789,7 +771,15 @@ exports.importExcel = async ({ file, userId }) => {
         durasiDetik
       ];
 
-      await queryAsync(sql_log, params_log);
+      try {
+        try {
+        await queryAsync(sql_log, params_log);
+      } catch (logErr) {
+        // DIABAIKAN: log tidak boleh menggagalkan import
+      }
+      } catch (logErr) {
+        // DIABAIKAN: log tidak boleh menggagalkan import
+      }
 
       inserted++;
     }
@@ -840,9 +830,9 @@ exports.importKeluarga = async ({ file, userId }) => {
       // Skip row kosong
       if (!row["hubungan"] && !row["nama"] && !row["nik"]) continue;
 
-      // Cari kd_karyawan dari nomor KTP
+      // Cari id_m_karyawan dari nomor KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
+        `SELECT id FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -854,22 +844,10 @@ exports.importKeluarga = async ({ file, userId }) => {
         continue;
       }
 
-      const kd_karyawan = karyawan[0].kd_karyawan;
-
-      // Ambil id_increment
-      const lastRow = await queryAsync(`
-        SELECT CAST(MAX(CAST(kd_karyawan_susunan_keluarga AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-        FROM m_karyawan_susunan_keluarga
-      `);
-      const id_increment = lastRow[0].c_id || "1";
-
+      const id_m_karyawan = karyawan[0].id_m_karyawan;
       // Build data insert
-      const insert_data = {
-        kd_karyawan_susunan_keluarga: id_increment,
-        created_by: userId,
-        start_at: moment().format("YYYY-MM-DD"),
-        kd_karyawan: kd_karyawan,
-        pendidikan: row["pendidikan"] || null,
+      const insert_data = {        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),        pendidikan: row["pendidikan"] || null,
         nama: row["nama"] || null,
         hubungan: row["hubungan"] || null,
         gender: row["jenis kelamin"] || null,
@@ -877,10 +855,10 @@ exports.importKeluarga = async ({ file, userId }) => {
         tgl_lahir: parseExcelDate(row['tanggal lahir']),
       };
 
-      // Cek duplikat: kd_karyawan + hubungan + nama
+      // Cek duplikat: id_m_karyawan + hubungan + nama
       const exists = await queryAsync(
-        `SELECT 1 FROM m_karyawan_susunan_keluarga WHERE kd_karyawan = ? AND hubungan = ? AND nama = ?`,
-        [insert_data.kd_karyawan, insert_data.hubungan, insert_data.nama]
+        `SELECT 1 FROM m_karyawan_susunan_keluarga WHERE id_m_karyawan = ? AND hubungan = ? AND nama = ?`,
+        [insert_data.id_m_karyawan, insert_data.hubungan, insert_data.nama]
       );
 
       if (exists.length) {
@@ -971,9 +949,9 @@ exports.importPendidikan = async ({ file, userId }) => {
     for (const row of rows) {
       if (!row["nik"] && !row["pendidikan"] && !row["lembaga"]) continue;
 
-      // Cari kd_karyawan dari KTP
+      // Cari id_m_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
+        `SELECT id FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -984,36 +962,23 @@ exports.importPendidikan = async ({ file, userId }) => {
         continue;
       }
 
-      const kd_karyawan = karyawan[0].kd_karyawan;
-
-      // Ambil ID increment
-      const lastRow = await queryAsync(`
-        SELECT CAST(MAX(CAST(kd_karyawan_pendidikan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-        FROM m_karyawan_pendidikan
-      `);
-
-      const id_increment = lastRow[0].c_id || "1";
-
-      // Optional: cari kd_kota_sekolah dari nama kota
-      let kd_kota_sekolah = null;
+      const id_m_karyawan = karyawan[0].id_m_karyawan;
+      // Optional: cari id_m_kota_sekolah dari nama kota
+      let id_m_kota_sekolah = null;
       if (row["kota"]) {
         const kota = await queryAsync(
-          `SELECT kd_kota FROM m_kota WHERE nama_kota = ?`,
+          `SELECT id FROM m_kota WHERE nama_kota = ?`,
           [row["kota"]]
         );
         if (kota.length) {
-          kd_kota_sekolah = kota[0].kd_kota;
+          id_m_kota_sekolah = kota[0].id_m_kota;
         }
       }
 
-      const insert_data = {
-        kd_karyawan_pendidikan: id_increment,
-        created_by: userId,
-        start_at: moment().format("YYYY-MM-DD"),
-        kd_karyawan: kd_karyawan,
-        pendidikan: row["pendidikan"] || null,
+      const insert_data = {        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),        pendidikan: row["pendidikan"] || null,
         nama_sekolah: row["lembaga"] || null,
-        kd_kota_sekolah: kd_kota_sekolah,
+        id_m_kota_sekolah: id_m_kota_sekolah,
         jurusan: row["jurusan"] || null,
         nilai: row["nilai"] || null,
         tahun_awal: row["tahun awal"] || null,
@@ -1024,13 +989,13 @@ exports.importPendidikan = async ({ file, userId }) => {
       const exists = await queryAsync(
         `SELECT 1 
          FROM m_karyawan_pendidikan 
-         WHERE kd_karyawan = ? 
+         WHERE id_m_karyawan = ? 
            AND pendidikan = ? 
            AND nama_sekolah = ? 
            AND tahun_awal = ? 
            AND tahun_akhir = ?`,
         [
-          insert_data.kd_karyawan,
+          insert_data.id_m_karyawan,
           insert_data.pendidikan,
           insert_data.nama_sekolah,
           insert_data.tahun_awal,
@@ -1120,9 +1085,9 @@ exports.importTraining = async ({ file, userId }) => {
     for (const row of rows) {
       if (!row["nik"] && !row["training"] && !row["lembaga"]) continue;
 
-      // Cari kd_karyawan dari KTP
+      // Cari id_m_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
+        `SELECT id FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -1133,22 +1098,9 @@ exports.importTraining = async ({ file, userId }) => {
         continue;
       }
 
-      const kd_karyawan = karyawan[0].kd_karyawan;
-
-      // Ambil ID increment
-      const lastRow = await queryAsync(`
-        SELECT CAST(MAX(CAST(kd_karyawan_training AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-        FROM m_karyawan_training
-      `);
-
-      const id_increment = lastRow[0].c_id || "1";
-
-      const insert_data = {
-        kd_karyawan_training: id_increment,
-        created_by: userId,
-        start_at: moment().format("YYYY-MM-DD"),
-        kd_karyawan: kd_karyawan,
-        nama_training: row["training"] || null,
+      const id_m_karyawan = karyawan[0].id_m_karyawan;
+      const insert_data = {        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),        nama_training: row["training"] || null,
         lembaga: row["lembaga"] || null,
         tgl_training: parseExcelDate(row['tanggal']),
       };
@@ -1157,12 +1109,12 @@ exports.importTraining = async ({ file, userId }) => {
       const exists = await queryAsync(
         `SELECT 1 
          FROM m_karyawan_training 
-         WHERE kd_karyawan = ?
+         WHERE id_m_karyawan = ?
            AND nama_training = ?
            AND lembaga = ?
            AND tgl_training = ?`,
         [
-          insert_data.kd_karyawan,
+          insert_data.id_m_karyawan,
           insert_data.nama_training,
           insert_data.lembaga,
           insert_data.tgl_training
@@ -1256,9 +1208,9 @@ exports.importLisensi = async ({ file, userId }) => {
     for (const row of rows) {
       if (!row["nik"] && !row["lisensi"] && !row["nomor lisensi"]) continue;
 
-      // Cari kd_karyawan dari KTP
+      // Cari id_m_karyawan dari KTP
       const karyawan = await queryAsync(
-        `SELECT kd_karyawan FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
+        `SELECT id FROM m_karyawan WHERE no_karyawan = '${row["nik"]}'`
       );
 
       if (!karyawan.length) {
@@ -1269,22 +1221,9 @@ exports.importLisensi = async ({ file, userId }) => {
         continue;
       }
 
-      const kd_karyawan = karyawan[0].kd_karyawan;
-
-      // Ambil ID increment
-      const lastRow = await queryAsync(`
-        SELECT CAST(MAX(CAST(kd_karyawan_lisensi AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-        FROM m_karyawan_lisensi
-      `);
-
-      const id_increment = lastRow[0].c_id || "1";
-
-      const insert_data = {
-        kd_karyawan_lisensi: id_increment,
-        created_by: userId,
-        start_at: moment().format("YYYY-MM-DD"),
-        kd_karyawan: kd_karyawan,
-        nama_lisensi: row["lisensi"] || null,
+      const id_m_karyawan = karyawan[0].id_m_karyawan;
+      const insert_data = {        created_by: userId,
+        start_at: moment().format("YYYY-MM-DD"),        nama_lisensi: row["lisensi"] || null,
         kode_lisensi: row["nomor lisensi"] || null,
         lembaga: row["lembaga"] || null,
         tgl_lisensi: parseExcelDate(row['tanggal']),
@@ -1294,13 +1233,13 @@ exports.importLisensi = async ({ file, userId }) => {
       const exists = await queryAsync(
         `SELECT 1
          FROM m_karyawan_lisensi
-         WHERE kd_karyawan = ?
+         WHERE id_m_karyawan = ?
            AND nama_lisensi = ?
            AND kode_lisensi = ?
            AND lembaga = ?
            AND tgl_lisensi = ?`,
         [
-          insert_data.kd_karyawan,
+          insert_data.id_m_karyawan,
           insert_data.nama_lisensi,
           insert_data.kode_lisensi,
           insert_data.lembaga,

@@ -53,7 +53,7 @@ exports.getData = async ({ id_header, is_active }) => {
       SELECT 
         a.*,
         DATE_FORMAT(a.tanggal, '%d %b %Y') AS tgl,
-        kd_karyawan_pergerakan as id,
+        a.id as id,
         b.nama_jabatan jabatan,
         nama_status_karyawan status_karyawan,
         nama_golongan_karyawan golongan_karyawan,
@@ -62,15 +62,15 @@ exports.getData = async ({ id_header, is_active }) => {
         nama_divisi divisi,
         nama_departement departemen
       FROM m_karyawan_pergerakan as a
-      JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-      JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
-      JOIN m_divisi ON m_divisi.kd_divisi = a.kd_divisi
-      JOIN m_departement ON m_departement.kd_departement = a.kd_departement
-      JOIN m_status_karyawan h ON h.kd_status_karyawan = a.kd_status_karyawan
-      JOIN m_golongan_karyawan ON m_golongan_karyawan.kd_golongan_karyawan = a.kd_golongan_karyawan
-      JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.kd_sub_golongan_karyawan = a.kd_sub_golongan_karyawan
-      ${where} AND kd_karyawan = ? 
-      ORDER BY a.kd_karyawan_pergerakan ASC
+      JOIN m_jabatan b ON b.id = a.id_m_jabatan
+      JOIN m_cabang d ON d.id = a.id_m_cabang
+      JOIN m_divisi ON m_divisi.id = a.id_m_divisi
+      JOIN m_departement ON m_departement.id = a.id_m_departement
+      JOIN m_status_karyawan h ON h.id = a.id_m_status_karyawan
+      JOIN m_golongan_karyawan ON m_golongan_karyawan.id = a.id_m_golongan_karyawan
+      JOIN m_sub_golongan_karyawan ON m_sub_golongan_karyawan.id = a.id_m_sub_golongan_karyawan
+      ${where} AND id_m_karyawan = ? 
+      ORDER BY a.id ASC
     `;
 
     rows = await queryAsync(sql, [id_header]);
@@ -81,34 +81,23 @@ exports.getData = async ({ id_header, is_active }) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_karyawan_pergerakan WHERE kd_karyawan_pergerakan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_karyawan_pergerakan WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_karyawan_pergerakan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_karyawan_pergerakan a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  console.log('id_increment: '+id_increment);
-  
   
   const insert_data = {
-    kd_karyawan_pergerakan: id_increment,
     created_by: userId,
     start_at: data.start_at,
-    kd_karyawan: data.id_m_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
 
-    kd_jabatan: data.kd_jabatan,
-    kd_golongan_karyawan: data.kd_golongan_karyawan,
-    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
-    kd_cabang: data.kd_cabang,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_golongan_karyawan: data.id_m_golongan_karyawan,
+    id_m_sub_golongan_karyawan: data.id_m_sub_golongan_karyawan,
+    id_m_cabang: data.id_m_cabang,
     tanggal: data.tanggal ? moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
   };
 
@@ -127,33 +116,33 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   const update_data = {
     start_at: data.start_at,
-    kd_jabatan: data.kd_jabatan,
-    kd_golongan_karyawan: data.kd_golongan_karyawan,
-    kd_sub_golongan_karyawan: data.kd_sub_golongan_karyawan,
-    kd_cabang: data.kd_cabang,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_golongan_karyawan: data.id_m_golongan_karyawan,
+    id_m_sub_golongan_karyawan: data.id_m_sub_golongan_karyawan,
+    id_m_cabang: data.id_m_cabang,
     tanggal: data.tanggal ? moment(data.tanggal, 'DD MMM YYYY').format('YYYY-MM-DD') : null,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_karyawan_pergerakan SET ${setClause} WHERE kd_karyawan_pergerakan = ?`;
+  const sql = `UPDATE m_karyawan_pergerakan SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_karyawan_pergerakan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_karyawan_pergerakan WHERE kd_karyawan_pergerakan = ?', [id]);
+  await queryAsync('DELETE FROM m_karyawan_pergerakan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_pergerakan SET is_active = 0 WHERE kd_karyawan_pergerakan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_pergerakan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_karyawan_pergerakan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_pergerakan SET is_active = 1 WHERE kd_karyawan_pergerakan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_pergerakan SET is_active = 1 WHERE id = ?', [id]);
 };

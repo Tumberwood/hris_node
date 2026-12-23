@@ -90,7 +90,7 @@
                           <div class="row">
                             <div class="form-group col-md-6">
                               <label for="m_cabang">Cabang</label>
-                              <select name="kd_cabang" id="hris_sign_kontrakkd_cabang"
+                              <select name="id_m_cabang" id="hris_sign_kontrakid_m_cabang"
                                 data-url="/api/data/m_cabang/select2_m_cabang"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -98,7 +98,7 @@
                             </div>
                             <div class="form-group col-md-6">
                               <label for="m_karyawan">Karyawan</label>
-                              <select name="kd_karyawan" id="hris_sign_kontrakkd_karyawan"
+                              <select name="id_m_karyawan" id="hris_sign_kontrakid_m_karyawan"
                                 data-url="/api/data/m_karyawan/select2_m_karyawan"
                                 class="form-control select2bs4" style="width: 100%;" required>
                                 <option value="0"></option>
@@ -153,8 +153,8 @@
     {
       name: "hris_sign_kontrak", //table hris_sign_kontrak
       fields: [
-        'kd_karyawan',
-        'kd_cabang',
+        'id_m_karyawan',
+        'id_m_cabang',
         'tanggal',
         'keterangan',
       ], //fieldnya

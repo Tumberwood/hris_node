@@ -61,11 +61,11 @@ exports.getData = async (data = {}) => {
     d.nama_cabang cabang,
     m_karyawan.nama_karyawan kandidat
   FROM hris_kontrak_kerja a
-  JOIN m_karyawan atasan_l ON atasan_l.kd_karyawan = a.kd_karyawan_atasan_l
-  LEFT JOIN m_karyawan atasan_tl ON atasan_tl.kd_karyawan = a.kd_karyawan_atasan_tl
-  JOIN m_karyawan ON m_karyawan.kd_karyawan = a.kd_karyawan
-  JOIN m_jabatan b ON b.kd_jabatan = a.kd_jabatan
-  JOIN m_cabang d ON d.kd_cabang = a.kd_cabang
+  JOIN m_karyawan atasan_l ON atasan_l.id = a.id_m_karyawan_atasan_l
+  LEFT JOIN m_karyawan atasan_tl ON atasan_tl.id = a.id_m_karyawan_atasan_tl
+  JOIN m_karyawan ON m_karyawan.id = a.id_m_karyawan
+  JOIN m_jabatan b ON b.id = a.id_m_jabatan
+  JOIN m_cabang d ON d.id = a.id_m_cabang
   ${where}
   ORDER BY a.id ASC
   `);
@@ -86,20 +86,20 @@ exports.insertData = async (data, userId) => {
   const insert_data = {
     created_by: userId,
     start_at: start_at,
-    kd_karyawan: data.kd_karyawan,
-    kd_divisi: data.kd_divisi,
-    kd_departement: data.kd_departement,
-    kd_level_karyawan: data.kd_level_karyawan,
-    kd_jabatan: data.kd_jabatan,
-    kd_cabang: data.kd_cabang,
-    kd_status_karyawan: data.kd_status_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
+    id_m_divisi: data.id_m_divisi,
+    id_m_departement: data.id_m_departement,
+    id_m_level_karyawan: data.id_m_level_karyawan,
+    id_m_jabatan: data.id_m_jabatan,
+    id_m_cabang: data.id_m_cabang,
+    id_m_status_karyawan: data.id_m_status_karyawan,
     keputusan: data.keputusan,
     jenis: data.jenis,
     tanggal_mulai: moment(data.tanggal_mulai, 'DD MMM YYYY').format('YYYY-MM-DD'),
     tanggal_selesai: moment(data.tanggal_selesai, 'DD MMM YYYY').format('YYYY-MM-DD'),
-    kd_karyawan_atasan_l: data.kd_karyawan_atasan_l,
-    kd_karyawan_atasan_tl: data.kd_karyawan_atasan_tl ?? '0',
-    kd_kota_poh: data.kd_kota_poh,
+    id_m_karyawan_atasan_l: data.id_m_karyawan_atasan_l,
+    id_m_karyawan_atasan_tl: data.id_m_karyawan_atasan_tl ?? '0',
+    id_m_kota_poh: data.id_m_kota_poh,
     keterangan: data.keterangan,
   };
 

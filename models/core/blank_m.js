@@ -29,21 +29,10 @@ exports.getDataById = async (id) => {
 exports.insertData = async (data, userId) => {
   var { start_at, kode, nama, keterangan } = data;
 
-  const row = await db.query(`
-    SELECT
-      COUNT(a.id) + 1 c_id
-    FROM blank_m a
-    WHERE a.is_active = 1`
-  );
-  
-  console.log(row);
-  console.log(row.recordset[0].c_id);
-  var id_increment = row.recordset[0].c_id;
-  
-  // 1. Insert data dulu
+  // 1. Insert data dulu (id AUTO_INCREMENT)
   const result = await db.query(
-    'INSERT INTO blank_m (id, created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?,?)',
-    [id_increment, userId, start_at, kode || '', nama, keterangan]
+    'INSERT INTO blank_m (created_by, start_at, kode, nama, keterangan) VALUES (?,?,?,?,?)',
+    [userId, start_at, kode || '', nama, keterangan]
   );
   const insertId = result.insertId;
   

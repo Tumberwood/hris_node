@@ -46,17 +46,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_status_pajak as id
+      id as id
     FROM m_status_pajak as a
     ${where}
-    ORDER BY a.kd_status_pajak ASC
+    ORDER BY a.id ASC
   `);
   return { m_status_pajak_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_status_pajak WHERE kd_status_pajak = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_status_pajak WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -65,20 +65,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_status_pajak } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_status_pajak AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_status_pajak a
-    `
-  );
-  
-  
-  const id_increment = row[0].c_id || '1';
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_status_pajak (kd_status_pajak, created_by, start_at, nama_status_pajak) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_status_pajak]
+    'INSERT INTO m_status_pajak (created_by, start_at, nama_status_pajak) VALUES (?,?,?)',
+    [userId, start_at, nama_status_pajak]
   );
   const insertId = result.insertId;
 
@@ -89,7 +79,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_status_pajak } = data;
   await queryAsync(
-    'UPDATE m_status_pajak SET start_at = ?, nama_status_pajak = ? WHERE kd_status_pajak = ?',
+    'UPDATE m_status_pajak SET start_at = ?, nama_status_pajak = ? WHERE id = ?',
     [start_at, nama_status_pajak, id]
   );
   return { id, table: 'm_status_pajak' };
@@ -97,18 +87,18 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_status_pajak WHERE kd_status_pajak = ?', [id]);
+  await queryAsync('DELETE FROM m_status_pajak WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_status_pajak SET is_active = 0 WHERE kd_status_pajak = ?', [id]);
+  await queryAsync('UPDATE m_status_pajak SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_status_pajak' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_status_pajak SET is_active = 1 WHERE kd_status_pajak = ?', [id]);
+  await queryAsync('UPDATE m_status_pajak SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_status_pajak
@@ -123,13 +113,13 @@ exports.select2_m_status_pajak = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_status_pajak as id,
+        a.id as id,
         a.nama_status_pajak as nama
       FROM m_status_pajak a
       WHERE a.is_active = 1
         AND (
               a.nama_status_pajak LIKE CONCAT('%', ?, '%')
-              OR a.kd_status_pajak = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_status_pajak ASC
       LIMIT ? OFFSET ?

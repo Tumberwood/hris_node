@@ -46,47 +46,37 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      a.kd_jabatan as id,
+      a.id as id,
       b.nama_jabatan atasan
     FROM m_jabatan as a
-    LEFT JOIN m_jabatan as b on b.kd_jabatan = a.kd_jabatan_atasan
+    LEFT JOIN m_jabatan as b on b.id = a.id_m_jabatan_atasan
     ${where}
-    ORDER BY a.kd_jabatan ASC
+    ORDER BY a.id ASC
   `);
   return { m_jabatan_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_jabatan WHERE kd_jabatan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_jabatan WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_jabatan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_jabatan a
-    `
-  );
-  
-  const id_increment = row[0].c_id;
-  
   // // 1. Insert data dulu
   // const result = await queryAsync(
-  //   'INSERT INTO m_jabatan (kd_jabatan, created_by, start_at, nama_jabatan) VALUES (?,?,?,?)',
-  //   [id_increment, userId, start_at, nama_jabatan]
+  //   'INSERT INTO m_jabatan (created_by, start_at, nama_jabatan) VALUES (?,?,?)',
+  //   [userId, start_at, nama_jabatan]
   // );
   // const insertId = result.insertId;
   
   const insert_data = {
-    kd_jabatan: id_increment,
     created_by: userId,
     start_at: data.start_at,
     nama_jabatan: data.nama_jabatan,
-    kd_jabatan_atasan: data.kd_jabatan_atasan,
+    id_m_jabatan_atasan: data.id_m_jabatan_atasan,
     urutan: data.urutan,
   };
 
@@ -106,32 +96,32 @@ exports.updateData = async (id, data) => {
   const update_data = {
     start_at: data.start_at,
     nama_jabatan: data.nama_jabatan,
-    kd_jabatan_atasan: data.kd_jabatan_atasan,
+    id_m_jabatan_atasan: data.id_m_jabatan_atasan,
     urutan: data.urutan,
   };
 
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_jabatan SET ${setClause} WHERE kd_jabatan = ?`;
+  const sql = `UPDATE m_jabatan SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_jabatan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_jabatan WHERE kd_jabatan = ?', [id]);
+  await queryAsync('DELETE FROM m_jabatan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_jabatan SET is_active = 0 WHERE kd_jabatan = ?', [id]);
+  await queryAsync('UPDATE m_jabatan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_jabatan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE kd_jabatan = ?', [id]);
+  await queryAsync('UPDATE m_jabatan SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_jabatan
@@ -146,13 +136,13 @@ exports.select2_m_jabatan = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_jabatan as id,
+        a.id as id,
         a.nama_jabatan as nama
       FROM m_jabatan a
       WHERE a.is_active = 1
         AND (
               a.nama_jabatan LIKE CONCAT('%', ?, '%')
-              OR a.kd_jabatan = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_jabatan ASC
       LIMIT ? OFFSET ?
@@ -174,14 +164,14 @@ exports.select2_m_assign = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_jabatan as id,
+        a.id as id,
         a.nama_jabatan as nama
       FROM m_jabatan a
       WHERE a.is_active = 1
         AND a.nama_jabatan LIKE 'ACT%'
         AND (
               a.nama_jabatan LIKE CONCAT('%', ?, '%')
-              OR a.kd_jabatan = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_jabatan ASC
       LIMIT ? OFFSET ?
@@ -203,12 +193,12 @@ exports.select2_m_agama = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_agama as id,
+        a.id as id,
         a.nama_agama as nama
       FROM m_agama a
       WHERE (
               a.nama_agama LIKE CONCAT('%', ?, '%')
-              OR a.kd_agama = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_agama ASC
       LIMIT ? OFFSET ?

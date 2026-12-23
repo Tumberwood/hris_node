@@ -46,17 +46,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_unit_dibawa as id
+      id as id
     FROM m_unit_dibawa as a
     ${where}
-    ORDER BY a.kd_unit_dibawa ASC
+    ORDER BY a.id ASC
   `);
   return { m_unit_dibawa_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_unit_dibawa WHERE kd_unit_dibawa = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_unit_dibawa WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -65,19 +65,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_unit_dibawa } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_unit_dibawa AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_unit_dibawa a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_unit_dibawa (kd_unit_dibawa, created_by, start_at, nama_unit_dibawa) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_unit_dibawa]
+    'INSERT INTO m_unit_dibawa (created_by, start_at, nama_unit_dibawa) VALUES (?,?,?)',
+    [userId, start_at, nama_unit_dibawa]
   );
   const insertId = result.insertId;
 
@@ -88,7 +79,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_unit_dibawa } = data;
   await queryAsync(
-    'UPDATE m_unit_dibawa SET start_at = ?, nama_unit_dibawa = ? WHERE kd_unit_dibawa = ?',
+    'UPDATE m_unit_dibawa SET start_at = ?, nama_unit_dibawa = ? WHERE id = ?',
     [start_at, nama_unit_dibawa, id]
   );
   return { id, table: 'm_unit_dibawa' };
@@ -96,18 +87,18 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_unit_dibawa WHERE kd_unit_dibawa = ?', [id]);
+  await queryAsync('DELETE FROM m_unit_dibawa WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_unit_dibawa SET is_active = 0 WHERE kd_unit_dibawa = ?', [id]);
+  await queryAsync('UPDATE m_unit_dibawa SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_unit_dibawa' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_unit_dibawa SET is_active = 1 WHERE kd_unit_dibawa = ?', [id]);
+  await queryAsync('UPDATE m_unit_dibawa SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_unit_dibawa
@@ -122,13 +113,13 @@ exports.select2_m_unit_dibawa = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_unit_dibawa as id,
+        a.id as id,
         a.nama_unit_dibawa as nama
       FROM m_unit_dibawa a
       WHERE a.is_active = 1
         AND (
               a.nama_unit_dibawa LIKE CONCAT('%', ?, '%')
-              OR a.kd_unit_dibawa = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_unit_dibawa ASC
       LIMIT ? OFFSET ?

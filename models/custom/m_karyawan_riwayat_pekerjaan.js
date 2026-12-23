@@ -49,10 +49,10 @@ exports.getData = async ({ id_header, is_active }) => {
       a.*,
       DATE_FORMAT(tgl_mulai, '%d %b %Y') AS tanggal_mulai,
       DATE_FORMAT(tgl_berakhir, '%d %b %Y') AS tanggal_berakhir,
-      kd_karyawan_riwayat_pekerjaan as id
+      id as id
     FROM m_karyawan_riwayat_pekerjaan as a
-    ${where} AND kd_karyawan = ? 
-    ORDER BY a.kd_karyawan_riwayat_pekerjaan ASC
+    ${where} AND id_m_karyawan = ? 
+    ORDER BY a.id ASC
   `;
 
   const rows = await queryAsync(sql, [id_header]);
@@ -62,29 +62,18 @@ exports.getData = async ({ id_header, is_active }) => {
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_karyawan_riwayat_pekerjaan WHERE kd_karyawan_riwayat_pekerjaan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_karyawan_riwayat_pekerjaan WHERE id = ?', [id]);
   return rows[0];
 };
 
 // Insert data baru dan generate kode otomatis
 exports.insertData = async (data, userId) => {
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_karyawan_riwayat_pekerjaan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_karyawan_riwayat_pekerjaan a
-    `
-  );
-  
-  const id_increment = row[0].c_id || '1';
-  console.log('id_increment: '+id_increment);
-  
   
   const insert_data = {
-    kd_karyawan_riwayat_pekerjaan: id_increment,
     created_by: userId,
     start_at: data.start_at,
-    kd_karyawan: data.id_m_karyawan,
+    id_m_karyawan: data.id_m_karyawan,
     nama_posisi: data.nama_posisi,
     nama_perusahaan: data.nama_perusahaan,
     alasan_berhenti_kerja: data.alasan_berhenti_kerja,
@@ -119,23 +108,23 @@ exports.updateData = async (id, data) => {
   const setClause = Object.keys(update_data).map(key => `${key} = ?`).join(', ');
   const values = [...Object.values(update_data), id];
 
-  const sql = `UPDATE m_karyawan_riwayat_pekerjaan SET ${setClause} WHERE kd_karyawan_riwayat_pekerjaan = ?`;
+  const sql = `UPDATE m_karyawan_riwayat_pekerjaan SET ${setClause} WHERE id = ?`;
   await queryAsync(sql, values);
   return { id, table: 'm_karyawan_riwayat_pekerjaan' };
 };
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_karyawan_riwayat_pekerjaan WHERE kd_karyawan_riwayat_pekerjaan = ?', [id]);
+  await queryAsync('DELETE FROM m_karyawan_riwayat_pekerjaan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_riwayat_pekerjaan SET is_active = 0 WHERE kd_karyawan_riwayat_pekerjaan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_riwayat_pekerjaan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_karyawan_riwayat_pekerjaan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_karyawan_riwayat_pekerjaan SET is_active = 1 WHERE kd_karyawan_riwayat_pekerjaan = ?', [id]);
+  await queryAsync('UPDATE m_karyawan_riwayat_pekerjaan SET is_active = 1 WHERE id = ?', [id]);
 };

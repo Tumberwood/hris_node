@@ -46,17 +46,17 @@ exports.getData = async (data = {}) => {
   const rows = await queryAsync(`
     SELECT 
       a.* ,
-      kd_kategori_jabatan as id
+      id as id
     FROM m_kategori_jabatan as a
     ${where}
-    ORDER BY a.kd_kategori_jabatan ASC
+    ORDER BY a.id ASC
   `);
   return { m_kategori_jabatan_table: rows };
 };
 
 // Ambil satu data untuk edit
 exports.getDataById = async (id) => {
-  const rows = await queryAsync('SELECT * FROM m_kategori_jabatan WHERE kd_kategori_jabatan = ?', [id]);
+  const rows = await queryAsync('SELECT * FROM m_kategori_jabatan WHERE id = ?', [id]);
   return rows[0];
 };
 
@@ -65,20 +65,10 @@ exports.insertData = async (data, userId) => {
   var { start_at, nama_kategori_jabatan } = data;
   console.log('start_at: '+start_at);
   
-  const row = await queryAsync(`
-    SELECT 
-      CAST(MAX(CAST(a.kd_kategori_jabatan AS BIGINT)) + 1 AS VARCHAR(50)) AS c_id
-    FROM m_kategori_jabatan a
-    `
-  );
-  
-  
-  const id_increment = row[0].c_id || '1';
-  
   // 1. Insert data dulu
   const result = await queryAsync(
-    'INSERT INTO m_kategori_jabatan (kd_kategori_jabatan, created_by, start_at, nama_kategori_jabatan) VALUES (?,?,?,?)',
-    [id_increment, userId, start_at, nama_kategori_jabatan]
+    'INSERT INTO m_kategori_jabatan (created_by, start_at, nama_kategori_jabatan) VALUES (?,?,?)',
+    [userId, start_at, nama_kategori_jabatan]
   );
   const insertId = result.insertId;
 
@@ -89,7 +79,7 @@ exports.insertData = async (data, userId) => {
 exports.updateData = async (id, data) => {
   var { start_at, nama_kategori_jabatan } = data;
   await queryAsync(
-    'UPDATE m_kategori_jabatan SET start_at = ?, nama_kategori_jabatan = ? WHERE kd_kategori_jabatan = ?',
+    'UPDATE m_kategori_jabatan SET start_at = ?, nama_kategori_jabatan = ? WHERE id = ?',
     [start_at, nama_kategori_jabatan, id]
   );
   return { id, table: 'm_kategori_jabatan' };
@@ -97,18 +87,18 @@ exports.updateData = async (id, data) => {
 
 // Hapus data permanen
 exports.deleteData = async (id) => {
-  await queryAsync('DELETE FROM m_kategori_jabatan WHERE kd_kategori_jabatan = ?', [id]);
+  await queryAsync('DELETE FROM m_kategori_jabatan WHERE id = ?', [id]);
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.nonaktifData = async (id) => {
-  await queryAsync('UPDATE m_kategori_jabatan SET is_active = 0 WHERE kd_kategori_jabatan = ?', [id]);
+  await queryAsync('UPDATE m_kategori_jabatan SET is_active = 0 WHERE id = ?', [id]);
   return { id, table: 'm_kategori_jabatan' };
 };
 
 // Nonaktifkan data (ubah is_active jadi 0)
 exports.aktifkanData = async (id) => {
-  await queryAsync('UPDATE m_kategori_jabatan SET is_active = 1 WHERE kd_kategori_jabatan = ?', [id]);
+  await queryAsync('UPDATE m_kategori_jabatan SET is_active = 1 WHERE id = ?', [id]);
 };
 
 // select2_m_kategori_jabatan
@@ -123,13 +113,13 @@ exports.select2_m_kategori_jabatan = async (data = {}) => {
 
   const rows = await queryAsync(`
       SELECT 
-        a.kd_kategori_jabatan as id,
+        a.id as id,
         a.nama_kategori_jabatan as nama
       FROM m_kategori_jabatan a
       WHERE a.is_active = 1
         AND (
               a.nama_kategori_jabatan LIKE CONCAT('%', ?, '%')
-              OR a.kd_kategori_jabatan = ?
+              OR a.id = ?
             )
       ORDER BY a.nama_kategori_jabatan ASC
       LIMIT ? OFFSET ?
